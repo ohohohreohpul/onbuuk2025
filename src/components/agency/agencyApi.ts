@@ -29,6 +29,7 @@ export interface Agency extends AgencyBranding {
   status: MyAgency['status'];
   included_clients: number;
   app_domain: string | null;
+  app_domain_verified_at: string | null;
 }
 
 export type ClientPlan = 'pro' | 'social';
@@ -114,4 +115,18 @@ export async function resumeAgencySession(session: AgencySession): Promise<boole
     return false;
   }
   return data === session.businessId;
+}
+
+export interface DnsRecord { type: string; name: string; value: string }
+export interface DomainStatus { domain: string; isVerified: boolean; records: DnsRecord[] }
+
+/** Connect, check or remove the agency's own app domain (agency owner only). */
+export async function agencyDomain(agencyId: string, action: 'add' | 'check' | 'remove', domain?: string): Promise<DomainStatus | null> {
+  const { data, error } = await supabase.functions.invoke('agency-domain', { body: { action, agencyId, domain } });
+  if (error) {
+    const context = (error as { context?: Response }).context;
+    const body = context ? await context.json().catch(() => null) as { error?: string } | null : null;
+    throw new Error(body?.error ?? error.message);
+  }
+  return action === 'remove' ? null : data as DomainStatus;
 }

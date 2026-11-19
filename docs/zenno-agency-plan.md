@@ -1,6 +1,6 @@
 # Zenno Partner Program: white label + earning for resellers
 
-Status: building, agency first. Slice 1 done; slice 2 part A done (booking pages, admin chrome, help, plan screen, marketing footer, receptionist label); part B (agency domain, branded login, install icon, agency email sender) next. Updated 2026-11-19 after studying dmchamp.com (a white-label AI sales
+Status: building, agency first. Slices 1 and 2 done on branch feat/agency-white-label (not live): agency portal, assist mode, white label on booking pages/admin/help/plan/emails, agency address <slug>.zennohq.com + own domain (agency-domain function), branded password-only login. Open in slice 2: agency email sender fallback, password-reset links land on Zenno's domain (Supabase redirect allow-list), guests still see <shop>.zennohq.com unless the shop has its own domain.
 agent sold mostly through agencies). Decisions: `docs/DECISIONS.md`, specs
 `scripts/decisions/2026-11-13-agency-plan-and-local-seo.json` and
 `scripts/decisions/2026-11-19-reseller-program.json`.

@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { TenantContext, TenantInfo } from '../lib/tenantContext';
 import { supabase } from '../lib/supabase';
 import { loadShopBrand } from '../lib/shopBrand';
+import { loadAgencyForHost, type AgencyHost } from '../lib/agencyHost';
 import {
   ARE_SHOP_SUBDOMAINS_LIVE,
   classifyHost,
   hostUrl,
   isAppOnlyPath,
   isDevHost,
+  setAgencyAppOrigin,
   shopUrl,
   type HostKind,
 } from '../lib/tenantHost';
@@ -160,26 +162,42 @@ async function resolveAppHost(): Promise<Resolution> {
   return { kind: 'tenant', business, customDomain: null };
 }
 
-async function resolve(hostKind: HostKind): Promise<Resolution> {
-  return hostKind === 'shop' ? resolveShopHost() : resolveAppHost();
+interface HostResolution {
+  hostKind: HostKind;
+  result: Resolution;
+  agency: AgencyHost | null;
+}
+
+/**
+ * Shop hosts may also be an agency's own app address (white label). Shops win:
+ * the database never lets a shop address and an agency address be the same.
+ */
+async function resolve(hostKind: HostKind): Promise<HostResolution> {
+  if (hostKind !== 'shop') return { hostKind, result: await resolveAppHost(), agency: null };
+
+  const [shop, agency] = await Promise.all([resolveShopHost(), loadAgencyForHost()]);
+  if (shop.kind !== 'none' || !agency) return { hostKind, result: shop, agency: null };
+
+  setAgencyAppOrigin(window.location.origin);
+  return { hostKind: 'agency', result: await resolveAppHost(), agency };
 }
 
 export function TenantProvider({ children }: { children: React.ReactNode }) {
-  const [hostKind] = useState<HostKind>(() => classifyHost(window.location.hostname));
-  const [tenantInfo, setTenantInfo] = useState<TenantInfo>({ ...EMPTY_TENANT, hostKind, isLoading: true });
+  const [initialHostKind] = useState<HostKind>(() => classifyHost(window.location.hostname));
+  const [tenantInfo, setTenantInfo] = useState<TenantInfo>({ ...EMPTY_TENANT, hostKind: initialHostKind, isLoading: true });
 
   useEffect(() => {
     let isCancelled = false;
 
-    resolve(hostKind)
-      .then(async (result) => {
+    resolve(initialHostKind)
+      .then(async ({ hostKind, result, agency }) => {
         if (isCancelled || result.kind === 'redirecting') return;
         if (result.kind === 'none') {
-          setTenantInfo({ ...EMPTY_TENANT, hostKind, isLoading: false });
+          setTenantInfo({ ...EMPTY_TENANT, hostKind, brand: agency, isLoading: false });
           return;
         }
         // Loaded before the first render of the shop so Zenno branding never flashes for agency clients.
-        const brand = await loadShopBrand(result.business.id);
+        const brand = (await loadShopBrand(result.business.id)) ?? agency;
         if (isCancelled) return;
         setTenantInfo({
           businessId: result.business.id,
@@ -195,13 +213,13 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((error) => {
         console.error('Tenant resolution failed:', error);
-        if (!isCancelled) setTenantInfo({ ...EMPTY_TENANT, hostKind, isLoading: false });
+        if (!isCancelled) setTenantInfo({ ...EMPTY_TENANT, hostKind: initialHostKind, isLoading: false });
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [hostKind]);
+  }, [initialHostKind]);
 
   return <TenantContext.Provider value={tenantInfo}>{children}</TenantContext.Provider>;
 }

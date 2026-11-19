@@ -35,6 +35,17 @@ export function DynamicBranding() {
       return;
     }
 
+    // White label: never offer Zenno's install icon or app name for an agency's shop or address.
+    if (brand) applyAgencyAppIdentity(brand.name);
+
+    if (!businessId && brand) {
+      // An agency's own address (login, partner portal): the agency brand.
+      const defaults = brandPageDefaults(brand, null);
+      updateDocumentHead(defaults);
+      setBrandingApplied(true);
+      return;
+    }
+
     if (!businessId) {
       // No business context - apply Zenno defaults
       updateDocumentHead({
@@ -175,3 +186,10 @@ function updateMetaTag(name: string, content: string, attributeName: 'name' | 'p
 }
 
 export default DynamicBranding;
+
+/** Drops the Zenno web-app manifest and names the home-screen icon after the agency. */
+function applyAgencyAppIdentity(name: string) {
+  document.querySelector("link[rel='manifest']")?.remove();
+  const appTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
+  if (appTitle) appTitle.setAttribute('content', name);
+}

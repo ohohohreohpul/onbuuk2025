@@ -104,6 +104,11 @@ function AppContent() {
       return 'booking';
     }
 
+    // An agency's own address (white label): its clients log in here; sign-up is Zenno's.
+    if (tenant.hostKind === 'agency' && (path === '/' || path === '/signup' || path === '/register')) {
+      return 'login';
+    }
+
     if (path === '/approve-booking') return 'approve-booking';
     if (path === '/superadmin' || path.endsWith('/superadmin')) return 'superadmin';
     if (path === '/admin' || path.endsWith('/admin')) return 'admin';
@@ -590,13 +595,25 @@ function PageLoading() {
   );
 }
 
+/**
+ * A shop-looking address may be an agency's own app address. Until that is known,
+ * show a loader so the page mode is picked for the right kind of address.
+ */
+function HostGate({ children }: { children: React.ReactNode }) {
+  const { hostKind, isLoading } = useTenant();
+  if (hostKind === 'shop' && isLoading) return <PageLoading />;
+  return <>{children}</>;
+}
+
 function App() {
   return (
     <TenantProvider>
       <CurrencyProvider>
         <DynamicBranding />
         <Suspense fallback={<PageLoading />}>
-          <AppContent />
+          <HostGate>
+            <AppContent />
+          </HostGate>
         </Suspense>
       </CurrencyProvider>
     </TenantProvider>

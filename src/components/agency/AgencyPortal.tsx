@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, LogOut, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Loader2, LogOut, Palette, Plus, Store } from 'lucide-react';
 import { AdminLanguageProvider, useAdminText } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -10,6 +10,7 @@ import ClientList from './ClientList';
 import ClientModal from './ClientModal';
 import NewClientModal from './NewClientModal';
 import BrandingModal from './BrandingModal';
+import AddressModal from './AddressModal';
 import { primaryButton, secondaryButton } from './AgencyModal';
 
 export default function AgencyPortal() {
@@ -20,7 +21,7 @@ export default function AgencyPortal() {
   );
 }
 
-type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'client'; client: AgencyClient } | null;
+type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'address' } | { kind: 'client'; client: AgencyClient } | null;
 
 function AgencyPortalPage() {
   const { t } = useAdminText(AGENCY_TEXT);
@@ -147,6 +148,9 @@ function AgencyPortalPage() {
             <h2 id="clients-heading" className="flex-1 text-base font-semibold text-[#1A1714]">
               {t.clients} <span className="ml-1 font-normal text-stone-400">{clients.length}</span>
             </h2>
+            <button type="button" onClick={() => setDialog({ kind: 'address' })} className={secondaryButton}>
+              <Globe className="h-4 w-4" aria-hidden="true" />{t.address}
+            </button>
             {isOwner && (
               <button type="button" onClick={() => setDialog({ kind: 'branding' })} className={secondaryButton}>
                 <Palette className="h-4 w-4" aria-hidden="true" />{t.branding}
@@ -170,6 +174,10 @@ function AgencyPortalPage() {
 
       {dialog?.kind === 'new' && (
         <NewClientModal agencyId={agency.id} onClose={() => setDialog(null)} onCreated={() => afterChange()} />
+      )}
+      {dialog?.kind === 'address' && (
+        <AddressModal agency={agency} isOwner={isOwner} onClose={() => setDialog(null)}
+          onChanged={() => reload(agency.id).catch((error) => console.error('Could not refresh the agency:', error))} />
       )}
       {dialog?.kind === 'branding' && <BrandingModal agency={agency} onClose={() => setDialog(null)} onSaved={afterChange} />}
       {dialog?.kind === 'client' && (

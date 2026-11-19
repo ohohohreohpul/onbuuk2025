@@ -19,7 +19,7 @@ import { isSocialPlatform } from "../_shared/social/zernioWebhook.ts";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-zenno-business",
 };
 const MANAGER_ROLES = ["owner", "admin", "manager"];
 const OBJECT_ID = /^[a-zA-Z0-9_-]{1,64}$/;
