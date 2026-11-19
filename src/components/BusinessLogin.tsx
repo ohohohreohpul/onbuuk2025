@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Loader2, Mail, Lock, CheckCircle, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { isAgencyMember } from './agency/agencyApi';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -111,6 +112,11 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
           .eq('email', email)
           .eq('is_active', true)
           .maybeSingle();
+
+        if (!adminError && !adminUser && await isAgencyMember()) {
+          window.location.href = '/agency';
+          return;
+        }
 
         if (adminError || !adminUser) {
           setError('No active account found. Please contact your administrator.');

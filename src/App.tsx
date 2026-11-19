@@ -21,10 +21,12 @@ import { useBookingCustomization } from './hooks/useBookingCustomization';
 import { CurrencyProvider } from './lib/currencyContext';
 import { ThemeProvider } from './lib/themeContext';
 import { supabase, Service, ServiceDuration } from './lib/supabase';
+import { isAgencyMember } from './components/agency/agencyApi';
 
 // Booking steps stay in the main bundle; everything else loads on demand.
 const Admin = lazy(() => import('./components/admin/Admin'));
 const SuperAdmin = lazy(() => import('./components/admin/SuperAdmin'));
+const AgencyPortal = lazy(() => import('./components/agency/AgencyPortal'));
 const CancelBooking = lazy(() => import('./components/CancelBooking'));
 const ApproveBooking = lazy(() => import('./components/ApproveBooking'));
 const BookingSuccess = lazy(() => import('./components/BookingSuccess'));
@@ -43,7 +45,7 @@ const ForgotPassword = lazy(() => import('./components/ForgotPassword').then((m)
 const ResetPassword = lazy(() => import('./components/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 
 type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'datetime' | 'details' | 'payment' | 'giftcard';
-type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
+type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
 
 const SHOP_TEAM_MODES: Record<string, AppMode> = {
   '/admin': 'admin', '/staff': 'staff', '/login': 'login', '/forgot-password': 'forgot-password', '/accept-invite': 'accept-invite',
@@ -105,6 +107,7 @@ function AppContent() {
     if (path === '/approve-booking') return 'approve-booking';
     if (path === '/superadmin' || path.endsWith('/superadmin')) return 'superadmin';
     if (path === '/admin' || path.endsWith('/admin')) return 'admin';
+    if (path === '/agency') return 'agency';
     if (path === '/staff' || path.endsWith('/staff')) return 'staff';
     if (path === '/accept-invite' || path.endsWith('/accept-invite')) return 'accept-invite';
     if (path === '/forgot-password') return 'forgot-password';
@@ -174,6 +177,10 @@ function AppContent() {
           window.location.href = '/admin';
           return;
         }
+        if (await isAgencyMember()) {
+          window.location.href = '/agency';
+          return;
+        }
       }
     } catch (err) {
       console.error('Session check error:', err);
@@ -198,6 +205,10 @@ function AppContent() {
 
   if (appMode === 'superadmin') {
     return <SuperAdmin />;
+  }
+
+  if (appMode === 'agency') {
+    return <AgencyPortal />;
   }
 
   if (appMode === 'landing') {

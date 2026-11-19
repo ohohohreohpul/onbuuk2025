@@ -1,0 +1,72 @@
+{
+  "title": "Agency plan (white-label reseller) + local SEO suite on Zenno Social",
+  "state": {
+    "founder_request": "A local business suite: a shop sets up its business, then grows locally (local SEO). Local SEO belongs in the Zenno Social plan (69 EUR) and should run through Zernio, which Zenno already uses for Instagram/Facebook. Then a new AGENCY plan: an agency does what a single shop does, but creates and manages many client shops under its own brand. The agency 1) white-labels Zenno, 2) sets its own prices, 3) sells the plans and AI credits to its clients and gets paid through its own Stripe (or PayPal Business), exactly like Zenno earns today. The agency can watch how each client is doing and support them.",
+    "today": {
+      "plans": "Free (grandfathered), Zenno 49 EUR, Zenno Social 69 EUR (Instagram + Facebook DMs/comments via Zernio, ManyChat-style automation), Custom. New sign-ups get a 7-day card trial. AI replies are credits: 1,000/month included on paid plans, packs 500/2,000/10,000 for 10/29/99 EUR.",
+      "billing": "Stripe Billing on Zenno's account for plans and credit packs. Stripe Connect already exists so shops take guest payments (deposits, no-show fees, gift cards) into their own Stripe account; code in create-connect-account-link, verify-connect-account, stripe-webhook.",
+      "zernio": "One Zernio profile per shop already exists (social_profiles). Zernio's API also covers Google Business Profile: posts (updates, offers, events, ~7-day visibility), reviews (list, reply, batch across locations), listing details (hours, photos, attributes, services). Zenno currently filters Zernio accounts to instagram/facebook only.",
+      "sites_plan": "Zenno Studio (separate portal at studio.zennohq.com) for websites + local SEO/GEO, Puck builder, slice 1 on staging only. Its Phase 2 'Rank' already planned GBP sync, review requests after visits, a visibility report. Its Phase 3 planned agency white label with tiers 10/30/100 client shops (Jev 2026-11-05) and proposed prices 299/699/1,890 EUR; v1 billing there was 'agency pays Zenno and bills its clients itself'.",
+      "multi_store": "One login, many stores, store switcher with request-header selection was decided 2026-10-20 but parked; not built. One owner (Ailadda) already needs it for two shops.",
+      "white_label_hooks": "PoweredByZenno component on booking pages; Zenno names in emails, invoices, PDFs and the AI receptionist.",
+      "risk": "All shops share one production Supabase; a September outage cost 8 days of bookings. Staging project exists (zenno-staging). Founder wants careful rollout and fast progress, and is not technical.",
+      "customers": "A few paying shops; no agency customers yet. Founder runs an agency (Clue One) that could be the design partner."
+    }
+  },
+  "decisions": {
+    "reseller_billing": {
+      "instructions": "How does money flow between client shop, agency and Zenno? The agency must set its own prices and get paid into its own account; Zenno must earn reliably and not carry payment risk for agency clients.",
+      "criteria": {
+        "wholesale_tier_plus_connect": "Agency pays Zenno a monthly wholesale tier (10/30/100 client shops) on its own card. Client shops pay the agency at the agency's own prices through the agency's connected Stripe account (Stripe Connect Standard, subscriptions created on the agency's account). Zenno takes no cut of retail.",
+        "application_fee": "No agency tier fee. Zenno takes a percentage application fee on every client payment through Stripe Connect.",
+        "hybrid": "Low agency base fee plus a smaller application fee percentage on every client payment."
+      },
+      "fallback": "wholesale_tier_plus_connect"
+    },
+    "payment_rails_v1": {
+      "instructions": "Which ways can an agency collect from its clients in v1, given Stripe Connect already exists in the codebase and PayPal partner/marketplace access needs PayPal approval?",
+      "criteria": {
+        "stripe_connect_only": "Stripe Connect Standard only in v1; PayPal Business later once PayPal partner approval is granted.",
+        "stripe_and_paypal": "Both Stripe Connect and PayPal Business at launch.",
+        "manual_first": "No payment integration in v1: the agency invoices clients itself; Zenno only bills the agency."
+      },
+      "fallback": "stripe_connect_only"
+    },
+    "ai_credit_resale": {
+      "instructions": "How do agencies resell AI reply credits to their clients at their own price?",
+      "criteria": {
+        "agency_pool": "The agency buys credits wholesale from Zenno into an agency pool. It sets its own pack prices; clients buy packs through the agency's Stripe, and replies are drawn from the agency pool. If the pool runs out, the agency is warned and the client's AI pauses as today.",
+        "metered_to_agency": "Zenno meters every client reply above the included allowance and bills the agency monthly; the agency charges clients however it likes.",
+        "no_resale": "Clients keep buying credits from Zenno directly; agencies don't resell credits."
+      },
+      "fallback": "agency_pool"
+    },
+    "local_seo_v1_scope": {
+      "instructions": "What is the first local SEO slice inside Zenno Social, built on Zernio's Google Business Profile support?",
+      "criteria": {
+        "gbp_core": "Connect Google Business Profile through the shop's existing Zernio profile; review inbox with AI-drafted replies the owner approves; weekly GBP posts drafted by AI from services/offers; hours and services synced from Zenno; review-request email after each completed visit.",
+        "gbp_plus_rank": "Everything in gbp_core plus a monthly geo-grid rank report.",
+        "sync_only": "Only keep hours/services in sync with GBP."
+      },
+      "fallback": "gbp_core"
+    },
+    "white_label_v1": {
+      "instructions": "How deep is white label in the first agency release?",
+      "criteria": {
+        "own_domain_full": "Agency dashboard on the agency's own domain (app.agency.de), agency logo/colours, emails sent from the agency's domain, no Zenno name anywhere a client or guest looks.",
+        "zenno_subdomain_branding": "Agency branding (logo, colours, name) on agency.zennohq.com; emails from a Zenno address with the agency name; own domain later.",
+        "co_branded": "Agency logo with 'powered by Zenno'."
+      },
+      "fallback": "own_domain_full"
+    },
+    "build_order": {
+      "instructions": "In which order should this be built, given multi-store is parked, local SEO is a feature for single shops, and agency depends on one login managing many shops?",
+      "criteria": {
+        "seo_then_multistore_then_agency": "1) Local SEO in Zenno Social (sellable now to existing shops), 2) multi-store switcher (agency foundation, also unblocks Ailadda), 3) agency accounts + white label, 4) reseller billing via Stripe Connect.",
+        "multistore_then_agency_then_seo": "Multi-store, then agency, then local SEO.",
+        "agency_first": "Build agency accounts directly, without the multi-store switcher, then local SEO."
+      },
+      "fallback": "seo_then_multistore_then_agency"
+    }
+  }
+}

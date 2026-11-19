@@ -45,7 +45,7 @@ export type HostKind = 'app' | 'legacy-app' | 'shop';
 
 /** Paths that only exist on the app host. On a shop host they redirect there. */
 export const APP_ONLY_PATHS = [
-  '/admin', '/staff', '/superadmin', '/login', '/signup', '/register',
+  '/admin', '/agency', '/staff', '/superadmin', '/login', '/signup', '/register',
   '/signup-success', '/accept-invite', '/forgot-password', '/approve-booking',
 ];
 
