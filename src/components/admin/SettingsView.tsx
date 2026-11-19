@@ -8,6 +8,8 @@ import WelcomeFeaturesSettings from './settings/WelcomeFeaturesSettings';
 import ColorCustomization from './settings/ColorCustomization';
 import PaymentSettings from './settings/PaymentSettings';
 import SubscriptionManagement from './settings/SubscriptionManagement';
+import AgencyManagedPlan from './settings/AgencyManagedPlan';
+import { useTenant } from '../../lib/tenantContext';
 import CustomDomainSettings from './settings/CustomDomainSettings';
 import CustomerEmails from './settings/CustomerEmails';
 import { GiftCardCustomization } from './settings/GiftCardCustomization';
@@ -65,6 +67,7 @@ function resolveTab(requested: string | null, isOwner: boolean): SettingsTab {
 
 export default function SettingsView() {
   const { t } = useAdminText(TEXT);
+  const { brand } = useTenant();
   const currentUser = adminAuth.getCurrentUser();
   const isOwner = currentUser?.role === 'owner';
   const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
@@ -131,7 +134,7 @@ export default function SettingsView() {
         {activeTab === 'welcome-features' && <WelcomeFeaturesSettings />}
         {activeTab === 'gift-cards' && <GiftCardCustomization />}
         {activeTab === 'widget' && <WidgetEmbed />}
-        {activeTab === 'subscription' && <SubscriptionManagement />}
+        {activeTab === 'subscription' && (brand ? <AgencyManagedPlan brand={brand} /> : <SubscriptionManagement />)}
         {activeTab === 'domain' && <CustomDomainSettings />}
         {activeTab === 'payment' && <PaymentSettings />}
         {activeTab === 'emails' && <CustomerEmails />}

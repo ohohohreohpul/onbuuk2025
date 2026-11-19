@@ -90,13 +90,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       subject: "Neue Buchung: {{service_name}} am {{booking_date}}, {{booking_time}} Uhr",
       heading: "Neue Buchung",
       intro: "Status: {{booking_status}}",
-      footer: "<p><a href=\"{{admin_link}}\">Im Zenno-Admin öffnen</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">Im Admin öffnen</a></p>",
     },
     owner_booking_cancelled: {
       subject: "Storniert: {{service_name}} am {{booking_date}}, {{booking_time}} Uhr",
       heading: "Buchung storniert",
       intro: "Dieser Termin ist wieder frei.",
-      footer: "<p><a href=\"{{admin_link}}\">Im Zenno-Admin öffnen</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">Im Admin öffnen</a></p>",
     },
   },
   en: {
@@ -129,13 +129,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       subject: "New booking: {{service_name}} on {{booking_date}}, {{booking_time}}",
       heading: "New booking",
       intro: "Status: {{booking_status}}",
-      footer: "<p><a href=\"{{admin_link}}\">Open in Zenno admin</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">Open in admin</a></p>",
     },
     owner_booking_cancelled: {
       subject: "Cancelled: {{service_name}} on {{booking_date}}, {{booking_time}}",
       heading: "Booking cancelled",
       intro: "This slot is free again.",
-      footer: "<p><a href=\"{{admin_link}}\">Open in Zenno admin</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">Open in admin</a></p>",
     },
   },
   th: {
@@ -168,13 +168,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       subject: "การจองใหม่: {{service_name}} วันที่ {{booking_date}} เวลา {{booking_time}} น.",
       heading: "การจองใหม่",
       intro: "สถานะ: {{booking_status}}",
-      footer: "<p><a href=\"{{admin_link}}\">เปิดในระบบหลังร้าน Zenno</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">เปิดในระบบหลังร้าน</a></p>",
     },
     owner_booking_cancelled: {
       subject: "ยกเลิกแล้ว: {{service_name}} วันที่ {{booking_date}} เวลา {{booking_time}} น.",
       heading: "การจองถูกยกเลิก",
       intro: "ช่วงเวลานี้ว่างอีกครั้งแล้ว",
-      footer: "<p><a href=\"{{admin_link}}\">เปิดในระบบหลังร้าน Zenno</a></p>",
+      footer: "<p><a href=\"{{admin_link}}\">เปิดในระบบหลังร้าน</a></p>",
     },
   },
 };

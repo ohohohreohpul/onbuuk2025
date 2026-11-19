@@ -25,9 +25,10 @@ import SocialView from './social/SocialView';
 import { adminAuth } from '../../lib/adminAuth';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
+import { useTenant } from '../../lib/tenantContext';
 import { executeWithTimeout } from '../../lib/queryUtils';
 import { BRAND_LOGO } from '../../lib/brand';
-import { agencyAdminUser, endAgencySession, getAgencySession } from '../../lib/agencySession';
+import { agencyAdminUser, endAgencySession, getAgencySession, isAgencyAdminId } from '../../lib/agencySession';
 import { isAgencyMember, resumeAgencySession } from '../agency/agencyApi';
 import AgencyAssistBar from '../agency/AgencyAssistBar';
 
@@ -64,6 +65,7 @@ function canonicalView(view: string | null): string | null {
 }
 
 function AdminPanel() {
+  const { brand: tenantBrand, isLoading: isTenantLoading } = useTenant();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('Loading...');
@@ -499,7 +501,8 @@ function AdminPanel() {
         onLogout={handleLogout}
       >
         {renderView()}
-        <WhatsNewModal announcement={RELEASE_120} onFinalAction={openInvoiceGuide} />
+        {/* Zenno release notes; agency clients hear about updates from their agency (white label). */}
+        {!isTenantLoading && !tenantBrand && !isAgencyAdminId(adminAuth.getCurrentUser()?.id) && <WhatsNewModal announcement={RELEASE_120} onFinalAction={openInvoiceGuide} />}
         {isInvoiceGuideOpen && (
           <InvoiceSetupGuide onClose={() => setIsInvoiceGuideOpen(false)} onNavigate={navigateFromGuide} />
         )}

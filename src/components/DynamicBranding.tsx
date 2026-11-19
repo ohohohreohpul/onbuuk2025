@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useTenant } from '../lib/tenantContext';
 import { isPaidPlanType } from '../lib/plans';
+import { brandPageDefaults } from '../lib/shopBrand';
 import {
   BRAND_FAVICON,
   BRAND_NAME,
@@ -25,7 +26,7 @@ const DEFAULT_FAVICON = BRAND_FAVICON;
 const DEFAULT_OG_IMAGE = BRAND_OG_IMAGE;
 
 export function DynamicBranding() {
-  const { businessId, isLoading } = useTenant();
+  const { businessId, isLoading, brand } = useTenant();
   const [brandingApplied, setBrandingApplied] = useState(false);
 
   useEffect(() => {
@@ -59,6 +60,19 @@ export function DynamicBranding() {
           return;
         }
 
+        // Agency client (white label): the agency's brand is the default, never Zenno's.
+        if (brand) {
+          const defaults = brandPageDefaults(brand, business.name);
+          updateDocumentHead({
+            title: business.custom_page_title || defaults.title,
+            description: business.custom_meta_description || defaults.description,
+            favicon: business.custom_favicon_url || defaults.favicon,
+            ogImage: business.custom_og_image_url || defaults.ogImage,
+            businessName: business.name,
+          });
+          return;
+        }
+
         // Check if premium plan - same check as hide_powered_by_badge
         const isPremium = isPaidPlanType(business.plan_type);
         
@@ -87,7 +101,7 @@ export function DynamicBranding() {
 
     fetchBranding();
 
-  }, [businessId, isLoading]);
+  }, [businessId, isLoading, brand]);
 
   return null; // This component doesn't render anything
 }

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { adminAuth } from '../../lib/adminAuth';
 import { useTenant } from '../../lib/tenantContext';
+import BrandMark from './BrandMark';
 import { supabase } from '../../lib/supabase';
 import { usePermissions } from '../../hooks/usePermissions';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
@@ -87,7 +88,7 @@ const SHORT_LANGUAGE_LABEL: Record<string, string> = { de: 'DE', en: 'EN', th: '
 
 export default function AdminLayout({ children, currentView, onViewChange, onLogout }: AdminLayoutProps) {
   const adminUser = adminAuth.getCurrentUser();
-  const { businessId } = useTenant();
+  const { businessId, brand } = useTenant();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const { hasAnyPermission, loading } = usePermissions(adminUser?.id || null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -225,18 +226,8 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
               <X className="h-5 w-5" />
             </button>
             <div className="mb-3 flex items-center justify-center lg:mb-4">
-              <img
-                src={
-                  !logoUrl ||
-                  logoUrl === BRAND_LOGO ||
-                  logoUrl === '/defbuuklogo.png' ||
-                  logoUrl === '/blbuuklogo.png'
-                    ? BRAND_LOGO_LIGHT
-                    : logoUrl
-                }
-                alt={logoUrl && logoUrl !== BRAND_LOGO ? t.businessLogo : BRAND_NAME}
-                className="h-10 w-auto object-contain"
-              />
+              <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
+                imgClassName="h-10 w-auto object-contain" shopLogoAlt={t.businessLogo} />
             </div>
             <div className="flex items-center gap-3 p-3 bg-white/10 rounded-xl backdrop-blur-sm">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold">
@@ -247,11 +238,11 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                 <p className="text-xs text-white/60 truncate">{adminUser?.role}</p>
               </div>
             </div>
-            <PlanNotice
+            {!brand && <PlanNotice
               overview={billing}
               canUpgrade={adminUser?.role === 'owner' || adminUser?.role === 'admin'}
               onUpgrade={() => { requestSettingsTab('subscription'); onViewChange('settings'); setSidebarOpen(false); }}
-            />
+            />}
           </div>
 
           {/* Navigation */}
@@ -367,17 +358,19 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
               })}
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
-              <a
-                href={BRAND_DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group relative ${FOOTER_TILE}`}
-              >
-                <Book className="h-4 w-4" />
-                <span className="truncate text-xs font-medium">{t.documentation}</span>
-                <ExternalLink className="absolute right-2.5 top-2.5 h-3 w-3 opacity-0 transition-opacity group-hover:opacity-50" />
-              </a>
+            <div className={`grid gap-1.5 ${brand ? 'grid-cols-1' : 'grid-cols-2'}`}>
+              {!brand && (
+                <a
+                  href={BRAND_DOCS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group relative ${FOOTER_TILE}`}
+                >
+                  <Book className="h-4 w-4" />
+                  <span className="truncate text-xs font-medium">{t.documentation}</span>
+                  <ExternalLink className="absolute right-2.5 top-2.5 h-3 w-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                </a>
+              )}
               <button type="button" onClick={() => setIsHelpOpen(true)} className={`text-left ${FOOTER_TILE}`}>
                 <HelpCircle className="h-4 w-4" />
                 <span className="truncate text-xs font-medium">{t.help}</span>
@@ -393,16 +386,20 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{t.logout}</span>
               </button>
-              <a
-                href={BRAND_SITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`${t.poweredBy} ${BRAND_NAME}`}
-                className="flex items-center gap-1.5 text-[11px] text-white/35 transition-colors hover:text-white/60"
-              >
-                <span className="font-semibold">{BRAND_NAME}</span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px]">v{__APP_VERSION__}</span>
-              </a>
+              {brand ? (
+                <span title={`${t.poweredBy} ${brand.name}`} className="truncate text-[11px] font-semibold text-white/35">{brand.name}</span>
+              ) : (
+                <a
+                  href={BRAND_SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${t.poweredBy} ${BRAND_NAME}`}
+                  className="flex items-center gap-1.5 text-[11px] text-white/35 transition-colors hover:text-white/60"
+                >
+                  <span className="font-semibold">{BRAND_NAME}</span>
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px]">v{__APP_VERSION__}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -435,7 +432,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
               <img src={logoUrl!} alt={t.businessLogo} className="h-6 w-auto max-w-[45vw] object-contain" />
             </span>
           ) : (
-            <img src={BRAND_LOGO} alt={BRAND_NAME} className="h-6 w-auto" />
+            <BrandMark shopLogoUrl={null} brand={brand} tone="light" imgClassName="h-6 w-auto" shopLogoAlt={t.businessLogo} />
           )}
         </header>
         <ProfileCompletionBanner onSetupClick={() => { requestSettingsTab('profile'); onViewChange('settings'); }} />

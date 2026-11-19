@@ -85,7 +85,7 @@ export function campaignToContent(row: CampaignRow): MarketingContent {
 
 export async function loadMarketingShop(supabase: Client, businessId: string): Promise<MarketingShop> {
   const [businessRes, colorsRes, domainRes] = await Promise.all([
-    supabase.from("businesses").select("name, address, phone, custom_logo_url, language, permalink, hide_powered_by_badge").eq("id", businessId).single(),
+    supabase.from("businesses").select("name, address, phone, custom_logo_url, language, permalink, hide_powered_by_badge, agency_id").eq("id", businessId).single(),
     supabase.from("booking_form_colors").select("color_key, color_value").eq("business_id", businessId).in("color_key", ["primary", "secondary"]),
     supabase.from("custom_domains").select("domain").eq("business_id", businessId).eq("status", "verified").limit(1).maybeSingle(),
   ]);
@@ -103,7 +103,8 @@ export async function loadMarketingShop(supabase: Client, businessId: string): P
     accentColor: colors.get("secondary") ?? null,
     language,
     shopUrl: host ? `https://${host}` : null,
-    showZennoBadge: !business.hide_powered_by_badge,
+    // Agency clients (white label) never show Zenno.
+    showZennoBadge: !business.hide_powered_by_badge && !business.agency_id,
   };
 }
 

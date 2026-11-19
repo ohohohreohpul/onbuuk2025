@@ -294,7 +294,7 @@ async function bookAppointment(run: ToolRun, args: Args): Promise<Result> {
   // The code is only noted for the team; it is checked and redeemed at payment in the shop.
   const voucherCode = text(args.voucher_code, 40).toUpperCase().replace(/[^A-Z0-9-]/g, "");
 
-  const agentName = `Zenno AI receptionist (${run.conversation.channel})`;
+  const agentName = `AI receptionist (${run.conversation.channel})`;
   const hold = await createHold(run.supabase, {
     businessId: run.shop.businessId, serviceId: entry.serviceId, durationId: entry.durationId, specialistId: slot.specialistId,
     date, startTime: time, holdSeconds: run.shop.holdSeconds, agentKeyId: null, customerEmail: email, customerName: name, customerPhone: phone,
@@ -424,7 +424,7 @@ async function moveOwnBooking(run: ToolRun, args: Args): Promise<Result> {
   if (notConfirmed) return { error: notConfirmed };
 
   // New booking first, old one cancelled after: the customer never ends up with nothing.
-  const agentName = `Zenno AI receptionist (${run.conversation.channel})`;
+  const agentName = `AI receptionist (${run.conversation.channel})`;
   const hold = await createHold(run.supabase, {
     businessId: run.shop.businessId, serviceId: entry.serviceId, durationId: entry.durationId, specialistId: slot.specialistId,
     date, startTime: time, holdSeconds: run.shop.holdSeconds, agentKeyId: null,

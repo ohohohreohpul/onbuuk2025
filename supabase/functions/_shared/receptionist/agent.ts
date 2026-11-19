@@ -246,7 +246,7 @@ export async function handleInbound(
   // Plans and credits: one AI reply = one credit (monthly allowance first, then purchased replies).
   const credit = await consumeAiReply(supabase, settings.business_id);
   if (credit !== "ok") {
-    const reason = credit === "free_plan" ? "The AI receptionist is part of the Zenno plan" : "No AI replies left – buy more under AI receptionist";
+    const reason = credit === "free_plan" ? "The AI receptionist is part of the paid plan" : "No AI replies left – buy more under AI receptionist";
     await updateConversation(supabase, conversation.id, { status: "needs_human", needs_human_reason: reason });
     return { conversation, reply: null, duplicate: false };
   }

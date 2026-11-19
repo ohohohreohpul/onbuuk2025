@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TenantContext, TenantInfo } from '../lib/tenantContext';
 import { supabase } from '../lib/supabase';
+import { loadShopBrand } from '../lib/shopBrand';
 import {
   ARE_SHOP_SUBDOMAINS_LIVE,
   classifyHost,
@@ -64,6 +65,7 @@ const EMPTY_TENANT = {
   customDomain: null,
   planType: 'starter' as const,
   language: 'en' as const,
+  brand: null,
 };
 
 const currentPathWithQuery = () =>
@@ -170,12 +172,15 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     let isCancelled = false;
 
     resolve(hostKind)
-      .then((result) => {
+      .then(async (result) => {
         if (isCancelled || result.kind === 'redirecting') return;
         if (result.kind === 'none') {
           setTenantInfo({ ...EMPTY_TENANT, hostKind, isLoading: false });
           return;
         }
+        // Loaded before the first render of the shop so Zenno branding never flashes for agency clients.
+        const brand = await loadShopBrand(result.business.id);
+        if (isCancelled) return;
         setTenantInfo({
           businessId: result.business.id,
           businessName: result.business.name,
@@ -184,6 +189,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           planType: result.business.plan_type,
           language: toLanguage(result.business.language),
           hostKind,
+          brand,
           isLoading: false,
         });
       })
