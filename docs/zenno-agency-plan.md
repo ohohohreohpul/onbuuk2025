@@ -1,6 +1,6 @@
 # Zenno Partner Program: white label + earning for resellers
 
-Status: building, agency first. Updated 2026-11-19 after studying dmchamp.com (a white-label AI sales
+Status: building, agency first. Slice 1 done; slice 2 part A done (booking pages, admin chrome, help, plan screen, marketing footer, receptionist label); part B (agency domain, branded login, install icon, agency email sender) next. Updated 2026-11-19 after studying dmchamp.com (a white-label AI sales
 agent sold mostly through agencies). Decisions: `docs/DECISIONS.md`, specs
 `scripts/decisions/2026-11-13-agency-plan-and-local-seo.json` and
 `scripts/decisions/2026-11-19-reseller-program.json`.
