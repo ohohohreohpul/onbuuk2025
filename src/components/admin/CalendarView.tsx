@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, UserRoundCog } from 'lucide-react';
 import { adminAuth } from '../../lib/adminAuth';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAdminText } from '../../lib/adminLanguage';
@@ -10,6 +10,7 @@ import GiftCardStation from './GiftCardStation';
 import SellVoucherModal from './calendar/SellVoucherModal';
 import BookingTaskModal from './bookings/BookingTaskModal';
 import RescheduleModal from './bookings/RescheduleModal';
+import ChangeSpecialistModal from './bookings/ChangeSpecialistModal';
 import { ADMIN_SECONDARY_BUTTON, ADMIN_SURFACE } from './adminUi';
 import { CALENDAR_TEXT } from './calendar/calendarText';
 import { addDays, fromMinutes, startOfDay, startOfWeek, weekDates } from './calendar/calendarModel';
@@ -70,6 +71,7 @@ export default function CalendarView({ onNavigate }: CalendarViewProps) {
   const [blockState, setBlockState] = useState<BlockState | null>(null);
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
   const [movingBooking, setMovingBooking] = useState<CalendarBooking | null>(null);
+  const [restaffingBooking, setRestaffingBooking] = useState<CalendarBooking | null>(null);
   const [isRedeeming, setIsRedeeming] = useState(false);
   const [isSelling, setIsSelling] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -234,10 +236,23 @@ export default function CalendarView({ onNavigate }: CalendarViewProps) {
           onClose={() => setOpenBookingId(null)}
           onChanged={afterChange}
           moreActions={openBooking && (
-            <button type="button" onClick={() => { setMovingBooking(openBooking); setOpenBookingId(null); }} className={ADMIN_SECONDARY_BUTTON}>
-              <CalendarClock className="h-4 w-4" />{t.move}
-            </button>
+            <>
+              <button type="button" onClick={() => { setMovingBooking(openBooking); setOpenBookingId(null); }} className={ADMIN_SECONDARY_BUTTON}>
+                <CalendarClock className="h-4 w-4" />{t.move}
+              </button>
+              <button type="button" onClick={() => { setRestaffingBooking(openBooking); setOpenBookingId(null); }} className={ADMIN_SECONDARY_BUTTON}>
+                <UserRoundCog className="h-4 w-4" />{t.changeStaff}
+              </button>
+            </>
           )}
+        />
+      )}
+
+      {restaffingBooking && (
+        <ChangeSpecialistModal
+          booking={restaffingBooking}
+          onClose={() => setRestaffingBooking(null)}
+          onChanged={() => { setRestaffingBooking(null); afterChange(); }}
         />
       )}
 

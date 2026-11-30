@@ -17,7 +17,7 @@ export const CALENDAR_TEXT: Translations<{
   reasonBreak: string; reasonHoliday: string; reasonSick: string; reasonAppointment: string; reasonClosed: string;
   save: string; saving: string; deleteBlock: string; deleteConfirm: string;
   errorRange: string; errorSave: string; errorDelete: string; errorWho: string;
-  move: string; voucherTitle: string; minutes: string;
+  move: string; changeStaff: string; voucherTitle: string; minutes: string;
   severalDays: string; lastDay: string; confirmDelete: string; unassigned: string;
   comment: string; commentPlaceholder: string; color: string; noColor: string; durationLabel: string;
   convert: string; convertHint: string; errorRemoveReservation: string;
@@ -42,7 +42,7 @@ export const CALENDAR_TEXT: Translations<{
     save: 'Save', saving: 'Saving…', deleteBlock: 'Remove block', deleteConfirm: 'Remove this blocked time? Customers can then book again.',
     errorRange: '"Until" must be after "From".', errorSave: 'Could not save. Please try again.', errorDelete: 'Could not remove. Please try again.',
     errorWho: 'Please choose who is blocked.',
-    move: 'Move appointment', voucherTitle: 'Redeem voucher', minutes: '{count} min',
+    move: 'Move appointment', changeStaff: 'Change staff', voucherTitle: 'Redeem voucher', minutes: '{count} min',
     severalDays: 'Several days', lastDay: 'Last day', confirmDelete: 'Yes, remove', unassigned: 'Not assigned',
     comment: 'Comment', commentPlaceholder: 'e.g. Ms Weber · back & neck · 0151 2345 6789', color: 'Colour', noColor: 'Grey', durationLabel: 'Duration: {hours} h {minutes} min', convert: 'Turn into a real appointment', convertHint: 'Customer gets a confirmation and reminder; payment and stats are tracked.', errorRemoveReservation: 'The appointment is saved, but the reservation is still there – please remove it.',
   },
@@ -66,7 +66,7 @@ export const CALENDAR_TEXT: Translations<{
     save: 'Speichern', saving: 'Wird gespeichert…', deleteBlock: 'Blockierung entfernen', deleteConfirm: 'Diese blockierte Zeit entfernen? Dann kann wieder gebucht werden.',
     errorRange: '„Bis“ muss nach „Von“ liegen.', errorSave: 'Speichern fehlgeschlagen. Bitte erneut versuchen.', errorDelete: 'Entfernen fehlgeschlagen. Bitte erneut versuchen.',
     errorWho: 'Bitte auswählen, wer blockiert wird.',
-    move: 'Termin verschieben', voucherTitle: 'Gutschein einlösen', minutes: '{count} Min.',
+    move: 'Termin verschieben', changeStaff: 'Mitarbeiter ändern', voucherTitle: 'Gutschein einlösen', minutes: '{count} Min.',
     severalDays: 'Mehrere Tage', lastDay: 'Letzter Tag', confirmDelete: 'Ja, entfernen', unassigned: 'Ohne Zuordnung',
     comment: 'Kommentar', commentPlaceholder: 'z. B. Fr. Weber · Rücken/Nacken · 0151 2345 6789', color: 'Farbe', noColor: 'Grau', durationLabel: 'Dauer: {hours} Std. {minutes} Min.', convert: 'Als richtigen Termin eintragen', convertHint: 'Die Kundin bekommt Bestätigung und Erinnerung; Zahlung und Statistik werden erfasst.', errorRemoveReservation: 'Der Termin ist gespeichert, aber die Reservierung ist noch da – bitte entfernen.',
   },
@@ -90,7 +90,7 @@ export const CALENDAR_TEXT: Translations<{
     save: 'บันทึก', saving: 'กำลังบันทึก…', deleteBlock: 'ยกเลิกการปิดเวลา', deleteConfirm: 'ยกเลิกการปิดเวลานี้? ลูกค้าจะจองได้อีกครั้ง',
     errorRange: 'เวลา "ถึง" ต้องอยู่หลังเวลา "ตั้งแต่"', errorSave: 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง', errorDelete: 'ยกเลิกไม่สำเร็จ กรุณาลองอีกครั้ง',
     errorWho: 'กรุณาเลือกว่าปิดเวลาของใคร',
-    move: 'เลื่อนนัด', voucherTitle: 'ใช้บัตรของขวัญ', minutes: '{count} นาที',
+    move: 'เลื่อนนัด', changeStaff: 'เปลี่ยนพนักงาน', voucherTitle: 'ใช้บัตรของขวัญ', minutes: '{count} นาที',
     severalDays: 'หลายวัน', lastDay: 'วันสุดท้าย', confirmDelete: 'ใช่ ยกเลิก', unassigned: 'ยังไม่ระบุพนักงาน',
     comment: 'หมายเหตุ', commentPlaceholder: 'เช่น คุณ Weber · หลัง/คอ · 0151 2345 6789', color: 'สี', noColor: 'เทา', durationLabel: 'ระยะเวลา: {hours} ชม. {minutes} นาที', convert: 'เปลี่ยนเป็นนัดหมายจริง', convertHint: 'ลูกค้าจะได้รับการยืนยันและการแจ้งเตือน ระบบบันทึกการชำระเงินและสถิติ', errorRemoveReservation: 'บันทึกนัดหมายแล้ว แต่เวลาที่ปิดไว้ยังอยู่ – กรุณาลบออก',
   },

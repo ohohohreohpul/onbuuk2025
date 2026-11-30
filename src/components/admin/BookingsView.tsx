@@ -13,6 +13,7 @@ import type { PaymentMethod } from './bookings/paymentMethods';
 import { createUnpaidNoShowFees } from '../../lib/noShowFees';
 import { ADMIN_INPUT, ADMIN_SECONDARY_BUTTON, ADMIN_SEGMENTED_CONTROL, ADMIN_SEGMENT_ACTIVE, ADMIN_SEGMENT_INACTIVE, ADMIN_STATUS_PILL, ADMIN_SURFACE } from './adminUi';
 import RescheduleModal from './bookings/RescheduleModal';
+import ChangeSpecialistModal from './bookings/ChangeSpecialistModal';
 import { useSpecialistNames } from '../../hooks/useSpecialistNames';
 import { therapistLabel } from '../../lib/therapistLabel';
 import InvoiceModal from './bookings/InvoiceModal';
@@ -188,6 +189,7 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
   const [hasChosenFilter, setHasChosenFilter] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [movingBooking, setMovingBooking] = useState<Booking | null>(null);
+  const [restaffingBooking, setRestaffingBooking] = useState<Booking | null>(null);
   const [invoicingBooking, setInvoicingBooking] = useState<Booking | null>(null);
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
 
@@ -456,6 +458,7 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
               onAddFee={() => addFee(openBooking)}
               onRestore={() => updateBookingStatus(openBooking.id, 'confirmed')}
               onMove={() => { setOpenBookingId(null); setMovingBooking(openBooking); }}
+              onChangeStaff={() => { setOpenBookingId(null); setRestaffingBooking(openBooking); }}
               onInvoice={() => { setOpenBookingId(null); setInvoicingBooking(openBooking); }}
               onDelete={() => deleteBooking(openBooking.id)}
             />
@@ -471,6 +474,17 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
             priceCents: invoicingBooking.total_price_cents ?? invoicingBooking.final_amount_cents ?? invoicingBooking.duration.price_cents,
           }}
           onClose={() => setInvoicingBooking(null)}
+        />
+      )}
+
+      {restaffingBooking && (
+        <ChangeSpecialistModal
+          booking={restaffingBooking}
+          onClose={() => setRestaffingBooking(null)}
+          onChanged={() => {
+            setRestaffingBooking(null);
+            fetchBookings();
+          }}
         />
       )}
 

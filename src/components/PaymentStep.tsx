@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { marketingBookingFields, type CustomerDetails } from '../lib/customerDetails';
 import { ChevronRight, CreditCard, Check, Gift, X, AlertCircle, ChevronDown, ChevronUp, ArrowRight, Wallet } from 'lucide-react';
 import { bookingAttribution } from '../lib/attribution';
@@ -448,6 +448,14 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
   const [paypalLoaded, setPaypalLoaded] = useState(false);
   const [paypalLoadError, setPaypalLoadError] = useState(false);
   const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
+  const [paypalErrorMessage, setPaypalErrorMessage] = useState<string | null>(null);
+  // One id per booking attempt: if a save reaches the database but the answer is
+  // lost, pressing the button again reuses the id instead of booking twice.
+  const attemptBookingIdRef = useRef<string | null>(null);
+  const attemptBookingId = () => {
+    attemptBookingIdRef.current ??= crypto.randomUUID();
+    return attemptBookingIdRef.current;
+  };
   const [cardGuaranteeConsent, setCardGuaranteeConsent] = useState(false);
 
   const primaryColor = colors.primary || '#1A1714';
@@ -614,11 +622,12 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
 
   const resetPayPalAttempt = async () => {
     if (createdBookingId) {
-      await supabase
-        .from('bookings')
-        .update({ status: 'cancelled', payment_status: 'abandoned' })
-        .eq('id', createdBookingId);
+      // Guests cannot update bookings directly; this frees only an unpaid online hold.
+      const { error } = await supabase.rpc('release_payment_attempt', { p_booking_id: createdBookingId });
+      if (error) console.error('Could not release the unpaid booking:', error);
     }
+    attemptBookingIdRef.current = null;
+    setPaypalErrorMessage(null);
     setCreatedBookingId(null);
   };
 
@@ -792,7 +801,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         console.log('Creating booking for PayPal payment...');
         // Public visitors may create but not read bookings (RLS), so the id is
         // generated here instead of reading the inserted row back.
-        const createdBooking = { id: crypto.randomUUID() };
+        const createdBooking = { id: attemptBookingId() };
         const { error: bookingError } = await supabase
           .from('bookings')
           .insert({
@@ -817,7 +826,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
             final_amount_cents: totalPrice,
           });
 
-        if (bookingError) {
+        if (bookingError && !isAlreadySaved(bookingError)) {
           console.error('Booking creation error:', bookingError);
           throw new Error(describeBookingError(bookingError.message));
         }
@@ -847,7 +856,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         console.log('Creating booking for Stripe payment...');
         // Public visitors may create but not read bookings (RLS), so the id is
         // generated here instead of reading the inserted row back.
-        const createdBooking = { id: crypto.randomUUID() };
+        const createdBooking = { id: attemptBookingId() };
         const { error: bookingError } = await supabase
           .from('bookings')
           .insert({
@@ -872,7 +881,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
             final_amount_cents: totalPrice,
           });
 
-        if (bookingError) {
+        if (bookingError && !isAlreadySaved(bookingError)) {
           console.error('Booking creation error:', bookingError);
           throw new Error(describeBookingError(bookingError.message));
         }
@@ -943,7 +952,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         console.log('Creating booking without Stripe (pay in person, gift card, or no payment required)...');
         // Public visitors may create but not read bookings (RLS), so the id is
         // generated here instead of reading the inserted row back.
-        const data = { id: crypto.randomUUID() };
+        const data = { id: attemptBookingId() };
         const { error: error } = await supabase
           .from('bookings')
           .insert({
@@ -968,7 +977,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
             final_amount_cents: totalPrice,
           });
 
-        if (error) {
+        if (error && !isAlreadySaved(error)) {
           console.error('Booking creation error (pay in person):', error);
           throw new Error(describeBookingError(error.message));
         }
@@ -1556,18 +1565,20 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
                     dateTime={`${formatDate(bookingData.date)} at ${bookingData.time}`}
                     onSuccess={(orderId) => {
                       console.log('PayPal payment successful:', orderId);
+                      setPaypalErrorMessage(null);
                       setBookingId(createdBookingId);
                       setIsComplete(true);
                     }}
-                    onError={async (error) => {
+                    onError={(error) => {
+                      // The booking stays; the guest can pay again on the same booking.
                       console.error('PayPal payment error:', error);
-                      alert(fillText(t.paymentFailed, { error }));
-                      await resetPayPalAttempt();
+                      setPaypalErrorMessage(fillText(t.paymentFailed, { error }));
                     }}
-                    onCancel={async () => {
-                      await resetPayPalAttempt();
-                    }}
+                    onCancel={() => setPaypalErrorMessage(null)}
                   />
+                  {paypalErrorMessage && (
+                    <p role="alert" className="mt-3 text-sm text-red-700">{paypalErrorMessage}</p>
+                  )}
                   <button
                     onClick={resetPayPalAttempt}
                     className="mt-3 text-xs text-stone-500 hover:text-stone-700 underline"
@@ -1650,6 +1661,11 @@ interface PayPalButtonContainerProps {
   onCancel: () => void;
 }
 
+/** A retried save hit the row the first try already wrote (same id). */
+function isAlreadySaved(error: { code?: string; message?: string }): boolean {
+  return error.code === '23505' && (error.message ?? '').includes('bookings_pkey');
+}
+
 function PayPalButtonContainer({
   bookingId,
   businessId,
@@ -1664,7 +1680,14 @@ function PayPalButtonContainer({
   onCancel,
 }: PayPalButtonContainerProps) {
   const { t } = useBookingText(TEXT);
-  const containerRef = useCallback((node: HTMLDivElement | null) => {
+  // Latest props without re-rendering the buttons: rebuilding them while the PayPal
+  // window is open kills the payment and shows the guest an error.
+  const latest = useRef({ amount, customerEmail, customerName, serviceName, specialistName, dateTime, onSuccess, onError, onCancel, t });
+  latest.current = { amount, customerEmail, customerName, serviceName, specialistName, dateTime, onSuccess, onError, onCancel, t };
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = containerRef.current;
     if (node && window.paypal) {
       // Clear any existing buttons
       node.innerHTML = '';
@@ -1688,26 +1711,26 @@ function PayPalButtonContainer({
                 body: JSON.stringify({
                   bookingId,
                   businessId,
-                  amount,
-                  customerEmail,
-                  customerName,
-                  serviceName,
-                  specialistName,
-                  dateTime,
+                  amount: latest.current.amount,
+                  customerEmail: latest.current.customerEmail,
+                  customerName: latest.current.customerName,
+                  serviceName: latest.current.serviceName,
+                  specialistName: latest.current.specialistName,
+                  dateTime: latest.current.dateTime,
                 }),
               }
             );
 
             if (!response.ok) {
               const errorData = await response.json();
-              throw new Error(errorData.error || t.paypalCreateOrderFailed);
+              throw new Error(errorData.error || latest.current.t.paypalCreateOrderFailed);
             }
 
             const { orderId } = await response.json();
             return orderId;
           } catch (error: any) {
             console.error('Error creating PayPal order:', error);
-            onError(error.message || t.paypalCreateOrderFailed);
+            latest.current.onError(error.message || latest.current.t.paypalCreateOrderFailed);
             throw error;
           }
         },
@@ -1729,31 +1752,34 @@ function PayPalButtonContainer({
 
             if (!response.ok) {
               const errorData = await response.json();
-              throw new Error(errorData.error || t.paypalCaptureFailed);
+              throw new Error(errorData.error || latest.current.t.paypalCaptureFailed);
             }
 
             const result = await response.json();
             if (result.success) {
-              onSuccess(data.orderID);
+              latest.current.onSuccess(data.orderID);
             } else {
-              throw new Error(t.paymentCaptureFailed);
+              throw new Error(latest.current.t.paymentCaptureFailed);
             }
           } catch (error: any) {
             console.error('Error capturing PayPal order:', error);
-            onError(error.message || t.completePaymentFailed);
+            latest.current.onError(error.message || latest.current.t.completePaymentFailed);
           }
         },
         onError: (err: any) => {
           console.error('PayPal error:', err);
-          onError(t.paypalGenericError);
+          latest.current.onError(latest.current.t.paypalGenericError);
         },
         onCancel: () => {
           console.log('PayPal payment cancelled');
-          onCancel();
+          latest.current.onCancel();
         },
       }).render(node);
     }
-  }, [bookingId, businessId, amount, customerEmail, customerName, serviceName, specialistName, dateTime, onSuccess, onError, onCancel, t]);
+    return () => {
+      if (node) node.innerHTML = '';
+    };
+  }, [bookingId, businessId]);
 
   return <div ref={containerRef} />;
 }
