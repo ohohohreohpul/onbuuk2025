@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ADMIN_ATTRIBUTION } from '../../lib/attribution';
 import { supabase } from '../../lib/supabase';
@@ -87,6 +87,9 @@ function CreateBookingForm(props: CreateBookingModalProps) {
   const [teamNote, setTeamNote] = useState(preselectedNote ?? '');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  // One id per new appointment: a second click after a lost answer finds the saved
+  // row instead of creating the appointment twice.
+  const bookingIdRef = useRef<string>(crypto.randomUUID());
   const { times: freeTimes, isLoading: isLoadingTimes } = useFreeTimes(businessId, durationId, specialistId, date);
   const isReservedHere = Boolean(reserved && reserved.date === date && reserved.specialistId === specialistId);
   const times = isReservedHere && reserved && !freeTimes.includes(reserved.time)
@@ -137,7 +140,9 @@ function CreateBookingForm(props: CreateBookingModalProps) {
           if (customerError) throw customerError;
         }
       }
-      const { data: created, error: bookingError } = await supabase.from('bookings').insert({
+      const bookingId = bookingIdRef.current;
+      const { error: bookingError } = await supabase.from('bookings').insert({
+        id: bookingId,
         ...ADMIN_ATTRIBUTION,
         business_id: businessId,
         service_id: serviceId,
@@ -152,13 +157,15 @@ function CreateBookingForm(props: CreateBookingModalProps) {
         total_price_cents: duration.price_cents,
         status: 'confirmed',
         payment_status: 'pending',
-      }).select('id').single();
-      if (bookingError) throw bookingError;
+      });
+      const isAlreadySaved = bookingError?.code === '23505' && bookingError.message.includes('bookings_pkey');
+      if (bookingError && !isAlreadySaved) throw bookingError;
       const note = teamNote.trim();
-      if (note && created) {
-        const { error: noteError } = await supabase.from('booking_staff_notes').insert({ booking_id: created.id, business_id: businessId, note });
+      if (note && !isAlreadySaved) {
+        const { error: noteError } = await supabase.from('booking_staff_notes').insert({ booking_id: bookingId, business_id: businessId, note });
         if (noteError) console.error('Booking saved, team note not:', noteError);
       }
+      bookingIdRef.current = crypto.randomUUID();
       onSuccess();
       onClose();
     } catch (saveError) {

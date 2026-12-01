@@ -1,15 +1,15 @@
-import { Banknote, CalendarClock, Receipt, RotateCcw, Trash2 } from 'lucide-react';
+import { Banknote, CalendarClock, Receipt, RotateCcw, Trash2, UserRoundCog } from 'lucide-react';
 import type { BookingState } from './bookingState';
 import { useAdminText } from '../../../lib/adminLanguage';
 import type { Translations } from '../../../lib/bookingLanguage';
 import { ADMIN_SECONDARY_BUTTON, ADMIN_TERTIARY_BUTTON } from '../adminUi';
 
 const TEXT: Translations<{
-  addFee: string; resolveFee: string; move: string; invoice: string; reopen: string; deletePermanently: string;
+  addFee: string; resolveFee: string; move: string; changeStaff: string; invoice: string; reopen: string; deletePermanently: string;
 }> = {
-  en: { addFee: 'Add no-show fee', resolveFee: 'Resolve fee', move: 'Move appointment', invoice: 'Invoice (PDF)', reopen: 'Reopen as confirmed', deletePermanently: 'Delete permanently' },
-  de: { addFee: 'No-Show-Gebühr anlegen', resolveFee: 'Gebühr klären', move: 'Termin verschieben', invoice: 'Rechnung (PDF)', reopen: 'Als bestätigt wiederherstellen', deletePermanently: 'Endgültig löschen' },
-  th: { addFee: 'เพิ่มค่าธรรมเนียมไม่มาตามนัด', resolveFee: 'จัดการค่าธรรมเนียม', move: 'เลื่อนนัด', invoice: 'ใบแจ้งหนี้ (PDF)', reopen: 'เปิดใหม่เป็นยืนยันแล้ว', deletePermanently: 'ลบถาวร' },
+  en: { addFee: 'Add no-show fee', resolveFee: 'Resolve fee', move: 'Move appointment', changeStaff: 'Change staff', invoice: 'Invoice (PDF)', reopen: 'Reopen as confirmed', deletePermanently: 'Delete permanently' },
+  de: { addFee: 'No-Show-Gebühr anlegen', resolveFee: 'Gebühr klären', move: 'Termin verschieben', changeStaff: 'Mitarbeiter ändern', invoice: 'Rechnung (PDF)', reopen: 'Als bestätigt wiederherstellen', deletePermanently: 'Endgültig löschen' },
+  th: { addFee: 'เพิ่มค่าธรรมเนียมไม่มาตามนัด', resolveFee: 'จัดการค่าธรรมเนียม', move: 'เลื่อนนัด', changeStaff: 'เปลี่ยนพนักงาน', invoice: 'ใบแจ้งหนี้ (PDF)', reopen: 'เปิดใหม่เป็นยืนยันแล้ว', deletePermanently: 'ลบถาวร' },
 };
 
 interface BookingMoreActionsProps {
@@ -19,6 +19,7 @@ interface BookingMoreActionsProps {
   onAddFee: () => void;
   onRestore: () => void;
   onMove: () => void;
+  onChangeStaff: () => void;
   onInvoice: () => void;
   onDelete: () => void;
 }
@@ -39,6 +40,9 @@ export default function BookingMoreActions(props: BookingMoreActionsProps) {
       )}
       {!isClosed && (
         <button type="button" onClick={props.onMove} disabled={isBusy} className={ADMIN_SECONDARY_BUTTON}><CalendarClock className="h-4 w-4" /> {t.move}</button>
+      )}
+      {!isClosed && (
+        <button type="button" onClick={props.onChangeStaff} disabled={isBusy} className={ADMIN_SECONDARY_BUTTON}><UserRoundCog className="h-4 w-4" /> {t.changeStaff}</button>
       )}
       {state.stage !== 'cancelled' && (
         <button type="button" onClick={props.onInvoice} disabled={isBusy} className={ADMIN_SECONDARY_BUTTON}><Receipt className="h-4 w-4" /> {t.invoice}</button>
