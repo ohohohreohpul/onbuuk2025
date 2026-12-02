@@ -94,11 +94,12 @@ async function checkDomain(businessId: string, domain: string) {
     await supabase.from("custom_domains").update({
       status: "verified", verified_at: now, last_checked_at: now, error_message: null, is_primary: (count ?? 0) === 0, updated_at: now,
     }).eq("id", row.id);
-    // The shop's team logs in on this domain, so login emails may link back to it.
-    await setAuthRedirect(domain, true);
   } else {
     await supabase.from("custom_domains").update({ last_checked_at: now, updated_at: now }).eq("id", row.id);
   }
+  // The shop's team logs in on this domain, so login emails may link back to it.
+  // Checked on every verified check (no-op when already listed), so the list heals itself.
+  if (isVerified) await setAuthRedirect(domain, true);
   return { domain, isVerified, records: dnsRecords(domain, info.body.verification) };
 }
 
