@@ -1,13 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { authorizationErrorResponse, requireActiveAdmin } from "../_shared/adminAuthorization.ts";
+import { setAuthRedirect } from "../_shared/authRedirects.ts";
 
 // A shop's own domain (paid plans), served by the Vercel project of the app.
 // POST { action: "add" | "check" | "remove", domain }
 //   add    -> adds the domain to Vercel, stores it as pending, returns the DNS records to set
 //   check  -> asks Vercel whether DNS is right; verified domains start serving the shop
 //   remove -> removes it from Vercel and from the shop
-// Secrets: VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID.
+// Secrets: VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID; SUPABASE_MANAGEMENT_TOKEN so login
+// emails can link back to the shop's domain (see _shared/authRedirects.ts).
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -92,6 +94,8 @@ async function checkDomain(businessId: string, domain: string) {
     await supabase.from("custom_domains").update({
       status: "verified", verified_at: now, last_checked_at: now, error_message: null, is_primary: (count ?? 0) === 0, updated_at: now,
     }).eq("id", row.id);
+    // The shop's team logs in on this domain, so login emails may link back to it.
+    await setAuthRedirect(domain, true);
   } else {
     await supabase.from("custom_domains").update({ last_checked_at: now, updated_at: now }).eq("id", row.id);
   }
@@ -105,6 +109,7 @@ async function removeDomain(businessId: string, domain: string) {
   if (removed.status >= 400 && removed.status !== 404) console.error("vercel remove domain failed:", removed.status, removed.body.error);
   const { error } = await supabase.from("custom_domains").delete().eq("id", row.id);
   if (error) throw new Error(`custom_domains delete failed: ${error.message}`);
+  await setAuthRedirect(domain, false);
   return { removed: true };
 }
 

@@ -119,7 +119,9 @@ export async function loadBookingEmailData(
   const price = new Intl.NumberFormat(locale, { style: "currency", currency })
     .format((duration?.price_cents ?? 0) / 100);
   const cancelLink = `${base}/cancel?id=${booking.id}`;
-  const adminBase = (Deno.env.get("APP_PUBLIC_URL") ?? DEFAULT_APP_URL).replace(/\/$/, "");
+  const appBase = (Deno.env.get("APP_PUBLIC_URL") ?? DEFAULT_APP_URL).replace(/\/$/, "");
+  // A shop on its own domain also runs its admin there (white label).
+  const adminBase = base.startsWith(appBase) ? appBase : base;
 
   const values: Record<string, string> = {
     customer_name: booking.customer_name ?? "",

@@ -49,6 +49,15 @@ export const APP_ONLY_PATHS = [
   '/signup-success', '/accept-invite', '/forgot-password', '/approve-booking',
 ];
 
+/**
+ * App pages a shop's own address also serves, to that shop's team, so a white-label
+ * shop never leaves its domain to log in. Sign-up and super admin stay on the app host.
+ */
+export const SHOP_TEAM_PATHS = ['/admin', '/staff', '/login', '/forgot-password', '/accept-invite'];
+
+export const isShopTeamPath = (pathname: string): boolean =>
+  SHOP_TEAM_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
 export const isDevHost = (hostname: string): boolean => {
   const host = stripDot(hostname);
   return host === DEV_APP_HOST || host.endsWith(`.${DEV_APP_HOST}`) || IPV4.test(host);
