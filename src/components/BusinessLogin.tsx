@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { BRAND_LOGO } from '@/lib/brand';
 import { useTenant } from '../lib/tenantContext';
+import { authReturnUrl } from '../lib/authHandoff';
 
 interface BusinessLoginProps {
   onBack: () => void;
@@ -76,7 +77,7 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
       const { error: magicLinkError } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/reset-password`,
+          emailRedirectTo: authReturnUrl('/reset-password'),
         },
       });
 

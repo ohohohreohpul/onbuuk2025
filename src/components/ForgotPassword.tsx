@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Mail, CheckCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { authReturnUrl } from '../lib/authHandoff';
 
 export function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -15,7 +16,7 @@ export function ForgotPassword() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: authReturnUrl('/reset-password'),
       });
 
       if (error) throw error;
