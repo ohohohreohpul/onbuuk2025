@@ -8,7 +8,7 @@ import { setAuthRedirect } from "../_shared/authRedirects.ts";
 //   add    -> adds the domain to Vercel, stores it as pending, returns the DNS records to set
 //   check  -> asks Vercel whether DNS is right; verified domains start serving the shop
 //   remove -> removes it from Vercel and from the shop
-// Secrets: VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID; SUPABASE_MANAGEMENT_TOKEN so login
+// Secrets: VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID; ZENNO_MANAGEMENT_TOKEN so login
 // emails can link back to the shop's domain (see _shared/authRedirects.ts).
 
 const corsHeaders = {

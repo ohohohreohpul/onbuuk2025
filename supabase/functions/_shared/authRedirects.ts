@@ -4,7 +4,7 @@
  * domain needs that domain on the list, otherwise the links fall back to the
  * platform address. This keeps one `https://<domain>/**` entry per verified domain.
  *
- * Needs the secret SUPABASE_MANAGEMENT_TOKEN (a Supabase access token with access
+ * Needs the secret ZENNO_MANAGEMENT_TOKEN (a Supabase access token with access
  * to this project). Without it the domain still works; only the email links point
  * at the platform address.
  */
@@ -29,10 +29,10 @@ function projectRef(): string | null {
 
 /** Adds or removes a shop domain on the Auth redirect allow-list. Never throws. */
 export async function setAuthRedirect(domain: string, shouldInclude: boolean): Promise<boolean> {
-  const token = Deno.env.get("SUPABASE_MANAGEMENT_TOKEN");
+  const token = Deno.env.get("ZENNO_MANAGEMENT_TOKEN");
   const ref = projectRef();
   if (!token || !ref) {
-    console.warn("auth redirect list not updated: SUPABASE_MANAGEMENT_TOKEN or project ref missing");
+    console.warn("auth redirect list not updated: ZENNO_MANAGEMENT_TOKEN or project ref missing");
     return false;
   }
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };

@@ -4,16 +4,16 @@
  * reset and magic-link emails return to the shop's own address. New domains are
  * added by the custom-domain function; this catches up domains added before that.
  *
- *   SUPABASE_MANAGEMENT_TOKEN=sbp_... node scripts/sync-auth-redirects.mjs
+ *   ZENNO_MANAGEMENT_TOKEN=sbp_... node scripts/sync-auth-redirects.mjs
  *
  * Reads domains through the linked Supabase CLI project; changes only the
  * redirect list (existing entries are kept).
  */
 import { execFileSync } from 'node:child_process';
 
-const token = process.env.SUPABASE_MANAGEMENT_TOKEN;
+const token = process.env.ZENNO_MANAGEMENT_TOKEN;
 if (!token) {
-  console.error('Set SUPABASE_MANAGEMENT_TOKEN (Supabase dashboard → Account → Access Tokens).');
+  console.error('Set ZENNO_MANAGEMENT_TOKEN (Supabase dashboard → Account → Access Tokens).');
   process.exit(1);
 }
 
