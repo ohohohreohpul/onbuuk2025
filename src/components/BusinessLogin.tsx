@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { BRAND_LOGO } from '@/lib/brand';
+import { useTenant } from '../lib/tenantContext';
 
 interface BusinessLoginProps {
   onBack: () => void;
@@ -15,6 +16,10 @@ interface BusinessLoginProps {
 }
 
 export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
+  // On a shop's own address the page carries the shop's name only: no platform
+  // logo, no sign-up, and no Google (Google only accepts pre-registered addresses).
+  const { hostKind, businessName } = useTenant();
+  const isShopHost = hostKind === 'shop';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -213,14 +218,18 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
 
         <Card glass className={`shadow-2xl shadow-black/5 transform transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
           <CardHeader className="text-center space-y-3 pb-2">
-            <div className="relative inline-block mx-auto mb-2">
-              <div className="absolute inset-0 bg-[#1A1714]/20 blur-2xl rounded-full scale-150" />
-              <img
-                src={BRAND_LOGO}
-                alt="Zenno"
-                className="h-12 object-contain mx-auto relative"
-              />
-            </div>
+            {isShopHost ? (
+              <p className="text-lg font-semibold text-[#1A1714]">{businessName}</p>
+            ) : (
+              <div className="relative inline-block mx-auto mb-2">
+                <div className="absolute inset-0 bg-[#1A1714]/20 blur-2xl rounded-full scale-150" />
+                <img
+                  src={BRAND_LOGO}
+                  alt="Zenno"
+                  className="h-12 object-contain mx-auto relative"
+                />
+              </div>
+            )}
             <CardTitle className="text-3xl">Sign In</CardTitle>
             <CardDescription className="text-base">
               Welcome back! Sign in to your account
@@ -234,6 +243,8 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
               </Alert>
             )}
 
+            {!isShopHost && (
+              <>
             <Button
               onClick={handleGoogleSignIn}
               disabled={loading}
@@ -271,6 +282,8 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
                 <span className="bg-white/80 backdrop-blur-sm px-3 text-muted-foreground rounded-full">or</span>
               </div>
             </div>
+              </>
+            )}
 
             <form onSubmit={showMagicLink ? handleMagicLink : handleLogin} className="space-y-4">
               <div className="space-y-2">
@@ -352,12 +365,12 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
               >
                 {showMagicLink ? 'Sign in with password instead' : 'Sign in with magic link instead'}
               </Button>
-              <p className="text-sm text-muted-foreground">
+              {!isShopHost && <p className="text-sm text-muted-foreground">
                 Don't have an account?{' '}
                 <a href="/signup" className="text-[#1A1714] font-semibold hover:text-[#2E2926] hover:underline transition-colors">
                   Sign up
                 </a>
-              </p>
+              </p>}
             </div>
           </CardContent>
         </Card>

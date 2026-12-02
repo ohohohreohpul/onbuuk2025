@@ -15,7 +15,8 @@ import { TenantProvider } from './components/TenantProvider';
 import { DynamicBranding } from './components/DynamicBranding';
 import { useTenant } from './lib/tenantContext';
 import { prefetchShopPage } from './lib/shopPageData';
-import { appUrl, isAppOnlyPath } from './lib/tenantHost';
+import { appUrl, isAppOnlyPath, isShopTeamPath } from './lib/tenantHost';
+import ShopTeamGate from './components/ShopTeamGate';
 import { useBookingCustomization } from './hooks/useBookingCustomization';
 import { CurrencyProvider } from './lib/currencyContext';
 import { ThemeProvider } from './lib/themeContext';
@@ -43,6 +44,11 @@ const ResetPassword = lazy(() => import('./components/ResetPassword').then((m) =
 
 type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'datetime' | 'details' | 'payment' | 'giftcard';
 type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
+
+const SHOP_TEAM_MODES: Record<string, AppMode> = {
+  '/admin': 'admin', '/staff': 'staff', '/login': 'login', '/forgot-password': 'forgot-password', '/accept-invite': 'accept-invite',
+};
+const shopTeamMode = (path: string): AppMode => SHOP_TEAM_MODES[`/${path.split('/')[1] ?? ''}`] ?? 'booking';
 
 interface SelectedProduct {
   product: {
@@ -82,6 +88,8 @@ function AppContent() {
 
     // Shop hosts only serve the shop. Admin, login and sign-up live on the app host.
     if (tenant.hostKind === 'shop') {
+      // The shop's team logs in and works on the shop's own address (white label).
+      if (isShopTeamPath(path)) return shopTeamMode(path);
       if (isAppOnlyPath(path)) {
         window.location.replace(appUrl(`${path}${window.location.search}${hash}`));
       }
@@ -403,11 +411,11 @@ function AppContent() {
   };
 
   if (appMode === 'admin') {
-    return <Admin />;
+    return <ShopTeamGate><Admin /></ShopTeamGate>;
   }
 
   if (appMode === 'staff') {
-    return <Admin />;
+    return <ShopTeamGate><Admin /></ShopTeamGate>;
   }
 
   if (appMode === 'cancel') {
