@@ -1,0 +1,41 @@
+{
+  "title": "RERD agency free trial",
+  "state": {
+    "situation": "RERD is a marketing agency that wants a free trial of the Zenno agency (white-label partner) plan. RERD already works with SATUUU99, an existing Zenno shop on a custom plan that pays Zenno directly. If the RERD trial goes well, SATUUU99 becomes RERD's client. Agency plan is 297 EUR/month incl. 10 shops; agency billing (Stripe) is not built yet, so any agency account is free until billing exists. Agency code (portal, assist mode, white label, agency subdomain) is finished on a branch but not live.",
+    "constraints": [
+      "founder will not handle API keys",
+      "SATUUU99 is a live paying shop; moving it under an agency makes its paid status depend on the agency",
+      "founder wants paid sign-ups, not free ones, in general"
+    ]
+  },
+  "decisions": {
+    "trial_length": {
+      "instructions": "How long should RERD's free agency trial last?",
+      "criteria": {
+        "days_14": "14 days",
+        "days_30": "30 days",
+        "days_60": "60 days",
+        "until_billing": "open-ended until agency billing ships"
+      },
+      "fallback": "days_30"
+    },
+    "satuuu_during_trial": {
+      "instructions": "During the trial, should SATUUU99 be attached to RERD as a client shop?",
+      "criteria": {
+        "demo_only": "no - RERD trials with demo shops only; attach SATUUU99 after RERD converts",
+        "attach_keep_own_plan": "yes - attach now with SATUUU99 keeping its own direct plan, so RERD can work in the real shop",
+        "move_fully": "yes - fully move SATUUU99 under RERD now"
+      },
+      "fallback": "demo_only"
+    },
+    "trial_end": {
+      "instructions": "What happens when the trial ends and RERD has not paid?",
+      "criteria": {
+        "lock_portal": "agency portal locks; client shops keep working on their own plans",
+        "keep_working": "everything keeps working, founder follows up by hand",
+        "pause_shops": "client shops pause new bookings"
+      },
+      "fallback": "lock_portal"
+    }
+  }
+}

@@ -178,3 +178,11 @@
 | affiliate_program | **yes_after_agency** | 0.83 | yes_after_agency 89%, no 9%, yes_now 2% |
 | sales_demo_tool | **shop_from_website** | 0.96 | shop_from_website 97%, blank_sub_account 3%, template_snapshots 0% |
 | white_label_depth_v1 | **full_surface** | 0.73 | full_surface 82%, domain_first 14%, brand_only 4% |
+
+## 2026-12-07 — RERD agency free trial (jev-1.14.0)
+
+| Decision | Outcome | Confidence | Distribution |
+|---|---|---|---|
+| trial_length | **days_30** (low confidence → fallback; Jev said until_billing) | 0.23 | until_billing 42%, days_14 37%, days_30 19%, days_60 2% |
+| satuuu_during_trial | **demo_only** | 0.72 | demo_only 81%, attach_keep_own_plan 18%, move_fully 1% |
+| trial_end | **keep_working** | 0.61 | keep_working 74%, lock_portal 19%, pause_shops 7% |
