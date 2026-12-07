@@ -87,6 +87,11 @@ export function setAgencyAppOrigin(origin: string): void {
 /** Absolute URL on the platform app host, e.g. for /admin (or on the agency's own address). */
 export function appUrl(path = '/'): string {
   if (agencyAppOrigin) return `${agencyAppOrigin}${path.startsWith('/') ? path : `/${path}`}`;
+  return platformAppUrl(path);
+}
+
+/** Absolute URL on Zenno's own app host, even on an agency's address (e.g. for login emails). */
+export function platformAppUrl(path = '/'): string {
   const liveOrigin = ARE_SHOP_SUBDOMAINS_LIVE ? `https://${APP_HOST}` : BRAND_APP_URL;
   const origin = isDevHost(window.location.hostname) ? devOrigin(DEV_APP_HOST) : liveOrigin;
   return `${origin}${path.startsWith('/') ? path : `/${path}`}`;

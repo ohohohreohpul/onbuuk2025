@@ -1,5 +1,5 @@
 /**
- * Login emails (password reset, magic link) on a shop's own address.
+ * Login emails (password reset, magic link) on a shop's or an agency's own address.
  *
  * Supabase Auth only returns people to addresses on its redirect list, and every
  * shop domain would have to be added there. Instead the email returns to the app
@@ -12,7 +12,7 @@
  * It must run before the Supabase client starts, or the client would take the
  * login for the app host itself. So it uses plain fetch and is loaded first.
  */
-import { appUrl, classifyHost, isDevHost } from './tenantHost';
+import { classifyHost, isDevHost, platformAppUrl } from './tenantHost';
 
 export const AUTH_HANDOFF_PATH = '/auth/continue';
 
@@ -23,7 +23,7 @@ const RETURN_PATHS = new Set(['/reset-password', '/admin', '/login']);
 export function authReturnUrl(path: string): string {
   const own = `${window.location.origin}${path}`;
   if (classifyHost(window.location.hostname) !== 'shop') return own;
-  return `${appUrl(AUTH_HANDOFF_PATH)}?to=${encodeURIComponent(own)}`;
+  return `${platformAppUrl(AUTH_HANDOFF_PATH)}?to=${encodeURIComponent(own)}`;
 }
 
 export const isAuthHandoff = (): boolean => window.location.pathname === AUTH_HANDOFF_PATH;
@@ -43,10 +43,8 @@ export function parseReturnTarget(to: string | null): URL | null {
   return target;
 }
 
-/** True when the host is a live shop address (its verified domain or subdomain). */
-async function isShopAddress(host: string): Promise<boolean> {
-  if (isDevHost(host.split(':')[0])) return true;
-  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/resolve_tenant`, {
+async function callRpc(name: string, host: string): Promise<unknown> {
+  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: {
       apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
@@ -55,9 +53,17 @@ async function isShopAddress(host: string): Promise<boolean> {
     },
     body: JSON.stringify({ p_host: host }),
   });
-  if (!response.ok) throw new Error(`resolve_tenant failed: ${response.status}`);
-  const rows = await response.json() as unknown[];
-  return Array.isArray(rows) && rows.length > 0;
+  if (!response.ok) throw new Error(`${name} failed: ${response.status}`);
+  return response.json();
+}
+
+/** True when the host is a live shop address or an agency's own address (white label). */
+async function isShopAddress(host: string): Promise<boolean> {
+  if (isDevHost(host.split(':')[0])) return true;
+  const shops = await callRpc('resolve_tenant', host);
+  if (Array.isArray(shops) && shops.length > 0) return true;
+  const agency = await callRpc('get_agency_for_host', host);
+  return agency !== null && typeof agency === 'object';
 }
 
 /**
