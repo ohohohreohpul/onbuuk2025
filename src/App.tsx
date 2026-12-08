@@ -45,6 +45,10 @@ const ForgotPassword = lazy(() => import('./components/ForgotPassword').then((m)
 const ResetPassword = lazy(() => import('./components/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 
 type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'datetime' | 'details' | 'payment' | 'giftcard';
+/** Email links that sign someone in and let them choose a password: reset, magic link, invite. */
+const isPasswordLinkHash = (hash: string): boolean =>
+  ['type=recovery', 'type=magiclink', 'type=invite'].some((type) => hash.includes(type));
+
 type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
 
 const SHOP_TEAM_MODES: Record<string, AppMode> = {
@@ -84,7 +88,7 @@ function AppContent() {
     const hash = window.location.hash;
     const path = window.location.pathname;
 
-    if (hash.includes('type=recovery') || hash.includes('type=magiclink')) {
+    if (isPasswordLinkHash(hash)) {
       return 'reset-password';
     }
 
@@ -134,7 +138,7 @@ function AppContent() {
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (hash.includes('type=recovery') || hash.includes('type=magiclink')) {
+    if (isPasswordLinkHash(hash)) {
       if (window.location.pathname !== '/reset-password') {
         window.history.replaceState({}, document.title, '/reset-password' + hash);
       }
