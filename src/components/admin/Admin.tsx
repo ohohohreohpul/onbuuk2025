@@ -25,8 +25,12 @@ import SocialView from './social/SocialView';
 import { adminAuth } from '../../lib/adminAuth';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
+import { useTenant } from '../../lib/tenantContext';
 import { executeWithTimeout } from '../../lib/queryUtils';
 import { BRAND_LOGO } from '../../lib/brand';
+import { agencyAdminUser, endAgencySession, getAgencySession, isAgencyAdminId } from '../../lib/agencySession';
+import { isAgencyMember, resumeAgencySession } from '../agency/agencyApi';
+import AgencyAssistBar from '../agency/AgencyAssistBar';
 
 const AUTH_CHECK_TIMEOUT = 15000;
 
@@ -61,6 +65,7 @@ function canonicalView(view: string | null): string | null {
 }
 
 function AdminPanel() {
+  const { brand: tenantBrand, isLoading: isTenantLoading } = useTenant();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('Loading...');
@@ -162,7 +167,34 @@ function AdminPanel() {
         }
       }, OAUTH_PROCESSING_TIMEOUT);
 
+      const finishSignIn = () => {
+        cleanAdminUrl();
+        if (authCheckTimeoutRef.current) {
+          clearTimeout(authCheckTimeoutRef.current);
+          authCheckTimeoutRef.current = null;
+        }
+        if (mounted) {
+          setIsAuthenticated(true);
+          setLoading(false);
+        }
+      };
+
       try {
+        // Agency staff working inside a client shop (assist mode).
+        const agencySession = getAgencySession();
+        if (agencySession) {
+          clearTimeout(oauthTimeout);
+          if (await resumeAgencySession(agencySession)) {
+            const fullName = session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Agency';
+            localStorage.setItem('admin_user', JSON.stringify(agencyAdminUser(agencySession, session.user.email, fullName)));
+            finishSignIn();
+          } else {
+            endAgencySession();
+            window.location.replace('/agency');
+          }
+          return;
+        }
+
         const adminUserResult = await executeWithTimeout(
           supabase
             .from('admin_users')
@@ -230,6 +262,11 @@ function AdminPanel() {
             setIsAuthenticated(true);
             setLoading(false);
           }
+        } else if (await isAgencyMember()) {
+          // Agency logins have no shop of their own: their home is the agency portal.
+          clearTimeout(oauthTimeout);
+          window.location.replace('/agency');
+          return;
         } else {
           if (mounted) {
             setLoadingMessage('Setting up your account...');
@@ -457,13 +494,15 @@ function AdminPanel() {
 
   return (
     <PlanGate onLogout={handleLogout}>
+      <AgencyAssistBar />
       <AdminLayout
         currentView={currentView}
         onViewChange={navigate}
         onLogout={handleLogout}
       >
         {renderView()}
-        <WhatsNewModal announcement={RELEASE_120} onFinalAction={openInvoiceGuide} />
+        {/* Zenno release notes; agency clients hear about updates from their agency (white label). */}
+        {!isTenantLoading && !tenantBrand && !isAgencyAdminId(adminAuth.getCurrentUser()?.id) && <WhatsNewModal announcement={RELEASE_120} onFinalAction={openInvoiceGuide} />}
         {isInvoiceGuideOpen && (
           <InvoiceSetupGuide onClose={() => setIsInvoiceGuideOpen(false)} onNavigate={navigateFromGuide} />
         )}

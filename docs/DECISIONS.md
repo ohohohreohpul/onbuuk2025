@@ -128,6 +128,16 @@
 | billing | **per_store_plan** | 0.55 | per_store_plan 70%, custom_only 29%, group_plan 1% |
 | group_overview | **later** | 0.78 | later 89%, simple_cards 11% |
 
+## 2026-11-05 — Zenno Sites: website builder + local ranking + agency white label (jev-1.14.0)
+
+| Decision | Outcome | Confidence | Distribution |
+|---|---|---|---|
+| builder | **puck** | 0.92 | puck 95%, own_template_sections 5%, grapesjs 0% |
+| staging | **separate_supabase_project** | 1.00 | separate_supabase_project 100%, supabase_branching 0%, feature_flag_only 0% |
+| first_slice | **site_core** | 0.96 | site_core 97%, agency_first 3%, ranking_dashboard_first 0% |
+| agency_tiers | **10_30_100** | 0.70 | 10_30_100 80%, 5_25_unlimited 16%, per_seat_only 4% |
+| plan_packaging | **included_in_zenno_plan** | 0.91 | included_in_zenno_plan 94%, new_higher_plan 4%, paid_addon 2% |
+
 ## 2026-11-11 — 7-day free trial so ad sign-ups become paying shops (jev-1.14.0)
 
 | Decision | Outcome | Confidence | Distribution |
@@ -136,6 +146,17 @@
 | free_plan_for_new_signups | **no_free_for_new** | 0.64 | no_free_for_new 82%, keep_free_option 18% |
 | trial_plan | **zenno_49** | 0.76 | zenno_49 88%, owner_picks 12% |
 | existing_free_shops | **grandfather** | 0.68 | grandfather 84%, move_to_trial_prompt 16% |
+
+## 2026-11-13 — Agency plan (white-label reseller) + local SEO suite on Zenno Social (jev-1.14.0)
+
+| Decision | Outcome | Confidence | Distribution |
+|---|---|---|---|
+| reseller_billing | **wholesale_tier_plus_connect** | 0.92 | wholesale_tier_plus_connect 95%, hybrid 4%, application_fee 1% |
+| payment_rails_v1 | **stripe_connect_only** | 0.86 | stripe_connect_only 91%, stripe_and_paypal 5%, manual_first 4% |
+| ai_credit_resale | **agency_pool** | 0.80 | agency_pool 87%, metered_to_agency 8%, no_resale 5% |
+| local_seo_v1_scope | **gbp_core** | 0.97 | gbp_core 98%, gbp_plus_rank 1%, sync_only 1% |
+| white_label_v1 | **co_branded** | 0.48 | co_branded 65%, own_domain_full 25%, zenno_subdomain_branding 10% |
+| build_order | **seo_then_multistore_then_agency** | 1.00 | seo_then_multistore_then_agency 100%, multistore_then_agency_then_seo 0%, agency_first 0% |
 
 ## 2026-11-19 — Customer blacklist + tidy-up duplicates (Planity-style) (jev-1.14.0)
 
@@ -146,3 +167,22 @@
 | merge_model | **aliases_no_rewrite** | 1.00 | aliases_no_rewrite 100%, rewrite_bookings 0%, link_only 0% |
 | duplicate_rules | **three_signals_ranked** | 0.94 | three_signals_ranked 97%, strong_only 3% |
 | ui_place | **customers_tab_with_popup** | 0.98 | customers_tab_with_popup 99%, separate_settings_tool 1%, auto_merge 0% |
+
+## 2026-11-19 — Reseller program: make Zenno sellable by entrepreneurs (DMChamp-style) (jev-1.14.0)
+
+| Decision | Outcome | Confidence | Distribution |
+|---|---|---|---|
+| build_order_now | **agency_first** | 0.98 | agency_first 99%, seo_first 1%, parallel 0% |
+| agency_pricing | **dmchamp_style** | 0.88 | dmchamp_style 92%, tiers_10_30_100 4%, per_shop_only 4% |
+| client_billing_v1 | **managed_first_then_connect** | 0.92 | managed_first_then_connect 95%, connect_from_start 4%, both_in_v1 1% |
+| affiliate_program | **yes_after_agency** | 0.83 | yes_after_agency 89%, no 9%, yes_now 2% |
+| sales_demo_tool | **shop_from_website** | 0.96 | shop_from_website 97%, blank_sub_account 3%, template_snapshots 0% |
+| white_label_depth_v1 | **full_surface** | 0.73 | full_surface 82%, domain_first 14%, brand_only 4% |
+
+## 2026-12-07 — RERD agency free trial (jev-1.14.0)
+
+| Decision | Outcome | Confidence | Distribution |
+|---|---|---|---|
+| trial_length | **days_30** (low confidence → fallback; Jev said until_billing) | 0.23 | until_billing 42%, days_14 37%, days_30 19%, days_60 2% |
+| satuuu_during_trial | **demo_only** | 0.72 | demo_only 81%, attach_keep_own_plan 18%, move_fully 1% |
+| trial_end | **keep_working** | 0.61 | keep_working 74%, lock_portal 19%, pause_shops 7% |

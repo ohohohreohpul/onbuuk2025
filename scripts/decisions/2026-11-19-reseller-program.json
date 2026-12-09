@@ -1,0 +1,77 @@
+{
+  "title": "Reseller program: make Zenno sellable by entrepreneurs (DMChamp-style)",
+  "state": {
+    "founder_request": "Zenno must become a tool that entrepreneurs (like the founder) sell to local businesses they find. White label and the ability to earn from it are a MUST now. Reference: dmchamp.com, a white-label AI sales agent sold mainly through agencies.",
+    "dmchamp_reference": {
+      "pricing": "Business 97 USD/mo. Agency 297 USD/mo incl. 10 client accounts, then 27 USD per extra client, 1,000 AI credits, 10 seats. Agency Unlimited 497 USD/mo, unlimited clients, 2,500 credits. Yearly = half price, 90-day money-back, no free trial.",
+      "earning_pitch": "Agencies charge clients 200-500 USD/mo; 10 clients x 300 = 3,000 vs 297 platform fee.",
+      "billing_modes": "Reselling mode: agency connects its Stripe, sets credit packs + per-credit price above a platform minimum, clients pay via agency payment link, credits delivered automatically. Managed mode: agency creates sub-account, sets monthly allowance, invoices client off-platform (bank transfer, own tool). Non-Stripe regions: webhook + API to grant credits.",
+      "white_label": "Custom domain via CNAME (subdomain) or A record (apex), auto SSL, live within an hour; custom app name, logo, favicon, colours, SEO meta, own Terms/Privacy URLs; branded login page; hide Help/API/Changelog; outbound email from agency sender; system notifications from agency support email.",
+      "agency_tools": "One dashboard of all sub-accounts; 'assist mode' log into a client without its password; push agents/broadcasts to clients; each new sub-account gets 100 starter credits; client wizard ~30 min; AI built from client's website in ~15 min; demo link to send prospects.",
+      "affiliate": "40% recurring commission for life, 5% second tier, 90-day cookie, payout monthly on the 15th, 50 USD threshold, 45-day holdback, excludes credit top-ups."
+    },
+    "zenno_today": {
+      "plans": "Zenno 49 EUR/mo, Zenno Social 69 EUR/mo, Custom, Free (grandfathered). 7-day card trial. 1,000 AI replies/month included, packs 500/2,000/10,000 for 10/29/99 EUR.",
+      "built": "Host-based tenancy (shop.zennohq.com + verified custom domains via Vercel), Stripe Billing on Zenno account, Stripe Connect for shops' guest payments, super-admin platform dashboard (DB part on prod), AI receptionist (web/WhatsApp/email), Zenno Social DMs via Zernio, PoweredByZenno component on booking pages.",
+      "not_built": "Agencies, agency membership, multi-store switcher, white-label branding layer, reseller billing, affiliate tracking.",
+      "earlier_decisions_2026_11_13": "Money flow = wholesale tier + clients pay agency via agency's Stripe Connect Standard, Zenno takes no retail cut; full white label (founder); AI credits via agency pool; build order was local SEO -> multi-store -> agency + white label -> reseller billing.",
+      "team": "Solo founder + Claude. Shared production Supabase for all shops. Staging project exists."
+    }
+  },
+  "decisions": {
+    "build_order_now": {
+      "instructions": "The founder says white label + earning is a MUST now. What gets built first?",
+      "criteria": {
+        "agency_first": "Pause local SEO (PR 5 stays open). Build agency accounts + white label + agency earning first, multi-store switching only as far as an agency needs to open its clients.",
+        "seo_first": "Keep the 2026-11-13 order: finish local SEO first, then agency.",
+        "parallel": "Build agency and local SEO at the same time."
+      },
+      "fallback": "agency_first"
+    },
+    "agency_pricing": {
+      "instructions": "What does an agency pay Zenno? Zenno must stay profitable on AI and email costs and the offer must be easy to pitch against DMChamp-style tools, in EUR, for a German-first market.",
+      "criteria": {
+        "dmchamp_style": "Agency 297 EUR/mo incl. 10 client shops (Social features + 1,000 AI replies each), then 29 EUR per extra shop; Agency Unlimited 497 EUR/mo. Yearly at a discount.",
+        "tiers_10_30_100": "Fixed tiers 299 / 699 / 1,890 EUR per month for 10 / 30 / 100 client shops.",
+        "per_shop_only": "No base fee: 25 EUR per active client shop per month."
+      },
+      "fallback": "dmchamp_style"
+    },
+    "client_billing_v1": {
+      "instructions": "How does the agency get paid by its clients in the first version? The founder wants agencies to earn as soon as possible; Stripe Connect subscriptions on connected accounts are the most work.",
+      "criteria": {
+        "managed_first_then_connect": "v1 managed mode: agency pays Zenno, bills clients itself (invoice/bank transfer), sets each client's plan and monthly AI allowance in its dashboard. v2 adds Stripe Connect rebilling with agency-set prices and automatic plan/credit delivery.",
+        "connect_from_start": "Ship Stripe Connect rebilling in v1 together with white label.",
+        "both_in_v1": "Managed mode and Stripe Connect rebilling both in v1."
+      },
+      "fallback": "managed_first_then_connect"
+    },
+    "affiliate_program": {
+      "instructions": "Should Zenno also offer an affiliate program (refer shops that pay Zenno directly, earn commission) for entrepreneurs who don't want to run an agency?",
+      "criteria": {
+        "yes_after_agency": "Yes, 30% recurring for 12 months, built after agency v1 (simple referral code + monthly payout report, paid by bank transfer).",
+        "yes_now": "Yes, build it first because it is the fastest way to let people earn.",
+        "no": "No affiliate program; agencies only."
+      },
+      "fallback": "yes_after_agency"
+    },
+    "sales_demo_tool": {
+      "instructions": "Agencies find local businesses and must show them value fast. Which prospecting/demo tool ships with agency v1?",
+      "criteria": {
+        "shop_from_website": "Paste a prospect's website or Google Maps link; AI builds a draft shop (services, prices, hours, photos, AI receptionist knowledge) in minutes and gives a shareable demo booking link under the agency brand. Prospect claims it to go live.",
+        "blank_sub_account": "Agency creates a blank client shop and fills it with the client in the setup wizard.",
+        "template_snapshots": "Agency saves a template shop (e.g. 'massage studio') and clones it for new clients."
+      },
+      "fallback": "shop_from_website"
+    },
+    "white_label_depth_v1": {
+      "instructions": "What does white label cover in v1?",
+      "criteria": {
+        "full_surface": "Agency app name, logo, favicon, colours on login, admin, booking pages, emails (agency sender name + support email), invoices/PDFs, AI receptionist; Zenno name hidden everywhere clients or guests look; agency subdomain on zennohq.com plus own custom domain for the agency app.",
+        "brand_only": "Logo, colours and name on admin and booking pages only; emails and domain later.",
+        "domain_first": "Own domain + login page first, rest later."
+      },
+      "fallback": "full_surface"
+    }
+  }
+}

@@ -73,6 +73,44 @@ async function findAdminForUser(
   return (byEmail as AdminRecord | null) ?? null;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The shop the admin app has open (x-zenno-business), if it is a well-formed id. */
+function requestedBusinessId(req: Request): string | null {
+  const value = req.headers.get("x-zenno-business")?.trim() ?? "";
+  return UUID.test(value) ? value : null;
+}
+
+/**
+ * An agency member may run its client shops like their owner while the agency is
+ * active or past due. Mirrors private.agency_can_open() in the database.
+ * The record id is the agency membership id, so "done by" columns stay traceable.
+ */
+async function findAgencyAdminForShop(
+  supabaseAdmin: SupabaseClient,
+  userId: string,
+  businessId: string | null,
+): Promise<AdminRecord | null> {
+  if (!businessId) return null;
+  const { data: business, error: businessError } = await supabaseAdmin
+    .from("businesses").select("agency_id").eq("id", businessId).maybeSingle();
+  if (businessError) throw new Error(`Could not check the shop's agency: ${businessError.message}`);
+  if (!business?.agency_id) return null;
+
+  const { data: member, error: memberError } = await supabaseAdmin
+    .from("agency_members")
+    .select("id, agencies!inner(status)")
+    .eq("agency_id", business.agency_id)
+    .eq("auth_user_id", userId)
+    .eq("is_active", true)
+    .in("agencies.status", ["active", "past_due"])
+    .maybeSingle();
+  if (memberError) throw new Error(`Could not check agency access: ${memberError.message}`);
+  if (!member) return null;
+
+  return { id: member.id as string, business_id: businessId, role: "owner", is_active: true };
+}
+
 export async function requireActiveAdmin(
   req: Request,
   options: { businessId?: string; roles?: string[] } = {},
@@ -94,7 +132,9 @@ export async function requireActiveAdmin(
     throw new AuthorizationError("Your session is no longer valid", 401);
   }
 
-  const admin = await findAdminForUser(
+  // Agency staff working inside a client shop (white label, "assist mode") act as its owner.
+  const agencyAdmin = await findAgencyAdminForShop(supabaseAdmin, data.user.id, requestedBusinessId(req));
+  const admin = agencyAdmin ?? await findAdminForUser(
     supabaseAdmin,
     data.user.id,
     data.user.email,

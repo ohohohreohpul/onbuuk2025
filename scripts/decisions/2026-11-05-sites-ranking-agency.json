@@ -1,0 +1,66 @@
+{
+  "title": "Zenno Sites: website builder + local ranking + agency white label",
+  "state": {
+    "goal": "Turn Zenno from booking software into the launch kit for any local business: own website, ranks locally and in AI answers, books itself. Roll out very carefully via staging first.",
+    "today": {
+      "stack": "React/Vite SPA on Vercel, Supabase (single production project, no staging), Stripe. One paid plan 49 EUR/month per store + Custom.",
+      "seo_assets": "Server-rendered shop page at / with LocalBusiness JSON-LD, Offer/Service, ReserveAction, OpeningHours; /llms.txt; custom domains via Vercel API; agent API /agent/v1.",
+      "multi_store": "One account can switch between multiple stores (header switcher); per-store plan billing.",
+      "risk": "All salons share one production DB; an outage in September cost 8 days of bookings. Founder wants this rolled out very carefully."
+    },
+    "builder_options": {
+      "puck": "Puck (MIT, React). Pages stored as JSON blocks; we render them server-side on Vercel, so every page is real HTML with our schema injected. Fits the existing React stack.",
+      "grapesjs": "GrapesJS (BSD). Freeform drag-drop that outputs raw HTML/CSS. More Wix-like freedom, but schema and performance are harder to guarantee and user HTML must be sanitized.",
+      "own_template_sections": "No builder: a fixed set of section templates with fields and AI copy. Fastest, least flexible."
+    },
+    "competitors": "Treatwell and Planity list businesses on their marketplace domain, so ranking accrues to the marketplace, not the shop. Wix/Squarespace give sites but no booking engine, no local schema presets, no AI-answer readiness.",
+    "agency_context": "Agencies resell to many local clients; they need their own brand, domain for the dashboard, client sub-accounts, and margin over 49 EUR/store."
+  },
+  "decisions": {
+    "builder": {
+      "instructions": "Which builder approach should Zenno Sites use, given state.builder_options and the need for guaranteed SEO/GEO quality and safe rollout?",
+      "criteria": {
+        "puck": "Adopt Puck with a Zenno block library; render server-side.",
+        "grapesjs": "Adopt GrapesJS freeform editor.",
+        "own_template_sections": "Fixed section templates only."
+      },
+      "fallback": "puck"
+    },
+    "staging": {
+      "instructions": "How should the staging environment be set up before any of this touches production salons?",
+      "criteria": {
+        "separate_supabase_project": "A separate Supabase staging project + Vercel staging environment with its own env vars, seeded with demo shops; production only gets changes after staging sign-off.",
+        "supabase_branching": "Supabase preview branches per pull request off production.",
+        "feature_flag_only": "No staging; ship behind a per-business feature flag in production."
+      },
+      "fallback": "separate_supabase_project"
+    },
+    "first_slice": {
+      "instructions": "What should be the first slice built and tested in staging?",
+      "criteria": {
+        "site_core": "Multi-page site (home, services, about, contact, booking) from presets with SEO/GEO schema, AI copy, sitemap, hosted on subdomain + custom domain.",
+        "agency_first": "Agency white label first.",
+        "ranking_dashboard_first": "Ranking/visibility dashboard first."
+      },
+      "fallback": "site_core"
+    },
+    "agency_tiers": {
+      "instructions": "How should the agency white-label plan be tiered by number of client businesses?",
+      "criteria": {
+        "10_30_100": "Agency Starter up to 10 businesses, Agency Growth up to 30, Agency Scale up to 100, above that custom.",
+        "5_25_unlimited": "5, 25, unlimited.",
+        "per_seat_only": "No tiers; flat price per client business."
+      },
+      "fallback": "10_30_100"
+    },
+    "plan_packaging": {
+      "instructions": "How should the website be packaged for single shops?",
+      "criteria": {
+        "included_in_zenno_plan": "Website included in the 49 EUR Zenno plan; free plan gets a zenno subdomain page with badge.",
+        "paid_addon": "Separate paid website add-on.",
+        "new_higher_plan": "A new higher plan for website + ranking."
+      },
+      "fallback": "included_in_zenno_plan"
+    }
+  }
+}

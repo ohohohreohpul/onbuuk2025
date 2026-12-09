@@ -10,6 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { BRAND_LOGO } from '@/lib/brand';
 import { useTenant } from '../lib/tenantContext';
 import { authReturnUrl } from '../lib/authHandoff';
+import { brandInitials } from '@/lib/shopBrand';
 
 interface BusinessLoginProps {
   onBack: () => void;
@@ -17,10 +18,13 @@ interface BusinessLoginProps {
 }
 
 export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
-  // On a shop's own address the page carries the shop's name only: no platform
-  // logo, no sign-up, and no Google (Google only accepts pre-registered addresses).
-  const { hostKind, businessName } = useTenant();
+  // On a shop's or an agency's own address (white label) the page carries that
+  // name only: no platform logo, no sign-up, and no Google (Google only accepts
+  // pre-registered addresses).
+  const { hostKind, businessName, brand } = useTenant();
   const isShopHost = hostKind === 'shop';
+  const agencyBrand = hostKind === 'agency' ? brand : null;
+  const isWhiteLabel = isShopHost || Boolean(agencyBrand);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -208,18 +212,28 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
       <div className="absolute bottom-20 left-20 w-96 h-96 bg-[#A09990]/10 rounded-full blur-3xl animate-pulse-slow animation-delay-300" />
 
       <div className="max-w-md w-full relative z-10">
-        <Button
+        {!agencyBrand && <Button
           variant="ghost"
           onClick={onBack}
           className={`mb-6 hover:bg-white/80 transform transition-all duration-500 ${isLoaded ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'}`}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back
-        </Button>
+        </Button>}
 
         <Card glass className={`shadow-2xl shadow-black/5 transform transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
           <CardHeader className="text-center space-y-3 pb-2">
-            {isShopHost ? (
+            {agencyBrand ? (
+              agencyBrand.logo_url ? (
+                <img src={agencyBrand.logo_url} alt={agencyBrand.name} className="h-12 object-contain mx-auto" />
+              ) : (
+                <span className="flex items-center justify-center gap-2.5">
+                  <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white"
+                    style={{ backgroundColor: agencyBrand.primary_color }}>{brandInitials(agencyBrand.name)}</span>
+                  <span className="text-lg font-semibold text-[#1A1714]">{agencyBrand.name}</span>
+                </span>
+              )
+            ) : isShopHost ? (
               <p className="text-lg font-semibold text-[#1A1714]">{businessName}</p>
             ) : (
               <div className="relative inline-block mx-auto mb-2">
@@ -244,7 +258,7 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
               </Alert>
             )}
 
-            {!isShopHost && (
+            {!isWhiteLabel && (
               <>
             <Button
               onClick={handleGoogleSignIn}
@@ -366,7 +380,7 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
               >
                 {showMagicLink ? 'Sign in with password instead' : 'Sign in with magic link instead'}
               </Button>
-              {!isShopHost && <p className="text-sm text-muted-foreground">
+              {!isWhiteLabel && <p className="text-sm text-muted-foreground">
                 Don't have an account?{' '}
                 <a href="/signup" className="text-[#1A1714] font-semibold hover:text-[#2E2926] hover:underline transition-colors">
                   Sign up

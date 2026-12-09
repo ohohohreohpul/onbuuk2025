@@ -19,7 +19,7 @@ import { cloudVerify, gatewayConnect, gatewayDisconnect, isGatewayConfigured, to
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-zenno-business",
 };
 const MANAGER_ROLES = ["owner", "admin", "manager"];
 const MAX_REPLY_CHARS = 4000;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { executeWithTimeout } from '../lib/queryUtils';
+import { isAgencyAdminId } from '../lib/agencySession';
 
 export interface Permission {
   code: string;
@@ -58,7 +59,10 @@ export function usePermissions(adminUserId: string | null) {
     }, PERMISSIONS_TIMEOUT);
 
     try {
-      const adminUserResult = await executeWithTimeout(
+      // Agency staff inside a client shop have owner rights; they have no admin_users row there.
+      const adminUserResult = isAgencyAdminId(adminUserId)
+        ? { data: { role: 'owner' }, error: null }
+        : await executeWithTimeout(
         supabase
           .from('admin_users')
           .select('role')

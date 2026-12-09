@@ -41,11 +41,12 @@ const LEGACY_APP_HOSTS = new Set(['onbuuk.com', 'www.onbuuk.com', 'app.onbuuk.co
 const DEV_APP_HOST = 'localhost';
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 
-export type HostKind = 'app' | 'legacy-app' | 'shop';
+/** 'agency': an agency's own app address (its domain or <slug>.zennohq.com), known only after a lookup. */
+export type HostKind = 'app' | 'legacy-app' | 'shop' | 'agency';
 
 /** Paths that only exist on the app host. On a shop host they redirect there. */
 export const APP_ONLY_PATHS = [
-  '/admin', '/staff', '/superadmin', '/login', '/signup', '/register',
+  '/admin', '/agency', '/staff', '/superadmin', '/login', '/signup', '/register',
   '/signup-success', '/accept-invite', '/forgot-password', '/approve-booking',
 ];
 
@@ -77,8 +78,20 @@ const devOrigin = (host: string) => {
   return `${protocol}//${host}${port ? `:${port}` : ''}`;
 };
 
-/** Absolute URL on the platform app host, e.g. for /admin. */
+/** Set once this page turns out to be an agency's app address: app links then stay on it (white label). */
+let agencyAppOrigin: string | null = null;
+export function setAgencyAppOrigin(origin: string): void {
+  agencyAppOrigin = origin;
+}
+
+/** Absolute URL on the platform app host, e.g. for /admin (or on the agency's own address). */
 export function appUrl(path = '/'): string {
+  if (agencyAppOrigin) return `${agencyAppOrigin}${path.startsWith('/') ? path : `/${path}`}`;
+  return platformAppUrl(path);
+}
+
+/** Absolute URL on Zenno's own app host, even on an agency's address (e.g. for login emails). */
+export function platformAppUrl(path = '/'): string {
   const liveOrigin = ARE_SHOP_SUBDOMAINS_LIVE ? `https://${APP_HOST}` : BRAND_APP_URL;
   const origin = isDevHost(window.location.hostname) ? devOrigin(DEV_APP_HOST) : liveOrigin;
   return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
@@ -92,6 +105,13 @@ export function shopUrl(permalink: string, path = '/'): string {
   const host = isDevHost(window.location.hostname)
     ? `${permalink}.${DEV_APP_HOST}`
     : `${permalink}.${SHOP_BASE_DOMAIN}`;
+  const origin = isDevHost(window.location.hostname) ? devOrigin(host) : `https://${host}`;
+  return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+/** The agency's own app address on Zenno's domain (white label), e.g. https://glow.zennohq.com. */
+export function agencyAppUrl(slug: string, path = '/'): string {
+  const host = isDevHost(window.location.hostname) ? `${slug}.${DEV_APP_HOST}` : `${slug}.${SHOP_BASE_DOMAIN}`;
   const origin = isDevHost(window.location.hostname) ? devOrigin(host) : `https://${host}`;
   return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
 }

@@ -21,10 +21,12 @@ import { useBookingCustomization } from './hooks/useBookingCustomization';
 import { CurrencyProvider } from './lib/currencyContext';
 import { ThemeProvider } from './lib/themeContext';
 import { supabase, Service, ServiceDuration } from './lib/supabase';
+import { isAgencyMember } from './components/agency/agencyApi';
 
 // Booking steps stay in the main bundle; everything else loads on demand.
 const Admin = lazy(() => import('./components/admin/Admin'));
 const SuperAdmin = lazy(() => import('./components/admin/SuperAdmin'));
+const AgencyPortal = lazy(() => import('./components/agency/AgencyPortal'));
 const CancelBooking = lazy(() => import('./components/CancelBooking'));
 const ApproveBooking = lazy(() => import('./components/ApproveBooking'));
 const BookingSuccess = lazy(() => import('./components/BookingSuccess'));
@@ -43,7 +45,11 @@ const ForgotPassword = lazy(() => import('./components/ForgotPassword').then((m)
 const ResetPassword = lazy(() => import('./components/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 
 type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'datetime' | 'details' | 'payment' | 'giftcard';
-type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
+/** Email links that sign someone in and let them choose a password: reset, magic link, invite. */
+const isPasswordLinkHash = (hash: string): boolean =>
+  ['type=recovery', 'type=magiclink', 'type=invite'].some((type) => hash.includes(type));
+
+type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
 
 const SHOP_TEAM_MODES: Record<string, AppMode> = {
   '/admin': 'admin', '/staff': 'staff', '/login': 'login', '/forgot-password': 'forgot-password', '/accept-invite': 'accept-invite',
@@ -82,7 +88,7 @@ function AppContent() {
     const hash = window.location.hash;
     const path = window.location.pathname;
 
-    if (hash.includes('type=recovery') || hash.includes('type=magiclink')) {
+    if (isPasswordLinkHash(hash)) {
       return 'reset-password';
     }
 
@@ -102,9 +108,15 @@ function AppContent() {
       return 'booking';
     }
 
+    // An agency's own address (white label): its clients log in here; sign-up is Zenno's.
+    if (tenant.hostKind === 'agency' && (path === '/' || path === '/signup' || path === '/register')) {
+      return 'login';
+    }
+
     if (path === '/approve-booking') return 'approve-booking';
     if (path === '/superadmin' || path.endsWith('/superadmin')) return 'superadmin';
     if (path === '/admin' || path.endsWith('/admin')) return 'admin';
+    if (path === '/agency') return 'agency';
     if (path === '/staff' || path.endsWith('/staff')) return 'staff';
     if (path === '/accept-invite' || path.endsWith('/accept-invite')) return 'accept-invite';
     if (path === '/forgot-password') return 'forgot-password';
@@ -126,7 +138,7 @@ function AppContent() {
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (hash.includes('type=recovery') || hash.includes('type=magiclink')) {
+    if (isPasswordLinkHash(hash)) {
       if (window.location.pathname !== '/reset-password') {
         window.history.replaceState({}, document.title, '/reset-password' + hash);
       }
@@ -174,6 +186,10 @@ function AppContent() {
           window.location.href = '/admin';
           return;
         }
+        if (await isAgencyMember()) {
+          window.location.href = '/agency';
+          return;
+        }
       }
     } catch (err) {
       console.error('Session check error:', err);
@@ -198,6 +214,10 @@ function AppContent() {
 
   if (appMode === 'superadmin') {
     return <SuperAdmin />;
+  }
+
+  if (appMode === 'agency') {
+    return <AgencyPortal />;
   }
 
   if (appMode === 'landing') {
@@ -579,13 +599,25 @@ function PageLoading() {
   );
 }
 
+/**
+ * A shop-looking address may be an agency's own app address. Until that is known,
+ * show a loader so the page mode is picked for the right kind of address.
+ */
+function HostGate({ children }: { children: React.ReactNode }) {
+  const { hostKind, isLoading } = useTenant();
+  if (hostKind === 'shop' && isLoading) return <PageLoading />;
+  return <>{children}</>;
+}
+
 function App() {
   return (
     <TenantProvider>
       <CurrencyProvider>
         <DynamicBranding />
         <Suspense fallback={<PageLoading />}>
-          <AppContent />
+          <HostGate>
+            <AppContent />
+          </HostGate>
         </Suspense>
       </CurrencyProvider>
     </TenantProvider>

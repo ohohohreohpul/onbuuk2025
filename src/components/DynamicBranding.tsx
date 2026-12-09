@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useTenant } from '../lib/tenantContext';
 import { isPaidPlanType } from '../lib/plans';
+import { brandPageDefaults } from '../lib/shopBrand';
 import {
   BRAND_FAVICON,
   BRAND_NAME,
@@ -25,12 +26,23 @@ const DEFAULT_FAVICON = BRAND_FAVICON;
 const DEFAULT_OG_IMAGE = BRAND_OG_IMAGE;
 
 export function DynamicBranding() {
-  const { businessId, isLoading } = useTenant();
+  const { businessId, isLoading, brand } = useTenant();
   const [brandingApplied, setBrandingApplied] = useState(false);
 
   useEffect(() => {
     // Don't do anything while tenant is still loading
     if (isLoading) {
+      return;
+    }
+
+    // White label: never offer Zenno's install icon or app name for an agency's shop or address.
+    if (brand) applyAgencyAppIdentity(brand.name);
+
+    if (!businessId && brand) {
+      // An agency's own address (login, partner portal): the agency brand.
+      const defaults = brandPageDefaults(brand, null);
+      updateDocumentHead(defaults);
+      setBrandingApplied(true);
       return;
     }
 
@@ -56,6 +68,19 @@ export function DynamicBranding() {
 
         if (error || !business) {
           console.error('Error fetching branding:', error);
+          return;
+        }
+
+        // Agency client (white label): the agency's brand is the default, never Zenno's.
+        if (brand) {
+          const defaults = brandPageDefaults(brand, business.name);
+          updateDocumentHead({
+            title: business.custom_page_title || defaults.title,
+            description: business.custom_meta_description || defaults.description,
+            favicon: business.custom_favicon_url || defaults.favicon,
+            ogImage: business.custom_og_image_url || defaults.ogImage,
+            businessName: business.name,
+          });
           return;
         }
 
@@ -87,7 +112,7 @@ export function DynamicBranding() {
 
     fetchBranding();
 
-  }, [businessId, isLoading]);
+  }, [businessId, isLoading, brand]);
 
   return null; // This component doesn't render anything
 }
@@ -161,3 +186,10 @@ function updateMetaTag(name: string, content: string, attributeName: 'name' | 'p
 }
 
 export default DynamicBranding;
+
+/** Drops the Zenno web-app manifest and names the home-screen icon after the agency. */
+function applyAgencyAppIdentity(name: string) {
+  document.querySelector("link[rel='manifest']")?.remove();
+  const appTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
+  if (appTitle) appTitle.setAttribute('content', name);
+}
