@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { marketingBookingFields, type CustomerDetails } from '../lib/customerDetails';
+import { cardOffered, fetchCardPaymentsReady } from '../lib/cardPayments';
 import { ChevronRight, CreditCard, Check, Gift, X, AlertCircle, ChevronDown, ChevronUp, ArrowRight, Wallet } from 'lucide-react';
 import { bookingAttribution } from '../lib/attribution';
 import { supabase, Service, ServiceDuration } from '../lib/supabase';
@@ -511,11 +512,14 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
   const checkPaymentStatus = async () => {
     if (!tenant.businessId) return;
 
-    const { data } = await supabase
-      .from('site_settings')
-      .select('key, value')
-      .eq('business_id', tenant.businessId)
-      .in('key', ['stripe_enabled', 'allow_pay_in_person', 'paypal_enabled', 'paypal_client_id']);
+    const [{ data }, stripeReady] = await Promise.all([
+      supabase
+        .from('site_settings')
+        .select('key, value')
+        .eq('business_id', tenant.businessId)
+        .in('key', ['stripe_enabled', 'allow_pay_in_person', 'paypal_enabled', 'paypal_client_id']),
+      fetchCardPaymentsReady(tenant.businessId),
+    ]);
 
     // What the success page may promise: an email (only with a sender) and a confirmed slot (only in auto mode).
     supabase.rpc('shop_sends_booking_emails', { p_business_id: tenant.businessId })
@@ -577,6 +581,8 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         }
       });
 
+      // Card only when the shop's Stripe account can really charge.
+      stripeIsEnabled = cardOffered(stripeIsEnabled, stripeReady);
       setStripeEnabled(stripeIsEnabled);
       setPaypalEnabled(paypalIsEnabled);
       setPaypalClientId(paypalClientIdValue);
