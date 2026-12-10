@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, Globe, Loader2 } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
 import { fillText } from '../../lib/bookingLanguage';
 import { agencyAppUrl } from '../../lib/tenantHost';
 import AgencyModal, { fieldInput, fieldLabel, primaryButton, secondaryButton } from './AgencyModal';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import { agencyDomain, type Agency, type DomainStatus } from './agencyApi';
 
 interface AddressModalProps {
@@ -16,16 +15,16 @@ interface AddressModalProps {
 
 const COPIED_MS = 1800;
 
-/** Where clients log in: the agency's Zenno subdomain (always) and, optionally, its own domain. */
+/** Where clients log in: the agency's platform subdomain until its own domain is live, then only its own domain. */
 export default function AddressModal({ agency, isOwner, onClose, onChanged }: AddressModalProps) {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t } = useAgencyText();
   const [domainInput, setDomainInput] = useState(agency.app_domain ?? '');
   const [status, setStatus] = useState<DomainStatus | null>(null);
   const [busy, setBusy] = useState<'add' | 'check' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const zennoUrl = agencyAppUrl(agency.slug);
+  const platformUrl = agencyAppUrl(agency.slug);
   const ownUrl = agency.app_domain ? `https://${agency.app_domain}` : null;
   const isLive = status ? status.isVerified : Boolean(agency.app_domain_verified_at);
 
@@ -77,7 +76,8 @@ export default function AddressModal({ agency, isOwner, onClose, onChanged }: Ad
   return (
     <AgencyModal title={t.addressTitle} subtitle={t.addressBody} closeLabel={t.close} onClose={onClose}>
       <div className="space-y-6">
-        {addressRow(zennoUrl, t.zennoAddress, true)}
+        {/* White label: once the own domain is live, the platform address is not shown. */}
+        {!isLive && addressRow(platformUrl, t.zennoAddress, true)}
 
         <section aria-labelledby="own-domain">
           <h3 id="own-domain" className={fieldLabel}>{t.ownDomain}</h3>

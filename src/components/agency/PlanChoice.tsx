@@ -1,15 +1,14 @@
 import { CalendarCheck, MessagesSquare } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import type { ClientPlan } from './agencyApi';
 
-/** Two choice tiles: Zenno or Zenno Social. */
+/** Two choice tiles: the base plan or the Social plan, named after the agency on white label. */
 export default function PlanChoice({ value, onChange, disabled = false }: {
   value: ClientPlan | null;
   onChange: (plan: ClientPlan) => void;
   disabled?: boolean;
 }) {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t } = useAgencyText();
   const options: { plan: ClientPlan; label: string; hint: string; Icon: typeof CalendarCheck }[] = [
     { plan: 'pro', label: t.planPro, hint: t.planProHint, Icon: CalendarCheck },
     { plan: 'social', label: t.planSocial, hint: t.planSocialHint, Icon: MessagesSquare },

@@ -5,7 +5,9 @@ import { useTenant } from '../../../lib/tenantContext';
 import { usePremiumFeatures } from '../../../hooks/usePremiumFeatures';
 import { CURRENCY_NAMES, CURRENCY_SYMBOLS } from '../../../lib/currency';
 import { useCurrency } from '../../../lib/currencyContext';
-import { BRAND_FAVICON, BRAND_LOGO, BRAND_NAME } from '../../../lib/brand';
+import { BRAND_FAVICON, BRAND_LOGO } from '../../../lib/brand';
+import { productNameFor } from '../../../lib/productName';
+import { brandIconDataUrl } from '../../../lib/shopBrand';
 import { adminAccessToken } from '../../../lib/functionAuth';
 import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
@@ -197,7 +199,8 @@ interface Business {
 }
 
 export default function GeneralSettings() {
-  const { businessId } = useTenant();
+  const { businessId, brand: tenantBrand } = useTenant();
+  const productName = productNameFor(tenantBrand);
   const { t } = useAdminText(TEXT);
   const premiumFeatures = usePremiumFeatures();
   const { currency, setCurrency: updateCurrency } = useCurrency();
@@ -378,12 +381,12 @@ export default function GeneralSettings() {
     try {
       const { error } = await supabase
         .from('businesses')
-        .update({ custom_logo_url: BRAND_LOGO })
+        .update({ custom_logo_url: tenantBrand ? null : BRAND_LOGO })
         .eq('id', businessId);
 
       if (error) throw error;
 
-      setBusiness({ ...business, custom_logo_url: BRAND_LOGO });
+      setBusiness({ ...business, custom_logo_url: tenantBrand ? null : BRAND_LOGO });
       setSavedMessage(t.logoRemoved);
       setTimeout(() => setSavedMessage(''), 3000);
     } catch (error) {
@@ -482,7 +485,7 @@ export default function GeneralSettings() {
       if (error) throw error;
 
       setBusiness({ ...business, custom_favicon_url: null });
-      setSavedMessage(fillText(t.faviconRemoved, { brand: BRAND_NAME }));
+      setSavedMessage(fillText(t.faviconRemoved, { brand: productName }));
       setTimeout(() => setSavedMessage(''), 3000);
     } catch (error) {
       console.error('Error removing favicon:', error);
@@ -692,7 +695,7 @@ export default function GeneralSettings() {
                   <p className="text-sm text-stone-600">{t.brandLogoUpsell}</p>
                 </div>
               )}
-              {business.custom_logo_url && (
+              {business.custom_logo_url && !(tenantBrand && business.custom_logo_url === BRAND_LOGO) && (
                 <div className="flex items-center space-x-4">
                   <img
                     src={business.custom_logo_url}
@@ -717,7 +720,7 @@ export default function GeneralSettings() {
             <p className="text-xs text-stone-500 mt-1">
               {premiumFeatures.isPro
                 ? t.brandLogoHelp
-                : fillText(t.defaultLogoInUse, { brand: BRAND_NAME })}
+                : fillText(t.defaultLogoInUse, { brand: productName })}
             </p>
           </div>
 
@@ -786,19 +789,19 @@ export default function GeneralSettings() {
                 <div className="flex items-center space-x-4">
                   <div className="bg-stone-100 p-4 rounded border border-stone-200">
                     <img
-                      src={BRAND_LOGO}
+                      src={tenantBrand ? (tenantBrand.logo_url ?? brandIconDataUrl(tenantBrand)) : BRAND_LOGO}
                       alt={t.defaultLoginLogoAlt}
                       className="h-16 object-contain"
                     />
                   </div>
-                  <span className="text-sm text-stone-600">{fillText(t.defaultLogoLabel, { brand: BRAND_NAME })}</span>
+                  <span className="text-sm text-stone-600">{fillText(t.defaultLogoLabel, { brand: productName })}</span>
                 </div>
               )}
             </div>
             <p className="text-xs text-stone-500 mt-1">
               {premiumFeatures.isPro
                 ? t.loginLogoHelp
-                : fillText(t.defaultLoginLogoInUse, { brand: BRAND_NAME })}
+                : fillText(t.defaultLoginLogoInUse, { brand: productName })}
             </p>
           </div>
         </div>
@@ -906,8 +909,8 @@ export default function GeneralSettings() {
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 border border-stone-200 rounded">
             <div>
-              <h4 className="font-medium text-stone-800">{fillText(t.hideBadge, { brand: BRAND_NAME })}</h4>
-              <p className="text-sm text-stone-600">{fillText(t.hideBadgeHelp, { brand: BRAND_NAME })}</p>
+              <h4 className="font-medium text-stone-800">{fillText(t.hideBadge, { brand: productName })}</h4>
+              <p className="text-sm text-stone-600">{fillText(t.hideBadgeHelp, { brand: productName })}</p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
@@ -992,7 +995,7 @@ export default function GeneralSettings() {
                         alt={t.faviconPreview} 
                         className="w-10 h-10 object-contain"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = BRAND_FAVICON;
+                          (e.target as HTMLImageElement).src = tenantBrand ? brandIconDataUrl(tenantBrand) : BRAND_FAVICON;
                         }}
                       />
                     </div>

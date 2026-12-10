@@ -17,7 +17,7 @@ export const MARKETING_TEXT: Translations<{
 }> = {
   en: {
     title: 'Email marketing', subtitle: 'Birthday greetings, win-back emails and promotions to your customers, automatically and in your shop\'s name.',
-    newCampaign: 'New promotion', noCampaigns: 'No promotion yet', noCampaignsHint: 'Write one email; Zenno sends it every month on the day you choose.',
+    newCampaign: 'New promotion', noCampaigns: 'No promotion yet', noCampaignsHint: 'Write one email; {product} sends it every month on the day you choose.',
     subscribers: 'Newsletter subscribers', allCustomers: 'Customers with email', unsubscribed: 'Unsubscribed', reach: '{count} recipients',
     subject: 'Subject', subjectPlaceholder: 'e.g. Your break in November – save with a 5-visit card',
     body: 'Text', bodyHint: 'Blank line = new paragraph. {vorname} inserts the customer\'s first name.',
@@ -39,7 +39,7 @@ export const MARKETING_TEXT: Translations<{
   },
   de: {
     title: 'E-Mail-Marketing', subtitle: 'Geburtstagsgrüße, Rückgewinnung und Aktionen für Ihre Kunden – automatisch und im Namen Ihres Shops.',
-    newCampaign: 'Neue Aktion', noCampaigns: 'Noch keine Aktion', noCampaignsHint: 'Schreiben Sie eine E-Mail; Zenno versendet sie jeden Monat am gewählten Tag.',
+    newCampaign: 'Neue Aktion', noCampaigns: 'Noch keine Aktion', noCampaignsHint: 'Schreiben Sie eine E-Mail; {product} versendet sie jeden Monat am gewählten Tag.',
     subscribers: 'Newsletter-Abonnenten', allCustomers: 'Kunden mit E-Mail', unsubscribed: 'Abgemeldet', reach: '{count} Empfänger',
     subject: 'Betreff', subjectPlaceholder: 'z. B. Ihre Auszeit im November – jetzt mit 5er-Karte sparen',
     body: 'Text', bodyHint: 'Leerzeile = neuer Absatz. {vorname} setzt den Vornamen der Kundin bzw. des Kunden ein.',
@@ -61,7 +61,7 @@ export const MARKETING_TEXT: Translations<{
   },
   th: {
     title: 'อีเมลการตลาด', subtitle: 'ส่งโปรโมชันถึงลูกค้าเดือนละครั้ง อัตโนมัติ ในนามร้านของคุณ',
-    newCampaign: 'โปรโมชันใหม่', noCampaigns: 'ยังไม่มีโปรโมชัน', noCampaignsHint: 'เขียนอีเมลครั้งเดียว Zenno จะส่งให้ทุกเดือนตามวันที่เลือก',
+    newCampaign: 'โปรโมชันใหม่', noCampaigns: 'ยังไม่มีโปรโมชัน', noCampaignsHint: 'เขียนอีเมลครั้งเดียว {product} จะส่งให้ทุกเดือนตามวันที่เลือก',
     subscribers: 'ผู้สมัครรับข่าวสาร', allCustomers: 'ลูกค้าที่มีอีเมล', unsubscribed: 'ยกเลิกรับแล้ว', reach: 'ผู้รับ {count} คน',
     subject: 'หัวเรื่อง', subjectPlaceholder: 'เช่น Ihre Auszeit im November – jetzt mit 5er-Karte sparen',
     body: 'ข้อความ', bodyHint: 'เว้นบรรทัด = ย่อหน้าใหม่  {vorname} จะแทนด้วยชื่อลูกค้า',

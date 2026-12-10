@@ -17,7 +17,7 @@ import { adminAuth } from '../../lib/adminAuth';
 import { useCurrency } from '../../lib/currencyContext';
 import { toLocalDateString } from '../../lib/localDateTime';
 import BookingPaymentsReport from './bookings/BookingPaymentsReport';
-import { useAdminText } from '../../lib/adminLanguage';
+import { useBrandedText } from '../../lib/useBrandedText';
 import { fillText, type Translations } from '../../lib/bookingLanguage';
 
 interface CashEntry {
@@ -95,7 +95,7 @@ const TEXT: Translations<TaxText> = {
     addEntryTitle: 'Add cash entry', addEntrySubtitle: 'Record a walk-in or cash sale.', amountGross: 'Amount (gross)',
     descriptionPlaceholder: 'Cut & Style — cash customer', paymentMethod: 'Payment method', vat: 'VAT', cancel: 'Cancel', saveEntry: 'Save entry',
     vat19: '19% — Standard rate', vat7: '7% — Reduced rate', vat0: 'No VAT — Kleinunternehmer (§19 UStG)',
-    sourceManual: 'Manual', sourceBooking: 'Zenno booking', sourceImport: 'Import',
+    sourceManual: 'Manual', sourceBooking: '{product} booking', sourceImport: 'Import',
     methodCash: 'Cash', methodCard: 'Card', methodOnline: 'Online', methodGiftCard: 'Gift card', methodOther: 'Other',
   },
   de: {
@@ -126,7 +126,7 @@ const TEXT: Translations<TaxText> = {
     addEntryTitle: 'Kasseneintrag hinzufügen', addEntrySubtitle: 'Laufkundschaft oder Barverkauf erfassen.', amountGross: 'Betrag (brutto)',
     descriptionPlaceholder: 'Schnitt & Styling — Barzahler', paymentMethod: 'Zahlart', vat: 'MwSt.', cancel: 'Abbrechen', saveEntry: 'Eintrag speichern',
     vat19: '19 % — Regelsatz', vat7: '7 % — ermäßigter Satz', vat0: 'Ohne MwSt. — Kleinunternehmer (§19 UStG)',
-    sourceManual: 'Manuell', sourceBooking: 'Zenno-Buchung', sourceImport: 'Import',
+    sourceManual: 'Manuell', sourceBooking: '{product}-Buchung', sourceImport: 'Import',
     methodCash: 'Bar', methodCard: 'Karte', methodOnline: 'Online', methodGiftCard: 'Gutschein', methodOther: 'Sonstiges',
   },
   th: {
@@ -157,7 +157,7 @@ const TEXT: Translations<TaxText> = {
     addEntryTitle: 'เพิ่มรายการเงินสด', addEntrySubtitle: 'บันทึกลูกค้า walk-in หรือการขายเงินสด', amountGross: 'จำนวนเงิน (รวมภาษี)',
     descriptionPlaceholder: 'ตัดและจัดทรง — ลูกค้าจ่ายเงินสด', paymentMethod: 'วิธีชำระ', vat: 'ภาษีมูลค่าเพิ่ม', cancel: 'ยกเลิก', saveEntry: 'บันทึกรายการ',
     vat19: '19% — อัตรามาตรฐาน', vat7: '7% — อัตราลดหย่อน', vat0: 'ไม่มีภาษีมูลค่าเพิ่ม — Kleinunternehmer (§19 UStG)',
-    sourceManual: 'บันทึกเอง', sourceBooking: 'การจอง Zenno', sourceImport: 'นำเข้า',
+    sourceManual: 'บันทึกเอง', sourceBooking: 'การจอง {product}', sourceImport: 'นำเข้า',
     methodCash: 'เงินสด', methodCard: 'บัตร', methodOnline: 'ออนไลน์', methodGiftCard: 'บัตรของขวัญ', methodOther: 'อื่นๆ',
   },
 };
@@ -187,7 +187,7 @@ type ImportMessage = { key: 'noRowsInFile' | 'importFailed' | 'defaultsSaved' | 
 // Fixed English labels used inside the generated EÜR document (kept unchanged).
 const SOURCE_LABELS: Record<string, string> = {
   manual: 'Manual',
-  booking: 'Zenno booking',
+  booking: 'Online booking',
   treatwell: 'Treatwell',
   planity: 'Planity',
   import: 'Import',
@@ -259,7 +259,9 @@ export default function TaxReportsView() {
   const adminUser = adminAuth.getCurrentUser();
   const businessId = adminUser?.business_id;
   const { formatPrice, currency } = useCurrency();
-  const { t, locale } = useAdminText(TEXT);
+  const { t, locale, productName } = useBrandedText(TEXT);
+  // File names: letters and digits only (agency names may contain spaces).
+  const fileLabel = productName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Export';
   const [tab, setTab] = useState<Tab>('records');
   const [entries, setEntries] = useState<CashEntry[]>([]);
   const [imports, setImports] = useState<any[]>([]);
@@ -407,19 +409,19 @@ export default function TaxReportsView() {
     });
     const header = '"Umsatz";"S/H";"WKZ";"Konto";"Gegenkonto";"BUSchl";"Belegdatum";"Belegnummer";"Buchungstext"';
     const lines = rows.map(r => `${r.gross};"H";"${currency}";${r.konto};${r.gegenkonto};${r.bu};"${r.date}";"${r.belegnr}";"${r.text.replace(/"/g, '""')}"`);
-    const meta = `"Zenno Einnahmen ${periodStart} – ${periodEnd}"\n"Erstellt am ${new Date().toLocaleDateString('de-DE')}"`;
+    const meta = `"${productName} Einnahmen ${periodStart} – ${periodEnd}"\n"Erstellt am ${new Date().toLocaleDateString('de-DE')}"`;
     const csv = [meta, header, ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `EXTF_Zenno-Buchungsstapel_${periodStart}_${periodEnd}.csv`;
+    a.download = `EXTF_${fileLabel}-Buchungsstapel_${periodStart}_${periodEnd}.csv`;
     a.click();
-    void saveTaxDocument('datev_export', `EXTF_Zenno-Buchungsstapel_${periodStart}_${periodEnd}.csv`, totals);
+    void saveTaxDocument('datev_export', `EXTF_${fileLabel}-Buchungsstapel_${periodStart}_${periodEnd}.csv`, totals);
   };
 
   // ---- EÜR-style summary document (printable) ----
   const openSummaryDocument = () => {
-    void saveTaxDocument('euer_summary', `Zenno-EUeR-Summary_${periodStart}_${periodEnd}.html`, totals);
+    void saveTaxDocument('euer_summary', `${fileLabel}-EUeR-Summary_${periodStart}_${periodEnd}.html`, totals);
     const months: Record<string, { gross: number; vat: number; net: number; rows: CashEntry[] }> = {};
     for (const e of periodEntries) {
       const key = e.entry_date.slice(0, 7);
@@ -436,7 +438,7 @@ export default function TaxReportsView() {
 <html lang="de">
 <head>
 <meta charset="utf-8"/>
-<title>Zenno — Betriebseinnahmen ${periodLabel}</title>
+<title>${escapeHtml(productName)} — Betriebseinnahmen ${periodLabel}</title>
 <style>
   @page { margin: 24mm 18mm; }
   body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1A1714; font-size: 11px; margin: 0; }
@@ -508,7 +510,7 @@ export default function TaxReportsView() {
   </table>
 
   <p class="note">Hinweis: Dieses Dokument ist eine Aufbereitung der Betriebseinnahmen zur Vorprüfung. Es ersetzt weder die EÜR (Anlage EÜR) in ELSTER noch die Steuerberatung. Zahlen übernimmt dein Steuerberater aus dem DATEV-Export oder dem Buchungsstapel.</p>
-  <div class="foot">Zenno · Betriebseinnahmen-Dokument · ${escapeHtml(business?.name || '')} · Erstellt automatisiert</div>
+  <div class="foot">${escapeHtml(productName)} · Betriebseinnahmen-Dokument · ${escapeHtml(business?.name || '')} · Erstellt automatisiert</div>
 </body>
 </html>`;
     const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });

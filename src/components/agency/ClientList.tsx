@@ -1,7 +1,6 @@
 import { ChevronRight } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
 import { fillText } from '../../lib/bookingLanguage';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import type { AgencyClient } from './agencyApi';
 import { isClientActive, setupStage, type SetupStage } from './agencyMetrics';
 
@@ -18,7 +17,7 @@ const initialsOf = (name: string) => {
 };
 
 function useClientLabels() {
-  const { t, locale } = useAdminText(AGENCY_TEXT);
+  const { t, locale } = useAgencyText();
   const number = new Intl.NumberFormat(locale);
   return {
     t,

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy, Loader2 } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
-import { shopUrl } from '../../lib/tenantHost';
+import { appUrl, shopUrl } from '../../lib/tenantHost';
+import { useTenant } from '../../lib/tenantContext';
 import AgencyModal, { fieldInput, fieldLabel, primaryButton, secondaryButton } from './AgencyModal';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import { setClientPlan, type AgencyClient, type ClientPlan } from './agencyApi';
 import { isClientActive } from './agencyMetrics';
 import PlanChoice from './PlanChoice';
@@ -21,7 +21,7 @@ const MAX_AI_REPLIES = 100_000;
 const COPIED_MS = 1800;
 
 export default function ClientModal({ client, isOwner, canOpen, onOpenShop, onClose, onSaved }: ClientModalProps) {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t } = useAgencyText();
   const [plan, setPlan] = useState<ClientPlan>(client.plan_type === 'pro' ? 'pro' : 'social');
   const [isPaused, setIsPaused] = useState(!isClientActive(client));
   const [aiReplies, setAiReplies] = useState(String(client.ai_monthly_allowance));
@@ -29,7 +29,9 @@ export default function ClientModal({ client, isOwner, canOpen, onOpenShop, onCl
   const [error, setError] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
 
-  const bookingLink = shopUrl(client.permalink);
+  const { hostKind } = useTenant();
+  // On the agency's own address the booking page lives there too (white label).
+  const bookingLink = hostKind === 'agency' ? appUrl(`/${client.permalink}`) : shopUrl(client.permalink);
   const aiValue = Number(aiReplies);
   const isAiValid = Number.isInteger(aiValue) && aiValue >= 0 && aiValue <= MAX_AI_REPLIES;
 

@@ -1,6 +1,5 @@
-import { useAdminText } from '../../lib/adminLanguage';
 import { fillText } from '../../lib/bookingLanguage';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import type { Agency, AgencyClient } from './agencyApi';
 import { agencySummary, formatEuro } from './agencyMetrics';
 
@@ -9,7 +8,7 @@ const EXAMPLE_PRICE_CENTS = 19_900;
 const MIN_CLIENTS_FOR_HINT = 3;
 
 export default function AgencySummaryTiles({ agency, clients }: { agency: Agency; clients: AgencyClient[] }) {
-  const { t, locale } = useAdminText(AGENCY_TEXT);
+  const { t, locale } = useAgencyText();
   const summary = agencySummary(agency, clients);
   const number = new Intl.NumberFormat(locale);
   const hintClients = Math.max(summary.activeClients, MIN_CLIENTS_FOR_HINT);

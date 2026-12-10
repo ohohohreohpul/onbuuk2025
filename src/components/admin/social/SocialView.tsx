@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Facebook, Instagram, Loader2, MessageCircle, Plus, Sparkles } from 'lucide-react';
 import { useTenant } from '../../../lib/tenantContext';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
 import { hostUrl, shopUrl } from '../../../lib/tenantHost';
 import { ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../adminUi';
@@ -31,7 +31,7 @@ interface SocialViewProps {
 /** Zenno Social: connect Instagram/Facebook, DMs go to the AI inbox, comment-to-DM automations. */
 export default function SocialView({ onNavigate }: SocialViewProps) {
   const { subdomain, customDomain } = useTenant();
-  const { t } = useAdminText(SOCIAL_TEXT);
+  const { t, isWhiteLabel } = useBrandedText(SOCIAL_TEXT);
   const [hasSocial, setHasSocial] = useState<boolean | null>(null);
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
   const [automations, setAutomations] = useState<Automation[]>([]);
@@ -106,7 +106,7 @@ export default function SocialView({ onNavigate }: SocialViewProps) {
           <Sparkles className="h-7 w-7 shrink-0 text-stone-400" strokeWidth={1.5} />
           <div className="flex-1">
             <h2 className="text-[15px] font-semibold text-[#1A1714]">{t.planTitle}</h2>
-            <p className="mt-1 text-sm text-stone-500">{t.planBody}</p>
+            <p className="mt-1 text-sm text-stone-500">{isWhiteLabel ? t.planBodyAgency : t.planBody}</p>
           </div>
           <button type="button" onClick={() => onNavigate?.('settings')} className={ADMIN_PRIMARY_BUTTON}>{t.planButton}</button>
         </section>

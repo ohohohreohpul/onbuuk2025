@@ -1,7 +1,7 @@
 import { CalendarHeart, Cake, HeartHandshake, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTenant } from '../../../lib/tenantContext';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
 import { hostUrl, shopUrl } from '../../../lib/tenantHost';
 import { ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../adminUi';
@@ -19,7 +19,7 @@ interface AutomationsSectionProps {
 /** Birthday + win-back (one each per shop) and the list of special days; each row opens the editor. */
 export default function AutomationsSection({ campaigns, counts, loading, onOpen, onCreate }: AutomationsSectionProps) {
   const { subdomain, customDomain } = useTenant();
-  const { t, lang, locale } = useAdminText(AUTOMATION_TEXT);
+  const { t, lang, locale } = useBrandedText(AUTOMATION_TEXT);
   const bookingUrl = customDomain ? hostUrl(customDomain) : subdomain ? shopUrl(subdomain) : '';
   const create = (kind: StarterKind) => onCreate(starterDraft(kind, AUTOMATION_STARTERS[lang][kind], bookingUrl));
   const specialDays = campaigns.filter((c) => c.kind === 'special_day').sort((x, y) => (x.send_on ?? '').localeCompare(y.send_on ?? ''));

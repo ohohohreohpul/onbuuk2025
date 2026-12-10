@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
 import AgencyModal, { fieldInput, fieldLabel, primaryButton, secondaryButton } from './AgencyModal';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import { saveBranding, type Agency, type AgencyBranding } from './agencyApi';
 import { brandingErrors, toBranding, type BrandingForm } from './brandingForm';
 
@@ -13,7 +12,7 @@ interface BrandingModalProps {
 }
 
 export default function BrandingModal({ agency, onClose, onSaved }: BrandingModalProps) {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t } = useAgencyText();
   const [form, setForm] = useState<BrandingForm>({
     name: agency.name,
     logo_url: agency.logo_url ?? '',

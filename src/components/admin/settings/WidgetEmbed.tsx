@@ -3,7 +3,7 @@ import { Code, Copy, Check, ExternalLink, Monitor, MessageSquare, Layout, Palett
 import { useTenant } from '../../../lib/tenantContext';
 import { supabase } from '../../../lib/supabase';
 import { usePremiumFeatures } from '../../../hooks/usePremiumFeatures';
-import { BRAND_NAME } from '../../../lib/brand';
+import { productNameFor } from '../../../lib/productName';
 import { shopUrl } from '../../../lib/tenantHost';
 import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
@@ -98,7 +98,8 @@ interface WidgetConfig {
 }
 
 export default function WidgetEmbed() {
-  const { businessId } = useTenant();
+  const { businessId, brand } = useTenant();
+  const productName = productNameFor(brand);
   const premiumFeatures = usePremiumFeatures();
   const { t } = useAdminText(TEXT);
   const [copied, setCopied] = useState<string | null>(null);
@@ -147,7 +148,7 @@ export default function WidgetEmbed() {
   };
 
   const generateFullPageEmbed = () => {
-    return `<!-- ${BRAND_NAME} Booking Widget - Full Page -->
+    return `<!-- ${productName} Booking Widget - Full Page -->
 <iframe 
   src="${getBookingUrl()}"
   style="width: ${config.width}; height: ${config.height}; border: none; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);"
@@ -157,7 +158,7 @@ export default function WidgetEmbed() {
   };
 
   const generateInlineEmbed = () => {
-    return `<!-- ${BRAND_NAME} Booking Widget - Inline -->
+    return `<!-- ${productName} Booking Widget - Inline -->
 <div id="zenno-booking-widget" style="width: 100%; max-width: 600px; margin: 0 auto;">
   <iframe 
     src="${getBookingUrl()}"
@@ -176,7 +177,7 @@ export default function WidgetEmbed() {
       'top-left': 'top: 24px; left: 24px;',
     };
 
-    return `<!-- ${BRAND_NAME} Booking Widget - Floating Button -->
+    return `<!-- ${productName} Booking Widget - Floating Button -->
 <style>
   #zenno-floating-btn {
     position: fixed;
