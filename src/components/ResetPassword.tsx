@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Lock, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { takeAuthLinkType } from '../lib/authLinkType';
 import { isAgencyMember } from './agency/agencyApi';
 
 export function ResetPassword() {
@@ -19,8 +20,7 @@ export function ResetPassword() {
 
   const checkSession = async () => {
     try {
-      const hash = window.location.hash;
-      const isMagicLinkAuth = hash.includes('type=magiclink');
+      const isMagicLinkAuth = takeAuthLinkType() === 'magiclink';
       setIsMagicLink(isMagicLinkAuth);
 
       const { data: { session } } = await supabase.auth.getSession();
