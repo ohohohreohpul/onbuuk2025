@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RERD brand kit</title>
+<link rel="icon" href="favicon-64.png">
+<style>
+  :root { --forest:#0B3D2E; --emerald:#1F7A4C; --lime:#B8F046; --ivory:#F7F4EA; --sand:#E8E1D6; --charcoal:#0F1F17; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ivory); color:var(--charcoal); font:15px/1.55 -apple-system,"Inter",Segoe UI,Helvetica,Arial,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:56px 24px 96px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid var(--sand); padding-bottom:24px; }
+  h1 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; margin:0; color:#4b5a52; }
+  h2 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; margin:56px 0 16px; color:#4b5a52; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .tile { border-radius:20px; padding:28px; display:flex; flex-direction:column; gap:20px; justify-content:space-between; min-height:220px; }
+  .tile img { max-width:100%; height:auto; }
+  .light { background:#fff; box-shadow:0 1px 0 var(--sand) inset, 0 0 0 1px var(--sand); }
+  .dark { background:var(--forest); color:var(--ivory); }
+  .files { display:flex; flex-wrap:wrap; gap:8px; }
+  .files a { font-size:12px; font-weight:600; text-decoration:none; color:inherit; border:1px solid currentColor; border-radius:999px; padding:4px 12px; opacity:.75; }
+  .files a:hover, .files a:focus-visible { opacity:1; }
+  .swatches { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+  .swatch { border-radius:16px; height:120px; padding:14px; display:flex; flex-direction:column; justify-content:flex-end; font-size:13px; font-weight:600; }
+  .swatch span { font-family:ui-monospace,Menlo,monospace; font-weight:400; opacity:.8; }
+  .use { background:#fff; border-radius:20px; padding:8px 24px; box-shadow:0 0 0 1px var(--sand); }
+  .use dl { display:grid; grid-template-columns:200px 1fr; margin:0; }
+  .use dt, .use dd { margin:0; padding:14px 0; border-bottom:1px solid var(--sand); }
+  .use dt { font-weight:600; }
+  .use code { font-size:13px; }
+  .favicons { display:flex; align-items:end; gap:20px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="lockup-on-light.svg" alt="RERD" height="44">
+    <h1>Brand kit · v1.1</h1>
+  </header>
+
+  <h2>Logo</h2>
+  <div class="grid">
+    <section class="tile light"><img src="lockup-on-light.svg" alt="RERD logo on light"><div class="files"><a href="lockup-on-light.svg" download>SVG</a><a href="lockup-on-light.png" download>PNG</a></div></section>
+    <section class="tile dark"><img src="lockup-on-dark.svg" alt="RERD logo on dark"><div class="files"><a href="lockup-on-dark.svg" download>SVG</a><a href="lockup-on-dark.png" download>PNG</a></div></section>
+  </div>
+
+  <h2>Icon and wordmark</h2>
+  <div class="grid">
+    <section class="tile light"><img src="icon.svg" alt="RERD icon" width="120"><div class="files"><a href="icon.svg" download>SVG</a><a href="icon-512.png" download>512</a><a href="icon-256.png" download>256</a><a href="icon-square.svg" download>Square SVG</a></div></section>
+    <section class="tile light"><img src="wordmark-forest.svg" alt="RERD wordmark" width="220"><div class="files"><a href="wordmark-forest.svg" download>Forest SVG</a></div></section>
+    <section class="tile dark"><img src="wordmark-ivory.svg" alt="RERD wordmark on dark" width="220"><div class="files"><a href="wordmark-ivory.svg" download>Ivory SVG</a></div></section>
+  </div>
+
+  <h2>Favicon and app icons</h2>
+  <div class="grid">
+    <section class="tile light"><div class="favicons"><img src="favicon-32.png" width="32" height="32" alt="32 px"><img src="favicon-64.png" width="64" height="64" alt="64 px"><img src="apple-touch-icon-180.png" width="90" height="90" alt="Apple touch icon"></div><div class="files"><a href="favicon-32.png" download>32</a><a href="favicon-64.png" download>64</a><a href="apple-touch-icon-180.png" download>Apple 180</a></div></section>
+    <section class="tile light" style="grid-column:span 2"><img src="social-1200x630.png" alt="Social sharing image"><div class="files"><a href="social-1200x630.png" download>Social 1200×630</a><a href="social-1200x630.svg" download>SVG</a></div></section>
+  </div>
+
+  <h2>Colours</h2>
+  <div class="swatches">
+    <div class="swatch" style="background:var(--forest);color:var(--ivory)">Forest Green<span>#0B3D2E</span></div>
+    <div class="swatch" style="background:var(--emerald);color:var(--ivory)">Emerald<span>#1F7A4C</span></div>
+    <div class="swatch" style="background:var(--lime)">Lime<span>#B8F046</span></div>
+    <div class="swatch" style="background:var(--ivory);box-shadow:0 0 0 1px var(--sand) inset">Ivory<span>#F7F4EA</span></div>
+    <div class="swatch" style="background:var(--sand)">Sand<span>#E8E1D6</span></div>
+    <div class="swatch" style="background:var(--charcoal);color:var(--ivory)">Charcoal<span>#0F1F17</span></div>
+  </div>
+
+  <h2>Where each file goes</h2>
+  <div class="use"><dl>
+    <dt>Logo URL (portal → Branding)</dt><dd><code>https://app.rerd.io/brands/rerd/icon-256.png</code></dd>
+    <dt>Favicon URL</dt><dd><code>https://app.rerd.io/brands/rerd/favicon-64.png</code></dd>
+    <dt>Main colour</dt><dd><code>#0B3D2E</code> (buttons, links, login emails)</dd>
+    <dt>Email signature, invoices</dt><dd>Logo on light, PNG, shown 40 px high</dd>
+    <dt>Instagram, WhatsApp, Google</dt><dd>Icon 512 PNG</dd>
+    <dt>Link previews, LinkedIn</dt><dd>Social 1200×630</dd>
+    <dt>Lime</dt><dd>Accent only (wave, highlights), never for text on ivory</dd>
+  </dl></div>
+</main>
+</body>
+</html>
