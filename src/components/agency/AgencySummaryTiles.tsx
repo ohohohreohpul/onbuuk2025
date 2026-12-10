@@ -13,18 +13,11 @@ export default function AgencySummaryTiles({ agency, clients }: { agency: Agency
   const summary = agencySummary(agency, clients);
   const number = new Intl.NumberFormat(locale);
   const hintClients = Math.max(summary.activeClients, MIN_CLIENTS_FOR_HINT);
-  const feeHint = summary.includedClients === null
-    ? t.monthlyFeeUnlimited
-    : fillText(t.monthlyFeeHint, { included: summary.includedClients, extra: summary.extraClients });
-
   return (
-    <section aria-label={t.monthlyFee}>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="col-span-3 rounded-3xl bg-[#1A1714] p-5 text-white lg:col-span-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">{t.monthlyFee}</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{formatEuro(summary.monthlyFeeCents, locale)}</p>
-          <p className="mt-1 text-xs text-white/60">{feeHint}</p>
-        </div>
+    <section aria-label={t.clients}>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {/* No fee tile yet: agencies aren't billed (no agency checkout exists), and the
+            first agency, RERD, uses Zenno for free. Bring it back with agency billing. */}
         <Tile label={t.activeClients} value={number.format(summary.activeClients)} />
         <Tile label={t.needsSetup} value={number.format(summary.needsSetup)} isAlert={summary.needsSetup > 0} />
         <Tile label={t.bookings30d} value={number.format(summary.bookings30d)} />
