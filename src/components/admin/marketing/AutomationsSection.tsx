@@ -1,9 +1,10 @@
+import { useBookingLink } from '../../../lib/useBookingLink';
 import { CalendarHeart, Cake, HeartHandshake, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTenant } from '../../../lib/tenantContext';
 import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
-import { hostUrl, shopUrl } from '../../../lib/tenantHost';
+import { hostUrl } from '../../../lib/tenantHost';
 import { ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../adminUi';
 import { AUTOMATION_STARTERS, AUTOMATION_TEXT, type StarterKind } from './automationText';
 import { AudienceCounts, Campaign, CampaignDraft, starterDraft } from './marketingApi';
@@ -20,7 +21,8 @@ interface AutomationsSectionProps {
 export default function AutomationsSection({ campaigns, counts, loading, onOpen, onCreate }: AutomationsSectionProps) {
   const { subdomain, customDomain } = useTenant();
   const { t, lang, locale } = useBrandedText(AUTOMATION_TEXT);
-  const bookingUrl = customDomain ? hostUrl(customDomain) : subdomain ? shopUrl(subdomain) : '';
+  const linkFor = useBookingLink(subdomain);
+  const bookingUrl = customDomain ? hostUrl(customDomain) : linkFor;
   const create = (kind: StarterKind) => onCreate(starterDraft(kind, AUTOMATION_STARTERS[lang][kind], bookingUrl));
   const specialDays = campaigns.filter((c) => c.kind === 'special_day').sort((x, y) => (x.send_on ?? '').localeCompare(y.send_on ?? ''));
   const formatDate = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });

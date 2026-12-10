@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import { usePremiumFeatures } from '../../../hooks/usePremiumFeatures';
 import { productNameFor } from '../../../lib/productName';
 import { shopUrl } from '../../../lib/tenantHost';
+import { bookingLinkFor, type ShopPublicHosts } from '../../../lib/bookingLink';
 import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
 
@@ -133,8 +134,10 @@ export default function WidgetEmbed() {
         .single();
 
       if (!error && data && data.permalink) {
-        // Each shop lives on its own host: <permalink>.<shop base domain>.
-        setBookingUrl(shopUrl(data.permalink));
+        // The shop's own domain, its agency's address, or the platform address.
+        const { data: hosts, error: hostsError } = await supabase.rpc('get_shop_public_hosts', { p_business_id: businessId });
+        if (hostsError) console.error('Could not load the shop booking address:', hostsError.message);
+        setBookingUrl(bookingLinkFor(data.permalink, (hosts as ShopPublicHosts | null) ?? null));
       }
     } catch (err) {
       console.error('Error fetching business domain:', err);
@@ -395,14 +398,14 @@ export default function WidgetEmbed() {
           <div className="flex gap-2">
             <input
               type="url"
-              placeholder={shopUrl('your-business')}
+              placeholder={brand ? 'https://' : shopUrl('your-business')}
               value={bookingUrl}
               onChange={(e) => setBookingUrl(e.target.value)}
               className="flex-1 px-4 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
             />
           </div>
           <p className="text-xs text-stone-500 mt-2">
-            {fillText(t.manualHint, { example: shopUrl('my-business') })}
+            {fillText(t.manualHint, { example: brand ? 'https://booking.my-business.com' : shopUrl('my-business') })}
           </p>
         </div>
       </div>
