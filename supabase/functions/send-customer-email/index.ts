@@ -2,6 +2,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isServiceRoleRequest } from '../_shared/emailAccess.ts';
 import { sendWithSmtp } from '../_shared/smtpSender.ts';
+import { loadShopSender } from '../_shared/shopSender.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -182,14 +183,10 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Fetch email settings for the business
-    const { data: settings, error: settingsError } = await supabase
-      .from('email_settings')
-      .select('*')
-      .eq('business_id', businessId)
-      .single();
+    // The shop's own sender, or its agency's (white label).
+    const settings = (await loadShopSender(supabase, businessId)) as EmailSettings | null;
 
-    if (settingsError || !settings) {
+    if (!settings) {
       return new Response(
         JSON.stringify({ error: 'Email settings not configured for this business' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

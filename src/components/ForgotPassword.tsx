@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { ArrowLeft, Mail, CheckCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { authReturnUrl } from '../lib/authHandoff';
+import { sendAgencyLoginEmail } from '../lib/agencyLoginEmail';
+import { useTenant } from '../lib/tenantContext';
 
 export function ForgotPassword() {
+  const { hostKind } = useTenant();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -15,11 +18,14 @@ export function ForgotPassword() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: authReturnUrl('/reset-password'),
-      });
-
-      if (error) throw error;
+      // On an agency address the email comes from the agency's own mailbox.
+      const handled = hostKind === 'agency' && (await sendAgencyLoginEmail(email, 'recovery')) === 'sent';
+      if (!handled) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: authReturnUrl('/reset-password'),
+        });
+        if (error) throw error;
+      }
 
       setSuccess(true);
     } catch (err: any) {

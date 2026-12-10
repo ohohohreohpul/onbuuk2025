@@ -343,3 +343,7 @@ verify_jwt = false
 
 [functions.social-webhook]
 verify_jwt = false
+
+[functions.send-login-email]
+# Public: login page on an agency address (checks host, recipient and rate itself).
+verify_jwt = false

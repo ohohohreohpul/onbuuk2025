@@ -12,6 +12,7 @@ import { isServiceRoleRequest } from "../_shared/emailAccess.ts";
 import { decideSend } from "../_shared/notificationRules.ts";
 import { confirmNewsletterUrl } from "../_shared/newsletterLinks.ts";
 import { renderNewsletterConfirmEmail, type NewsletterLanguage } from "../_shared/newsletterConfirmEmail.ts";
+import { loadShopSender } from "../_shared/shopSender.ts";
 
 const BATCH_SIZE = 25;
 const STATUS_LABEL = {
@@ -91,11 +92,7 @@ async function deliverNewsletterConfirm(supabase: SupabaseClient, row: ClaimedRo
     .maybeSingle();
   if (!customer) return { outcome: "skipped", note: "no pending newsletter request" };
 
-  const { data: sender } = await supabase
-    .from("email_settings")
-    .select("id")
-    .eq("business_id", row.business_id)
-    .maybeSingle();
+  const sender = await loadShopSender(supabase, row.business_id);
   if (!sender) return { outcome: "skipped", note: "shop has no email sender configured" };
 
   const { data: shop } = await supabase.from("businesses").select("name, language").eq("id", row.business_id).maybeSingle();
@@ -122,11 +119,7 @@ async function deliver(supabase: SupabaseClient, row: ClaimedRow): Promise<{ out
   );
   if (!decision.send || !data) return { outcome: "skipped", note: decision.send ? "booking deleted" : decision.reason };
 
-  const { data: sender } = await supabase
-    .from("email_settings")
-    .select("id")
-    .eq("business_id", row.business_id)
-    .maybeSingle();
+  const sender = await loadShopSender(supabase, row.business_id);
   if (!sender) return { outcome: "skipped", note: "shop has no email sender configured" };
 
   const recipients = OWNER_EVENTS.includes(row.event_key)
