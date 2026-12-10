@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AGENCY_TEXT, withProductName } from './agencyText';
+import { withProductName } from '../../lib/productName';
+import { AGENCY_TEXT } from './agencyText';
 
 describe('withProductName', () => {
   it('names the plans after the agency on white label', () => {

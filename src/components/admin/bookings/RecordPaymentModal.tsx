@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Banknote, CreditCard, Gift, MoreHorizontal, X } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useCurrency } from '../../../lib/currencyContext';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
 import {
   ADMIN_INPUT, ADMIN_MODAL, ADMIN_MODAL_BACKDROP, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON,
@@ -22,7 +22,7 @@ const TEXT: Translations<{
   en: {
     title: 'Record payment', close: 'Close', price: 'Price', open: 'Still open', paid: 'Already paid',
     paidInFull: 'Paid in full', howPaid: 'How did the customer pay?', amount: 'Amount ({symbol})',
-    voucherCode: 'Voucher number (optional)', voucherHint: 'If the number is a Zenno gift card, its balance is reduced too.',
+    voucherCode: 'Voucher number (optional)', voucherHint: 'If the number is a {product} gift card, its balance is reduced too.',
     record: 'Record payment', recording: 'Saving…', done: 'Done', coveredByVoucher: 'Gift cards cover the full price.',
     markPaid: 'Mark as paid', loadFailed: 'Could not load the payments for this booking.', recordFailed: 'Could not record the payment.', paperUsed: 'Voucher {code} was already used on {date}.',
     voucherFailed: 'Could not redeem the card: {reason}', invalidAmount: 'Enter an amount greater than 0.', tooMuch: 'That is more than the open amount of {amount}.',
@@ -30,7 +30,7 @@ const TEXT: Translations<{
   de: {
     title: 'Zahlung erfassen', close: 'Schließen', price: 'Preis', open: 'Noch offen', paid: 'Bereits bezahlt',
     paidInFull: 'Vollständig bezahlt', howPaid: 'Wie wurde bezahlt?', amount: 'Betrag ({symbol})',
-    voucherCode: 'Gutschein-Nummer (optional)', voucherHint: 'Ist es ein Zenno-Gutschein, wird auch das Guthaben abgebucht.',
+    voucherCode: 'Gutschein-Nummer (optional)', voucherHint: 'Ist es ein {product}-Gutschein, wird auch das Guthaben abgebucht.',
     record: 'Zahlung erfassen', recording: 'Wird gespeichert…', done: 'Fertig', coveredByVoucher: 'Gutscheine decken den vollen Preis.',
     markPaid: 'Als bezahlt markieren', loadFailed: 'Zahlungen dieser Buchung konnten nicht geladen werden.', recordFailed: 'Zahlung konnte nicht erfasst werden.', paperUsed: 'Gutschein {code} wurde schon am {date} eingelöst.',
     voucherFailed: 'Gutschein konnte nicht eingelöst werden: {reason}', invalidAmount: 'Bitte einen Betrag größer als 0 eingeben.', tooMuch: 'Das ist mehr als der offene Betrag von {amount}.',
@@ -38,7 +38,7 @@ const TEXT: Translations<{
   th: {
     title: 'บันทึกการชำระเงิน', close: 'ปิด', price: 'ราคา', open: 'ยอดค้างชำระ', paid: 'ชำระแล้ว',
     paidInFull: 'ชำระครบแล้ว', howPaid: 'ลูกค้าชำระด้วยวิธีใด', amount: 'จำนวนเงิน ({symbol})',
-    voucherCode: 'เลขที่บัตรของขวัญ (ไม่บังคับ)', voucherHint: 'ถ้าเป็นบัตรของขวัญในระบบ Zenno ระบบจะหักยอดในบัตรด้วย',
+    voucherCode: 'เลขที่บัตรของขวัญ (ไม่บังคับ)', voucherHint: 'ถ้าเป็นบัตรของขวัญในระบบ {product} ระบบจะหักยอดในบัตรด้วย',
     record: 'บันทึกการชำระ', recording: 'กำลังบันทึก…', done: 'เสร็จสิ้น', coveredByVoucher: 'บัตรของขวัญครอบคลุมราคาทั้งหมดแล้ว',
     markPaid: 'ทำเครื่องหมายว่าชำระแล้ว', loadFailed: 'โหลดข้อมูลการชำระเงินของการจองนี้ไม่สำเร็จ', recordFailed: 'บันทึกการชำระเงินไม่สำเร็จ', paperUsed: 'บัตร {code} ถูกใช้ไปแล้วเมื่อ {date}',
     voucherFailed: 'ใช้บัตรไม่สำเร็จ: {reason}', invalidAmount: 'กรุณาใส่จำนวนเงินที่มากกว่า 0', tooMuch: 'จำนวนนี้มากกว่ายอดค้างชำระ {amount}',
@@ -67,7 +67,7 @@ interface RecordPaymentModalProps {
 const parseCents = (value: string): number => Math.round(parseFloat(value.replace(',', '.')) * 100);
 
 export default function RecordPaymentModal({ booking, onClose, onChanged }: RecordPaymentModalProps) {
-  const { t, lang } = useAdminText(TEXT);
+  const { t, lang } = useBrandedText(TEXT);
   const methodLabels = PAYMENT_METHOD_LABELS[lang];
   const { formatPrice, currencySymbol: symbol } = useCurrency();
 

@@ -1,5 +1,5 @@
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { useEffect, useState } from 'react';
-import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText } from '../../../lib/bookingLanguage';
 import { ADMIN_SURFACE } from '../adminUi';
 import { MARKETING_TEXT } from './marketingText';
@@ -17,7 +17,7 @@ interface CampaignHistoryProps {
 
 /** Per run: how many were sent, failed, still in progress. Refreshes while a run is in progress. */
 export default function CampaignHistory({ campaignId, refreshKey }: CampaignHistoryProps) {
-  const { t, locale } = useAdminText(MARKETING_TEXT);
+  const { t, locale } = useBrandedText(MARKETING_TEXT);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [error, setError] = useState(false);
   const [stats, setStats] = useState<Map<string, RunStats>>(new Map());

@@ -1,4 +1,4 @@
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
 import { ADMIN_INPUT, ADMIN_SELECT } from '../adminUi';
 import { MARKETING_TEXT } from './marketingText';
@@ -18,8 +18,8 @@ interface ScheduleFieldsProps {
 
 /** "When is it sent?" — depends on the kind: monthly day, one date, or a daily automation rule. */
 export default function ScheduleFields({ draft, nextSend, update }: ScheduleFieldsProps) {
-  const { t } = useAdminText(MARKETING_TEXT);
-  const { t: a } = useAdminText(AUTOMATION_TEXT);
+  const { t } = useBrandedText(MARKETING_TEXT);
+  const { t: a } = useBrandedText(AUTOMATION_TEXT);
 
   const hourSelect = (
     <label><span className="mb-1 block text-xs text-stone-500">{t.hour}</span>

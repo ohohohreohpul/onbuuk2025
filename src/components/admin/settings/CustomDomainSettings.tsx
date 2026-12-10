@@ -3,7 +3,7 @@ import { CheckCircle2, Globe, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useTenant } from '../../../lib/tenantContext';
 import { adminAccessToken } from '../../../lib/functionAuth';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import type { Translations } from '../../../lib/bookingLanguage';
 import { ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SURFACE } from '../adminUi';
 import { useBilling } from '../billing/useBilling';
@@ -17,24 +17,24 @@ type Keys = 'title' | 'hint' | 'paidOnly' | 'placeholder' | 'add' | 'adding' | '
 const TEXT: Translations<Record<Keys, string>> = {
   en: {
     title: 'Your own domain', hint: 'Show your booking page on your own address, for example booking.my-spa.de. The secure https certificate is set up for you.',
-    paidOnly: 'Your own domain is part of the Zenno plan.', placeholder: 'booking.my-spa.de', add: 'Add domain', adding: 'Adding…', check: 'Check again',
-    remove: 'Remove', confirmRemove: 'Remove {domain}? Your booking page stays available on its Zenno address.', live: 'Live', waiting: 'Waiting for DNS',
+    paidOnly: 'Your own domain is part of the {product} plan.', placeholder: 'booking.my-spa.de', add: 'Add domain', adding: 'Adding…', check: 'Check again',
+    remove: 'Remove', confirmRemove: 'Remove {domain}? Your booking page stays available on its {product} address.', live: 'Live', waiting: 'Waiting for DNS',
     setRecords: 'Set these records where you bought the domain (for example IONOS or Strato):', type: 'Type', name: 'Name', value: 'Value',
     dnsHint: 'Changes can take from a few minutes up to a few hours. Then tap "Check again".', notYet: 'Not connected yet. Please check the records and try again later.',
     failed: 'Something went wrong. Please try again.', primary: 'Main address',
   },
   de: {
     title: 'Eigene Domain', hint: 'Zeigen Sie Ihre Buchungsseite unter Ihrer eigenen Adresse, z. B. termin.mein-spa.de. Das sichere https-Zertifikat richten wir automatisch ein.',
-    paidOnly: 'Eine eigene Domain ist Teil des Zenno-Tarifs.', placeholder: 'termin.mein-spa.de', add: 'Domain hinzufügen', adding: 'Wird hinzugefügt…', check: 'Erneut prüfen',
-    remove: 'Entfernen', confirmRemove: '{domain} entfernen? Ihre Buchungsseite bleibt unter der Zenno-Adresse erreichbar.', live: 'Aktiv', waiting: 'Wartet auf DNS',
+    paidOnly: 'Eine eigene Domain ist Teil des {product}-Tarifs.', placeholder: 'termin.mein-spa.de', add: 'Domain hinzufügen', adding: 'Wird hinzugefügt…', check: 'Erneut prüfen',
+    remove: 'Entfernen', confirmRemove: '{domain} entfernen? Ihre Buchungsseite bleibt unter der {product}-Adresse erreichbar.', live: 'Aktiv', waiting: 'Wartet auf DNS',
     setRecords: 'Tragen Sie diese Einträge dort ein, wo Sie die Domain gekauft haben (z. B. IONOS oder Strato):', type: 'Typ', name: 'Name', value: 'Wert',
     dnsHint: 'Änderungen brauchen ein paar Minuten bis einige Stunden. Danach auf „Erneut prüfen“ tippen.', notYet: 'Noch nicht verbunden. Bitte Einträge prüfen und später erneut versuchen.',
     failed: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', primary: 'Hauptadresse',
   },
   th: {
     title: 'โดเมนของร้านเอง', hint: 'แสดงหน้าจองบนที่อยู่ของร้านเอง เช่น booking.my-spa.de ระบบจะตั้งค่าใบรับรอง https ให้อัตโนมัติ',
-    paidOnly: 'โดเมนของร้านเองเป็นส่วนหนึ่งของแพ็กเกจ Zenno', placeholder: 'booking.my-spa.de', add: 'เพิ่มโดเมน', adding: 'กำลังเพิ่ม…', check: 'ตรวจสอบอีกครั้ง',
-    remove: 'ลบ', confirmRemove: 'ลบ {domain}? หน้าจองยังใช้งานได้ที่ที่อยู่ของ Zenno', live: 'ใช้งานอยู่', waiting: 'รอการตั้งค่า DNS',
+    paidOnly: 'โดเมนของร้านเองเป็นส่วนหนึ่งของแพ็กเกจ {product}', placeholder: 'booking.my-spa.de', add: 'เพิ่มโดเมน', adding: 'กำลังเพิ่ม…', check: 'ตรวจสอบอีกครั้ง',
+    remove: 'ลบ', confirmRemove: 'ลบ {domain}? หน้าจองยังใช้งานได้ที่ที่อยู่ของ {product}', live: 'ใช้งานอยู่', waiting: 'รอการตั้งค่า DNS',
     setRecords: 'ตั้งค่ารายการเหล่านี้ที่ผู้ให้บริการโดเมน (เช่น IONOS หรือ Strato):', type: 'ประเภท', name: 'ชื่อ', value: 'ค่า',
     dnsHint: 'การเปลี่ยนแปลงอาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง จากนั้นกด "ตรวจสอบอีกครั้ง"', notYet: 'ยังไม่เชื่อมต่อ กรุณาตรวจสอบรายการแล้วลองใหม่ภายหลัง',
     failed: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง', primary: 'ที่อยู่หลัก',
@@ -54,7 +54,7 @@ async function callDomain(action: 'add' | 'check' | 'remove', domain: string) {
 
 /** Settings > Domain: connect the shop's own domain (Vercel), on paid plans. */
 export default function CustomDomainSettings() {
-  const { t } = useAdminText(TEXT);
+  const { t } = useBrandedText(TEXT);
   const { businessId } = useTenant();
   const { overview } = useBilling();
   const [domains, setDomains] = useState<DomainRow[]>([]);

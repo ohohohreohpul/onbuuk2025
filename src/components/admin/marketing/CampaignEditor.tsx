@@ -1,7 +1,7 @@
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { useState } from 'react';
 import { Send, Trash2 } from 'lucide-react';
 import { adminAuth } from '../../../lib/adminAuth';
-import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText } from '../../../lib/bookingLanguage';
 import {
   ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON,
@@ -38,8 +38,8 @@ const hasInvalidLink = (blocks: MarketingBlock[]): boolean =>
 const reasonOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 export default function CampaignEditor({ businessId, campaign, initialDraft, counts, onSaved, onDeleted, onQueued }: CampaignEditorProps) {
-  const { t, locale } = useAdminText(MARKETING_TEXT);
-  const { t: a } = useAdminText(AUTOMATION_TEXT);
+  const { t, locale } = useBrandedText(MARKETING_TEXT);
+  const { t: a } = useBrandedText(AUTOMATION_TEXT);
   const [draft, setDraft] = useState<CampaignDraft>(() => (campaign || !initialDraft ? campaignToDraft(campaign) : initialDraft));
   const canSendNow = !isAutomation(draft.kind);
   const [testEmail, setTestEmail] = useState(() => adminAuth.getCurrentUser()?.email ?? '');

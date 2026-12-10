@@ -15,7 +15,7 @@ type AutomationText = {
 
 export const AUTOMATION_TEXT: Translations<AutomationText> = {
   en: {
-    sectionTitle: 'Automatic emails', sectionHint: 'Switch on once; Zenno checks every morning who should get them.',
+    sectionTitle: 'Automatic emails', sectionHint: 'Switch on once; {product} checks every morning who should get them.',
     birthdayTitle: 'Birthday', birthdayHint: 'A greeting (and a little gift) on the customer\'s birthday.',
     winbackTitle: 'We miss you', winbackHint: 'For customers who haven\'t been back for a while and have nothing booked.',
     specialTitle: 'Special days', specialHint: 'Valentine\'s Day, Mother\'s Day, Christmas: one email on the date you pick.',
@@ -32,7 +32,7 @@ export const AUTOMATION_TEXT: Translations<AutomationText> = {
     dateRequired: 'Please choose a date.', datePast: 'Please choose a date in the future.',
   },
   de: {
-    sectionTitle: 'Automatische E-Mails', sectionHint: 'Einmal einschalten; Zenno prüft jeden Morgen, wer sie bekommen soll.',
+    sectionTitle: 'Automatische E-Mails', sectionHint: 'Einmal einschalten; {product} prüft jeden Morgen, wer sie bekommen soll.',
     birthdayTitle: 'Geburtstag', birthdayHint: 'Ein Gruß (und ein kleines Geschenk) am Geburtstag Ihrer Kunden.',
     winbackTitle: 'Wir vermissen Sie', winbackHint: 'Für Kunden, die länger nicht da waren und nichts gebucht haben.',
     specialTitle: 'Besondere Tage', specialHint: 'Valentinstag, Muttertag, Weihnachten: eine E-Mail am Tag Ihrer Wahl.',
@@ -49,7 +49,7 @@ export const AUTOMATION_TEXT: Translations<AutomationText> = {
     dateRequired: 'Bitte ein Datum wählen.', datePast: 'Bitte ein Datum in der Zukunft wählen.',
   },
   th: {
-    sectionTitle: 'อีเมลอัตโนมัติ', sectionHint: 'เปิดครั้งเดียว Zenno จะตรวจทุกเช้าว่าควรส่งถึงใคร',
+    sectionTitle: 'อีเมลอัตโนมัติ', sectionHint: 'เปิดครั้งเดียว {product} จะตรวจทุกเช้าว่าควรส่งถึงใคร',
     birthdayTitle: 'วันเกิด', birthdayHint: 'ส่งคำอวยพร (และของขวัญเล็ก ๆ) ในวันเกิดลูกค้า',
     winbackTitle: 'คิดถึงคุณ', winbackHint: 'สำหรับลูกค้าที่ไม่ได้มานานและยังไม่มีนัด',
     specialTitle: 'วันพิเศษ', specialHint: 'วาเลนไทน์ วันแม่ คริสต์มาส: ส่งอีเมลหนึ่งฉบับในวันที่คุณเลือก',

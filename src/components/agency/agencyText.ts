@@ -301,10 +301,3 @@ const th: AgencyText = {
 
 export const AGENCY_TEXT: Translations<AgencyText> = { en, de, th };
 
-/** Puts the product name into every text: the agency's own name on its address (white label), else Zenno. */
-export function withProductName<T extends Record<string, string>>(text: T, productName: string): T {
-  return Object.fromEntries(
-    Object.entries(text).map(([key, value]) => [key, value.split('{product}').join(productName)]),
-  ) as T;
-}
-

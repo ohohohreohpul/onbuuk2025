@@ -16,7 +16,7 @@ import {
 import { supabase } from '../../../lib/supabase';
 import { useTenant } from '../../../lib/tenantContext';
 import { adminAuth } from '../../../lib/adminAuth';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import type { Translations } from '../../../lib/bookingLanguage';
 import {
   ADMIN_ICON_TILE,
@@ -131,22 +131,22 @@ const TEXT: Translations<PaymentSettingsText> = {
     title: 'Payments', ownerOnly: 'Owner only',
     subtitle: 'Connect payouts, choose checkout methods, and control how card guarantees work.',
     saving: 'Saving…', saveChanges: 'Save changes', stripeTitle: 'Stripe payouts',
-    stripeDescription: "The owner completes Stripe's hosted verification. Zenno never asks your team to paste a Stripe secret key.",
-    stripeConnected: 'Stripe is connected', account: 'Account', country: 'Country', zennoFee: 'Zenno fee',
+    stripeDescription: "The owner completes Stripe's hosted verification. {product} never asks your team to paste a Stripe secret key.",
+    stripeConnected: 'Stripe is connected', account: 'Account', country: 'Country', zennoFee: '{product} fee',
     chargesEnabled: 'Charges enabled', payoutsEnabled: 'Payouts enabled', refreshStatus: 'Refresh status',
     acceptCards: 'Accept online card payments', acceptCardsHint: 'Pause checkout without disconnecting payouts.',
     setupUnfinished: 'Stripe setup is not finished',
     setupUnfinishedHint: 'Continue the hosted onboarding to enable charges and payouts for this business.',
     openingStripe: 'Opening Stripe…', continueInStripe: 'Continue in Stripe',
     connectTitle: "Connect the business owner's Stripe account",
-    connectHint: 'Stripe handles identity checks and bank details. Zenno receives only the connected account ID needed to route payments and no-show fees.',
+    connectHint: 'Stripe handles identity checks and bank details. {product} receives only the connected account ID needed to route payments and no-show fees.',
     connectStripe: 'Connect Stripe', registeredCountry: 'Registered country',
     countryDE: 'Germany', countryAT: 'Austria', countryBE: 'Belgium', countryFR: 'France',
     countryNL: 'Netherlands', countryES: 'Spain', countryIT: 'Italy', countryUS: 'United States',
     payInShopTitle: 'Pay at venue',
     payInShopDescription: 'Offer in-person payment while still protecting eligible appointments with a card guarantee.',
     showPayInShop: 'Show “Pay at venue” at checkout',
-    showPayInShopHint: 'If a service has a no-show fee, Zenno can save a card guarantee without charging the appointment amount.',
+    showPayInShopHint: 'If a service has a no-show fee, {product} can save a card guarantee without charging the appointment amount.',
     allowPayInShop: 'Allow pay at venue',
     paypalDescription: 'Optional checkout method. Credentials can only be viewed and changed by the business owner.',
     acceptPaypal: 'Accept PayPal', acceptPaypalHint: 'Customers can pay from their PayPal account at checkout.',
@@ -161,22 +161,22 @@ const TEXT: Translations<PaymentSettingsText> = {
     title: 'Zahlungen', ownerOnly: 'Nur Inhaber',
     subtitle: 'Auszahlungen verbinden, Zahlarten auswählen und Kartengarantien steuern.',
     saving: 'Wird gespeichert…', saveChanges: 'Änderungen speichern', stripeTitle: 'Stripe-Auszahlungen',
-    stripeDescription: 'Der Inhaber schließt die Verifizierung direkt bei Stripe ab. Zenno fragt Ihr Team nie nach einem geheimen Stripe-Schlüssel.',
-    stripeConnected: 'Stripe ist verbunden', account: 'Konto', country: 'Land', zennoFee: 'Zenno-Gebühr',
+    stripeDescription: 'Der Inhaber schließt die Verifizierung direkt bei Stripe ab. {product} fragt Ihr Team nie nach einem geheimen Stripe-Schlüssel.',
+    stripeConnected: 'Stripe ist verbunden', account: 'Konto', country: 'Land', zennoFee: '{product}-Gebühr',
     chargesEnabled: 'Zahlungen aktiv', payoutsEnabled: 'Auszahlungen aktiv', refreshStatus: 'Status aktualisieren',
     acceptCards: 'Online-Kartenzahlungen annehmen', acceptCardsHint: 'Online-Zahlung pausieren, ohne Auszahlungen zu trennen.',
     setupUnfinished: 'Stripe-Einrichtung nicht abgeschlossen',
     setupUnfinishedHint: 'Einrichtung bei Stripe fortsetzen, um Zahlungen und Auszahlungen für dieses Geschäft zu aktivieren.',
     openingStripe: 'Stripe wird geöffnet…', continueInStripe: 'Bei Stripe fortfahren',
     connectTitle: 'Stripe-Konto des Inhabers verbinden',
-    connectHint: 'Stripe übernimmt Identitätsprüfung und Bankdaten. Zenno erhält nur die Konto-ID, die zum Weiterleiten von Zahlungen und No-Show-Gebühren nötig ist.',
+    connectHint: 'Stripe übernimmt Identitätsprüfung und Bankdaten. {product} erhält nur die Konto-ID, die zum Weiterleiten von Zahlungen und No-Show-Gebühren nötig ist.',
     connectStripe: 'Stripe verbinden', registeredCountry: 'Land der Registrierung',
     countryDE: 'Deutschland', countryAT: 'Österreich', countryBE: 'Belgien', countryFR: 'Frankreich',
     countryNL: 'Niederlande', countryES: 'Spanien', countryIT: 'Italien', countryUS: 'Vereinigte Staaten',
     payInShopTitle: 'Zahlung vor Ort',
     payInShopDescription: 'Zahlung vor Ort anbieten und passende Termine trotzdem mit einer Kartengarantie absichern.',
     showPayInShop: '„Zahlung vor Ort“ beim Bezahlen anzeigen',
-    showPayInShopHint: 'Hat eine Leistung eine No-Show-Gebühr, kann Zenno eine Kartengarantie speichern, ohne den Terminbetrag abzubuchen.',
+    showPayInShopHint: 'Hat eine Leistung eine No-Show-Gebühr, kann {product} eine Kartengarantie speichern, ohne den Terminbetrag abzubuchen.',
     allowPayInShop: 'Zahlung vor Ort erlauben',
     paypalDescription: 'Optionale Zahlart. Zugangsdaten kann nur der Inhaber einsehen und ändern.',
     acceptPaypal: 'PayPal annehmen', acceptPaypalHint: 'Kunden können beim Bezahlen ihr PayPal-Konto nutzen.',
@@ -191,22 +191,22 @@ const TEXT: Translations<PaymentSettingsText> = {
     title: 'การชำระเงิน', ownerOnly: 'เฉพาะเจ้าของ',
     subtitle: 'เชื่อมต่อการรับเงิน เลือกวิธีชำระเงิน และกำหนดการค้ำประกันด้วยบัตร',
     saving: 'กำลังบันทึก…', saveChanges: 'บันทึกการเปลี่ยนแปลง', stripeTitle: 'การรับเงินผ่าน Stripe',
-    stripeDescription: 'เจ้าของร้านยืนยันตัวตนบนหน้าของ Stripe โดยตรง Zenno ไม่เคยขอให้ทีมของคุณวาง Secret Key ของ Stripe',
-    stripeConnected: 'เชื่อมต่อ Stripe แล้ว', account: 'บัญชี', country: 'ประเทศ', zennoFee: 'ค่าธรรมเนียม Zenno',
+    stripeDescription: 'เจ้าของร้านยืนยันตัวตนบนหน้าของ Stripe โดยตรง {product} ไม่เคยขอให้ทีมของคุณวาง Secret Key ของ Stripe',
+    stripeConnected: 'เชื่อมต่อ Stripe แล้ว', account: 'บัญชี', country: 'ประเทศ', zennoFee: 'ค่าธรรมเนียม {product}',
     chargesEnabled: 'รับชำระเงินได้', payoutsEnabled: 'รับเงินโอนได้', refreshStatus: 'อัปเดตสถานะ',
     acceptCards: 'รับชำระด้วยบัตรออนไลน์', acceptCardsHint: 'หยุดรับชำระออนไลน์ชั่วคราวโดยไม่ตัดการรับเงิน',
     setupUnfinished: 'ตั้งค่า Stripe ยังไม่เสร็จ',
     setupUnfinishedHint: 'ทำขั้นตอนบน Stripe ต่อเพื่อเปิดการรับชำระและการรับเงินของร้านนี้',
     openingStripe: 'กำลังเปิด Stripe…', continueInStripe: 'ทำต่อใน Stripe',
     connectTitle: 'เชื่อมต่อบัญชี Stripe ของเจ้าของร้าน',
-    connectHint: 'Stripe ดูแลการยืนยันตัวตนและข้อมูลธนาคาร Zenno ได้รับเพียงรหัสบัญชีที่ใช้ส่งต่อการชำระเงินและค่าปรับกรณีไม่มาตามนัด',
+    connectHint: 'Stripe ดูแลการยืนยันตัวตนและข้อมูลธนาคาร {product} ได้รับเพียงรหัสบัญชีที่ใช้ส่งต่อการชำระเงินและค่าปรับกรณีไม่มาตามนัด',
     connectStripe: 'เชื่อมต่อ Stripe', registeredCountry: 'ประเทศที่จดทะเบียน',
     countryDE: 'เยอรมนี', countryAT: 'ออสเตรีย', countryBE: 'เบลเยียม', countryFR: 'ฝรั่งเศส',
     countryNL: 'เนเธอร์แลนด์', countryES: 'สเปน', countryIT: 'อิตาลี', countryUS: 'สหรัฐอเมริกา',
     payInShopTitle: 'ชำระที่ร้าน',
     payInShopDescription: 'เปิดให้ชำระที่ร้าน และยังคุ้มครองนัดหมายที่เข้าเงื่อนไขด้วยการค้ำประกันด้วยบัตร',
     showPayInShop: 'แสดงตัวเลือก “ชำระที่ร้าน” ตอนชำระเงิน',
-    showPayInShopHint: 'หากบริการมีค่าปรับกรณีไม่มาตามนัด Zenno จะบันทึกบัตรไว้ค้ำประกันโดยไม่เรียกเก็บค่านัดหมาย',
+    showPayInShopHint: 'หากบริการมีค่าปรับกรณีไม่มาตามนัด {product} จะบันทึกบัตรไว้ค้ำประกันโดยไม่เรียกเก็บค่านัดหมาย',
     allowPayInShop: 'อนุญาตให้ชำระที่ร้าน',
     paypalDescription: 'วิธีชำระเงินเพิ่มเติม (ไม่บังคับ) เฉพาะเจ้าของร้านดูและแก้ไขข้อมูลเข้าสู่ระบบได้',
     acceptPaypal: 'รับชำระผ่าน PayPal', acceptPaypalHint: 'ลูกค้าชำระด้วยบัญชี PayPal ได้ตอนชำระเงิน',
@@ -215,7 +215,7 @@ const TEXT: Translations<PaymentSettingsText> = {
 };
 
 export default function PaymentSettings() {
-  const { t } = useAdminText(TEXT);
+  const { t } = useBrandedText(TEXT);
   const textRef = useRef(t);
   textRef.current = t;
   const { businessId } = useTenant();

@@ -1,6 +1,6 @@
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { useState } from 'react';
 import { Trash2, X } from 'lucide-react';
-import { useAdminText } from '../../../lib/adminLanguage';
 import {
   ADMIN_INPUT, ADMIN_MODAL, ADMIN_MODAL_BACKDROP, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SELECT, ADMIN_TERTIARY_BUTTON,
 } from '../adminUi';
@@ -20,7 +20,7 @@ const MAX_BUTTON_TITLE = 20;
 
 /** "Bearbeiten" popup for one comment-to-DM automation. */
 export default function AutomationModal({ automation, accounts, bookingUrl, canEdit, onClose, onSaved }: AutomationModalProps) {
-  const { t } = useAdminText(SOCIAL_TEXT);
+  const { t } = useBrandedText(SOCIAL_TEXT);
   const [draft, setDraft] = useState<AutomationDraft>(() => automation ?? {
     name: t.defaultName,
     accountId: accounts[0]?.id ?? '',

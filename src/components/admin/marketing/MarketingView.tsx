@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Copy, Mail, Plus } from 'lucide-react';
 import { useTenant } from '../../../lib/tenantContext';
-import { useAdminText } from '../../../lib/adminLanguage';
+import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
 import { ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../adminUi';
 import { MARKETING_TEXT } from './marketingText';
@@ -16,8 +16,8 @@ const NEW_ID = 'new';
 /** List of promotions first; one opens in the editor, "back" returns to the list. */
 export default function MarketingView() {
   const { businessId } = useTenant();
-  const { t, locale } = useAdminText(MARKETING_TEXT);
-  const { t: a } = useAdminText(AUTOMATION_TEXT);
+  const { t, locale } = useBrandedText(MARKETING_TEXT);
+  const { t: a } = useBrandedText(AUTOMATION_TEXT);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [counts, setCounts] = useState<AudienceCounts>(EMPTY_COUNTS);
   const [newDraft, setNewDraft] = useState<CampaignDraft | undefined>(undefined);

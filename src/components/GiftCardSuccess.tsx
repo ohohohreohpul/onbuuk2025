@@ -3,6 +3,7 @@ import { Check, Gift, Mail, Download } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadGiftCardPDF } from '../lib/giftCardPdfGenerator';
 import { BRAND_SUPPORT_URL } from '../lib/brand';
+import { useTenant } from '../lib/tenantContext';
 import { CURRENCY_SYMBOLS, formatCurrency } from '../lib/currency';
 import { useBookingText, fillText, type Translations } from '../lib/bookingLanguage';
 
@@ -221,6 +222,9 @@ const TEXT: Translations<{
 };
 
 export default function GiftCardSuccess() {
+  // Agency clients (white label): the agency's support address, never Zenno's.
+  const { brand } = useTenant();
+  const supportUrl = brand ? (brand.support_email ? `mailto:${brand.support_email}` : null) : BRAND_SUPPORT_URL;
   const { t, locale, lang: language } = useBookingText(TEXT);
   const [loading, setLoading] = useState(true);
   const [giftCard, setGiftCard] = useState<any>(null);
@@ -549,7 +553,7 @@ export default function GiftCardSuccess() {
                   {t.paymentOkHint}
                 </p>
                 <a
-                  href={BRAND_SUPPORT_URL}
+                  href={supportUrl ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-stone-700 hover:underline inline-flex items-center gap-1"
@@ -690,7 +694,7 @@ export default function GiftCardSuccess() {
           <p className="text-sm text-stone-500">
             {t.needHelp}{' '}
             <a
-              href={BRAND_SUPPORT_URL}
+              href={supportUrl ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="text-stone-700 hover:underline"
