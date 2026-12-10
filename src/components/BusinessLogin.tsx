@@ -12,6 +12,7 @@ import { useTenant } from '../lib/tenantContext';
 import { authReturnUrl } from '../lib/authHandoff';
 import { brandInitials } from '@/lib/shopBrand';
 import { isAgencyMember } from './agency/agencyApi';
+import { sendAgencyLoginEmail } from '../lib/agencyLoginEmail';
 
 interface BusinessLoginProps {
   onBack: () => void;
@@ -25,6 +26,11 @@ async function sendExistingLoginLink(email: string): Promise<void> {
   });
   // Unknown addresses fail here too; log it, but the page answers the same either way.
   if (error) console.error('Login link not sent:', error.message);
+}
+
+/** On an agency address the link comes from the agency's own mailbox (white label). */
+async function sendAgencyLoginLink(email: string): Promise<void> {
+  if ((await sendAgencyLoginEmail(email, 'magiclink')) === 'fallback') await sendExistingLoginLink(email);
 }
 
 export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
@@ -78,19 +84,19 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
     setLoading(true);
 
     try {
+      // Agency address: team and client admins alike get the agency's email, and the
+      // page answers the same for every address (never reveals who has an account).
+      if (hostKind === 'agency') {
+        await sendAgencyLoginLink(email);
+        setMagicLinkSent(true);
+        return;
+      }
+
       // Only "is this an admin email?" is public; admin records are not.
       const { data: isAdminEmail, error: lookupError } = await supabase.rpc('is_admin_email', { p_email: email });
       if (lookupError) throw lookupError;
 
       if (!isAdminEmail) {
-        // Agency logins are not shop admins. On an agency address, mail a link to an
-        // existing login only (never creates one) and answer the same either way, so
-        // the page does not reveal which addresses have an account.
-        if (hostKind === 'agency') {
-          await sendExistingLoginLink(email);
-          setMagicLinkSent(true);
-          return;
-        }
         setError('No active account found with this email.');
         setLoading(false);
         return;

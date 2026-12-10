@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Loader2, LogOut, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Loader2, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -10,6 +10,9 @@ import ClientList from './ClientList';
 import ClientModal from './ClientModal';
 import NewClientModal from './NewClientModal';
 import BrandingModal from './BrandingModal';
+import EmailSenderModal from './EmailSenderModal';
+import { EMAIL_SENDER_TEXT } from './emailSenderText';
+import { useBrandedText } from '../../lib/useBrandedText';
 import AddressModal from './AddressModal';
 import { primaryButton, secondaryButton } from './AgencyModal';
 
@@ -21,10 +24,11 @@ export default function AgencyPortal() {
   );
 }
 
-type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'address' } | { kind: 'client'; client: AgencyClient } | null;
+type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'client'; client: AgencyClient } | null;
 
 function AgencyPortalPage() {
   const { t, isWhiteLabel } = useAgencyText();
+  const { t: emailText } = useBrandedText(EMAIL_SENDER_TEXT);
   const [membership, setMembership] = useState<MyAgency | null>(null);
   const [overview, setOverview] = useState<AgencyOverview | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'none' | 'error'>('loading');
@@ -156,6 +160,11 @@ function AgencyPortalPage() {
                 <Palette className="h-4 w-4" aria-hidden="true" />{t.branding}
               </button>
             )}
+            {isOwner && (
+              <button type="button" onClick={() => setDialog({ kind: 'email' })} className={secondaryButton}>
+                <Mail className="h-4 w-4" aria-hidden="true" />{emailText.email}
+              </button>
+            )}
             <button type="button" onClick={() => setDialog({ kind: 'new' })} disabled={agency.status !== 'active'} className={primaryButton}>
               <Plus className="h-4 w-4" aria-hidden="true" />{t.newClient}
             </button>
@@ -179,6 +188,7 @@ function AgencyPortalPage() {
         <AddressModal agency={agency} isOwner={isOwner} onClose={() => setDialog(null)}
           onChanged={() => reload(agency.id).catch((error) => console.error('Could not refresh the agency:', error))} />
       )}
+      {dialog?.kind === 'email' && <EmailSenderModal agencyId={agency.id} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'branding' && <BrandingModal agency={agency} onClose={() => setDialog(null)} onSaved={afterChange} />}
       {dialog?.kind === 'client' && (
         <ClientModal client={dialog.client} isOwner={isOwner} canOpen={canWork} onOpenShop={openShop}
