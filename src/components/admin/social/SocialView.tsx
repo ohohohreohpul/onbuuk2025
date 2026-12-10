@@ -1,9 +1,10 @@
+import { useBookingLink } from '../../../lib/useBookingLink';
 import { useCallback, useEffect, useState } from 'react';
 import { Facebook, Instagram, Loader2, MessageCircle, Plus, Sparkles } from 'lucide-react';
 import { useTenant } from '../../../lib/tenantContext';
 import { useBrandedText } from '../../../lib/useBrandedText';
 import { fillText } from '../../../lib/bookingLanguage';
-import { hostUrl, shopUrl } from '../../../lib/tenantHost';
+import { hostUrl } from '../../../lib/tenantHost';
 import { ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../adminUi';
 import { SOCIAL_TEXT } from './socialText';
 import {
@@ -38,7 +39,8 @@ export default function SocialView({ onNavigate }: SocialViewProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-  const bookingUrl = customDomain ? hostUrl(customDomain) : subdomain ? shopUrl(subdomain) : '';
+  const linkFor = useBookingLink(subdomain);
+  const bookingUrl = customDomain ? hostUrl(customDomain) : linkFor;
   const activeAccounts = accounts.filter((a) => a.isActive);
 
   const load = useCallback(async () => {

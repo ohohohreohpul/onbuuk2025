@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { Save, Store, AlertCircle, CheckCircle, Link as LinkIcon } from 'lucide-react';
 import { useTenant } from '../../../lib/tenantContext';
-import { RESERVED_SUBDOMAINS, shopUrl, toSubdomainLabel } from '../../../lib/tenantHost';
+import { RESERVED_SUBDOMAINS, toSubdomainLabel } from '../../../lib/tenantHost';
+import { useBookingLink } from '../../../lib/useBookingLink';
 import BookingLanguageSetting from './BookingLanguageSetting';
 import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
@@ -92,6 +93,7 @@ export default function StoreProfile() {
     address: '',
     permalink: '',
   });
+  const bookingUrl = useBookingLink(formData.permalink);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
@@ -217,7 +219,6 @@ export default function StoreProfile() {
     return Math.round((completed / fields.length) * 100);
   };
 
-  const bookingUrl = shopUrl(formData.permalink);
 
   if (loading) {
     return (
