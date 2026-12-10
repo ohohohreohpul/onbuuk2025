@@ -11,10 +11,20 @@ import { BRAND_LOGO } from '@/lib/brand';
 import { useTenant } from '../lib/tenantContext';
 import { authReturnUrl } from '../lib/authHandoff';
 import { brandInitials } from '@/lib/shopBrand';
+import { isAgencyMember } from './agency/agencyApi';
 
 interface BusinessLoginProps {
   onBack: () => void;
   onLoginSuccess: () => void;
+}
+
+async function sendExistingLoginLink(email: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: authReturnUrl('/reset-password') },
+  });
+  // Unknown addresses fail here too; log it, but the page answers the same either way.
+  if (error) console.error('Login link not sent:', error.message);
 }
 
 export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
@@ -73,6 +83,14 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
       if (lookupError) throw lookupError;
 
       if (!isAdminEmail) {
+        // Agency logins are not shop admins. On an agency address, mail a link to an
+        // existing login only (never creates one) and answer the same either way, so
+        // the page does not reveal which addresses have an account.
+        if (hostKind === 'agency') {
+          await sendExistingLoginLink(email);
+          setMagicLinkSent(true);
+          return;
+        }
         setError('No active account found with this email.');
         setLoading(false);
         return;
@@ -117,6 +135,10 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
           .maybeSingle();
 
         if (adminError || !adminUser) {
+          if (await isAgencyMember()) {
+            window.location.href = '/agency';
+            return;
+          }
           setError('No active account found. Please contact your administrator.');
           await supabase.auth.signOut();
           setLoading(false);

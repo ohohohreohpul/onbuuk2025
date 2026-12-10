@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Lock, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { isAgencyMember } from './agency/agencyApi';
 
 export function ResetPassword() {
   const [newPassword, setNewPassword] = useState('');
@@ -60,6 +61,13 @@ export function ResetPassword() {
 
             setTimeout(() => {
               window.location.href = '/admin';
+            }, 1500);
+            return;
+          }
+
+          if (await isAgencyMember()) {
+            setTimeout(() => {
+              window.location.href = '/agency';
             }, 1500);
             return;
           }
