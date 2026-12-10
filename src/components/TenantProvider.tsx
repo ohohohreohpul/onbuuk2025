@@ -139,7 +139,7 @@ async function resolveAdminBusiness(): Promise<Resolution> {
   return business ? { kind: 'tenant', business, customDomain: null } : { kind: 'none' };
 }
 
-async function resolveAppHost(): Promise<Resolution> {
+async function resolveAppHost(isAgencyHost = false): Promise<Resolution> {
   const { pathname, search, hash } = window.location;
 
   if (ADMIN_PATH.test(pathname)) return resolveAdminBusiness();
@@ -153,7 +153,8 @@ async function resolveAppHost(): Promise<Resolution> {
   const business = await fetchBusiness('permalink', firstSegment.toLowerCase());
   if (!business) return { kind: 'none' };
 
-  if (ARE_SHOP_SUBDOMAINS_LIVE || isDevHost(window.location.hostname)) {
+  // On an agency's own address the booking page stays there (white label).
+  if (!isAgencyHost && (ARE_SHOP_SUBDOMAINS_LIVE || isDevHost(window.location.hostname))) {
     window.location.replace(shopUrl(business.permalink, `/${rest.join('/')}${search}${hash}`));
     return { kind: 'redirecting' };
   }
@@ -179,7 +180,7 @@ async function resolve(hostKind: HostKind): Promise<HostResolution> {
   if (shop.kind !== 'none' || !agency) return { hostKind, result: shop, agency: null };
 
   setAgencyAppOrigin(window.location.origin);
-  return { hostKind: 'agency', result: await resolveAppHost(), agency };
+  return { hostKind: 'agency', result: await resolveAppHost(true), agency };
 }
 
 export function TenantProvider({ children }: { children: React.ReactNode }) {
@@ -197,8 +198,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         // Loaded before the first render of the shop so Zenno branding never flashes for agency clients.
-        const brand = (await loadShopBrand(result.business.id)) ?? agency;
+        const shopBrand = await loadShopBrand(result.business.id);
         if (isCancelled) return;
+        // An agency's address only serves that agency's own client shops.
+        if (agency && shopBrand?.agency_id !== agency.agency_id) {
+          setTenantInfo({ ...EMPTY_TENANT, hostKind, brand: agency, isLoading: false });
+          return;
+        }
+        const brand = shopBrand ?? agency;
         setTenantInfo({
           businessId: result.business.id,
           businessName: result.business.name,

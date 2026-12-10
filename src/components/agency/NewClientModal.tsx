@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
 import { BOOKING_LANGUAGES, fillText } from '../../lib/bookingLanguage';
 import AgencyModal, { fieldInput, fieldLabel, primaryButton, secondaryButton } from './AgencyModal';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import { createClient, type ClientPlan } from './agencyApi';
 import PlanChoice from './PlanChoice';
 
@@ -17,7 +16,7 @@ const MIN_NAME = 2;
 const MAX_NAME = 80;
 
 export default function NewClientModal({ agencyId, onClose, onCreated }: NewClientModalProps) {
-  const { t, lang } = useAdminText(AGENCY_TEXT);
+  const { t, lang } = useAgencyText();
   const [name, setName] = useState('');
   const [plan, setPlan] = useState<ClientPlan>('social');
   const [language, setLanguage] = useState<string>(lang === 'th' ? 'de' : lang);

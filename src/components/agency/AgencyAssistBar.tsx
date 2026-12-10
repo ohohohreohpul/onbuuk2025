@@ -1,12 +1,11 @@
 import { ArrowLeft } from 'lucide-react';
-import { useAdminText } from '../../lib/adminLanguage';
 import { fillText } from '../../lib/bookingLanguage';
 import { getAgencySession } from '../../lib/agencySession';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 
 /** Floating pill while an agency member works inside a client shop: which shop, and the way back. */
 export default function AgencyAssistBar() {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t } = useAgencyText();
   const session = getAgencySession();
   if (!session) return null;
 

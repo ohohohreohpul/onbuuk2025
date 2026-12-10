@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Globe, Loader2, LogOut, Palette, Plus, Store } from 'lucide-react';
-import { AdminLanguageProvider, useAdminText } from '../../lib/adminLanguage';
+import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
-import { AGENCY_TEXT } from './agencyText';
+import { useAgencyText } from './useAgencyText';
 import { loadAgencyOverview, loadMyAgencies, type AgencyClient, type AgencyOverview, type MyAgency } from './agencyApi';
 import AgencySummaryTiles from './AgencySummaryTiles';
 import ClientList from './ClientList';
@@ -24,7 +24,7 @@ export default function AgencyPortal() {
 type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'address' } | { kind: 'client'; client: AgencyClient } | null;
 
 function AgencyPortalPage() {
-  const { t } = useAdminText(AGENCY_TEXT);
+  const { t, isWhiteLabel } = useAgencyText();
   const [membership, setMembership] = useState<MyAgency | null>(null);
   const [overview, setOverview] = useState<AgencyOverview | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'none' | 'error'>('loading');
@@ -101,7 +101,7 @@ function AgencyPortalPage() {
         <div className="max-w-md rounded-3xl bg-white p-8 text-center shadow-sm">
           <Store className="mx-auto h-8 w-8 text-stone-400" aria-hidden="true" />
           <h1 className="mt-4 text-lg font-semibold text-[#1A1714]">{state === 'none' ? t.noAgency : t.loadFailed}</h1>
-          {state === 'none' && <p className="mt-2 text-sm text-stone-500">{t.noAgencyHint}</p>}
+          {state === 'none' && !isWhiteLabel && <p className="mt-2 text-sm text-stone-500">{t.noAgencyHint}</p>}
           <button type="button" onClick={signOut} className={`${secondaryButton} mt-6`}>{t.signOut}</button>
         </div>
       </main>
