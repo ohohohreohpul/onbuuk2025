@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Gift, ArrowLeft, Check, CreditCard, Wallet, Package, Clock, Sparkles, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { cardOffered, fetchCardPaymentsReady } from '../lib/cardPayments';
 import { useTenant } from '../lib/tenantContext';
 import { useCurrency } from '../lib/currencyContext';
 import { useGiftCardCustomization } from '../hooks/useGiftCardCustomization';
@@ -536,11 +537,14 @@ export function GiftCardPurchase({ onBack }: GiftCardPurchaseProps) {
   };
 
   const checkPaymentSettings = async () => {
-    const { data } = await supabase
-      .from('site_settings')
-      .select('key, value')
-      .eq('business_id', businessId)
-      .in('key', ['stripe_enabled', 'paypal_enabled', 'paypal_client_id']);
+    const [{ data }, stripeReady] = await Promise.all([
+      supabase
+        .from('site_settings')
+        .select('key, value')
+        .eq('business_id', businessId)
+        .in('key', ['stripe_enabled', 'paypal_enabled', 'paypal_client_id']),
+      businessId ? fetchCardPaymentsReady(businessId) : Promise.resolve(false),
+    ]);
 
     if (data) {
       let stripeIsEnabled = false;
@@ -564,6 +568,8 @@ export function GiftCardPurchase({ onBack }: GiftCardPurchaseProps) {
         }
       });
 
+      // Card only when the shop's Stripe account can really charge.
+      stripeIsEnabled = cardOffered(stripeIsEnabled, stripeReady);
       setStripeEnabled(stripeIsEnabled);
       setPaypalEnabled(paypalIsEnabled);
       setPaypalClientId(paypalClientIdValue);
