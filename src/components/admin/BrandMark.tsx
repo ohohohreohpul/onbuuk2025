@@ -16,7 +16,11 @@ interface BrandMarkProps {
 export default function BrandMark({ shopLogoUrl, brand, tone, imgClassName, shopLogoAlt }: BrandMarkProps) {
   if (shopLogoUrl) return <img src={shopLogoUrl} alt={shopLogoAlt} className={imgClassName} />;
 
-  if (brand?.logo_url) return <img src={brand.logo_url} alt={brand.name} className={imgClassName} />;
+  if (brand?.logo_url) {
+    const logo = <img src={brand.logo_url} alt={brand.name} className={imgClassName} />;
+    // Agency logos are made for light backgrounds: on the dark sidebar they sit on a light plate.
+    return tone === 'dark' ? <span className="inline-flex rounded-2xl bg-white/95 px-3 py-2 shadow-sm">{logo}</span> : logo;
+  }
 
   if (brand) {
     return (
