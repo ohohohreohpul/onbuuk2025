@@ -562,3 +562,9 @@
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Suite app launcher (9-dot grid) */
+@keyframes launcherIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
