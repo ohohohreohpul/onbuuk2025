@@ -14,6 +14,7 @@ import EmailSenderModal from './EmailSenderModal';
 import { EMAIL_SENDER_TEXT } from './emailSenderText';
 import { useBrandedText } from '../../lib/useBrandedText';
 import AddressModal from './AddressModal';
+import AppLauncher from '../suite/AppLauncher';
 import { primaryButton, secondaryButton } from './AgencyModal';
 
 export default function AgencyPortal() {
@@ -120,6 +121,7 @@ function AgencyPortalPage() {
     <div className="min-h-screen bg-[#F6F3EE]" style={{ ['--brand' as string]: agency.primary_color }}>
       <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#F6F3EE]/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <AppLauncher current="client-portal" />
           {agency.logo_url ? (
             <img src={agency.logo_url} alt="" width={36} height={36} className="h-9 w-9 rounded-xl bg-white object-contain" />
           ) : (

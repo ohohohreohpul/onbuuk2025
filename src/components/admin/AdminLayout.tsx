@@ -30,6 +30,7 @@ import { supabase } from '../../lib/supabase';
 import { usePermissions } from '../../hooks/usePermissions';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
 import HelpModal from './HelpModal';
+import AppLauncher from '../suite/AppLauncher';
 import PlanNotice from './billing/PlanNotice';
 import MobileTabBar, { type TabItem } from './MobileTabBar';
 import { useBilling } from './billing/useBilling';
@@ -225,7 +226,10 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
             >
               <X className="h-5 w-5" />
             </button>
-            <div className="mb-3 flex items-center justify-center lg:mb-4">
+            <div className="relative mb-3 flex items-center justify-center lg:mb-4">
+              <div className="absolute left-0 top-1/2 -translate-y-1/2">
+                <AppLauncher current="booking" tone="dark" />
+              </div>
               <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
                 imgClassName="h-10 w-auto object-contain" shopLogoAlt={t.businessLogo} />
             </div>
@@ -434,6 +438,9 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
           ) : (
             <BrandMark shopLogoUrl={null} brand={brand} tone="light" imgClassName="h-6 w-auto" shopLogoAlt={t.businessLogo} />
           )}
+          <div className="ml-auto">
+            <AppLauncher current="booking" align="right" />
+          </div>
         </header>
         <ProfileCompletionBanner onSetupClick={() => { requestSettingsTab('profile'); onViewChange('settings'); }} />
         <div className="max-w-7xl mx-auto p-4 pb-28 sm:p-6 sm:pb-28 lg:p-8">
