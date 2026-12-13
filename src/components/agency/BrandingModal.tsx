@@ -71,7 +71,7 @@ export default function BrandingModal({ agency, onClose, onSaved }: BrandingModa
       <div className="space-y-5">
         <div className="flex items-center gap-4 rounded-2xl border border-stone-100 bg-stone-50 p-4" aria-label={t.preview}>
           {form.logo_url && !errors.logo_url ? (
-            <img src={form.logo_url} alt="" width={44} height={44} className="h-11 w-11 rounded-xl bg-white object-contain" />
+            <img src={form.logo_url} alt="" className="h-11 w-auto max-w-[160px] rounded-xl bg-white object-contain px-2" />
           ) : (
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white"
               style={{ backgroundColor: errors.primary_color ? '#1A1714' : form.primary_color }}>{initials}</span>

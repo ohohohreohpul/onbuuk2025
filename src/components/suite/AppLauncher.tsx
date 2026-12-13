@@ -12,6 +12,13 @@ const APP_ICONS: Record<AppKey, LucideIcon> = {
   'client-portal': Building2,
 };
 
+/** Each app keeps its own colour everywhere (like app icons on a Mac). */
+const APP_TINTS: Record<AppKey, string> = {
+  booking: 'from-[#FF8A5C] to-[#E5484D]',
+  invoices: 'from-[#5EB1FF] to-[#2F6BFF]',
+  'client-portal': 'from-[#B49BFF] to-[#7C4DFF]',
+};
+
 /** Fewer apps than this: nothing to switch between, so no launcher. */
 const MIN_APPS_FOR_LAUNCHER = 2;
 /** Space between the button and the panel, in px. */
@@ -96,7 +103,7 @@ export default function AppLauncher({ current, tone = 'light', align = 'left' }:
         aria-label={t.open}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${buttonTone} ${isOpen ? (tone === 'dark' ? 'bg-white/10 text-white' : 'bg-stone-900/[0.06] text-[#1A1714]') : ''}`}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition duration-200 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/70 ${buttonTone} ${isOpen ? (tone === 'dark' ? 'bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]' : 'glass-chip text-[#1A1714]') : ''}`}
       >
         <NineDots />
       </button>
@@ -108,28 +115,27 @@ export default function AppLauncher({ current, tone = 'light', align = 'left' }:
           role="dialog"
           aria-label={t.title}
           style={position ?? undefined}
-          className={`fixed z-[70] w-[19rem] max-w-[calc(100vw-1rem)] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} rounded-3xl bg-white p-3 text-[#1A1714] shadow-[0_24px_60px_-20px_rgba(26,23,20,0.35)] ring-1 ring-stone-200/80 motion-safe:animate-[launcherIn_160ms_cubic-bezier(0.16,1,0.3,1)]`}
+          className={`glass-panel fixed z-[70] w-[22rem] max-w-[calc(100vw-1rem)] rounded-[28px] p-4 text-[#1A1714] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} motion-safe:animate-[launcherIn_220ms_cubic-bezier(0.16,1,0.3,1)]`}
         >
-          <p className="px-2 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">{t.title}</p>
-          <ul className="grid grid-cols-2 gap-1.5">
-            {apps.map((app) => {
+          <p className="px-1 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500/80">{t.title}</p>
+          <ul className="grid grid-cols-3 gap-x-2 gap-y-3">
+            {apps.map((app, index) => {
               const Icon = APP_ICONS[app.key];
               const isCurrent = app.key === current;
               return (
-                <li key={app.key}>
+                <li key={app.key} className="motion-safe:animate-[launcherIconIn_260ms_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${40 + index * 30}ms` }}>
                   <a
                     href={app.href}
+                    title={t[`hint_${app.key}`]}
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={() => setIsOpen(false)}
-                    className={`group flex h-full flex-col gap-2 rounded-2xl p-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${isCurrent ? 'bg-stone-100' : 'hover:bg-stone-50'}`}
+                    className="group flex flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center transition-colors duration-200 hover:bg-white/50 focus-visible:bg-white/60 focus-visible:outline-none"
                   >
-                    <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition group-hover:-translate-y-0.5 ${isCurrent ? 'bg-[#1A1714] text-white' : 'bg-stone-100 text-[#1A1714] group-hover:bg-white group-hover:shadow-sm'}`}>
-                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    <span className={`app-icon relative inline-flex h-14 w-14 items-center justify-center rounded-[16px] bg-gradient-to-br text-white transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-hover:scale-[1.06] group-active:scale-95 ${APP_TINTS[app.key]}`}>
+                      <Icon className="h-6 w-6 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" aria-hidden="true" strokeWidth={2} />
                     </span>
-                    <span>
-                      <span className="block text-[13px] font-semibold leading-tight">{t[`app_${app.key}`]}</span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-stone-500">{t[`hint_${app.key}`]}</span>
-                    </span>
+                    <span className="text-[12px] font-medium leading-tight text-[#1A1714]">{t[`app_${app.key}`]}</span>
+                    <span aria-hidden="true" className={`-mt-1 h-1 w-1 rounded-full ${isCurrent ? 'bg-[#1A1714]/70' : 'bg-transparent'}`} />
                   </a>
                 </li>
               );

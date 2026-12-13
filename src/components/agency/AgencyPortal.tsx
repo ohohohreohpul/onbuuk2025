@@ -123,16 +123,23 @@ function AgencyPortalPage() {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <AppLauncher current="client-portal" />
           {agency.logo_url ? (
-            <img src={agency.logo_url} alt="" width={36} height={36} className="h-9 w-9 rounded-xl bg-white object-contain" />
+            // The agency's own logo (any shape) replaces its typed name.
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <img src={agency.logo_url} alt={agency.name} className="h-8 w-auto max-w-[180px] object-contain" />
+              <span className="hidden h-5 w-px bg-stone-300 sm:block" aria-hidden="true" />
+              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400 sm:block">{t.portal}</p>
+            </div>
           ) : (
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: agency.primary_color }}>
-              {agency.name.slice(0, 2).toUpperCase()}
-            </span>
+            <>
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: agency.primary_color }}>
+                {agency.name.slice(0, 2).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[#1A1714]">{agency.name}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">{t.portal}</p>
+              </div>
+            </>
           )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[#1A1714]">{agency.name}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">{t.portal}</p>
-          </div>
           <button type="button" onClick={signOut} aria-label={t.signOut}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-500 transition hover:bg-white hover:text-[#1A1714]">
             <LogOut className="h-4 w-4" aria-hidden="true" />
