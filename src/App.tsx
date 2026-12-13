@@ -23,6 +23,7 @@ import { CurrencyProvider } from './lib/currencyContext';
 import { ThemeProvider } from './lib/themeContext';
 import { supabase, Service, ServiceDuration } from './lib/supabase';
 import { isAgencyMember } from './components/agency/agencyApi';
+import { legalKindFromPath } from './lib/legal/legalPaths';
 
 // Booking steps stay in the main bundle; everything else loads on demand.
 const loadAdmin = () => import('./components/admin/Admin');
@@ -49,6 +50,7 @@ const LandingPage = lazy(() => import('./components/LandingPage').then((m) => ({
 const BusinessLogin = lazy(() => import('./components/BusinessLogin').then((m) => ({ default: m.BusinessLogin })));
 const AcceptInvite = lazy(() => import('./components/AcceptInvite').then((m) => ({ default: m.AcceptInvite })));
 const ForgotPassword = lazy(() => import('./components/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
+const LegalPublicPage = lazy(() => import('./components/legal/LegalPublicPage'));
 const ResetPassword = lazy(() => import('./components/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 
 type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'datetime' | 'details' | 'payment' | 'giftcard';
@@ -56,7 +58,7 @@ type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'date
 const isPasswordLinkHash = (hash: string): boolean =>
   ['type=recovery', 'type=magiclink', 'type=invite'].some((type) => hash.includes(type));
 
-type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking';
+type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking' | 'legal';
 
 const SHOP_TEAM_MODES: Record<string, AppMode> = {
   '/admin': 'admin', '/staff': 'staff', '/login': 'login', '/forgot-password': 'forgot-password', '/accept-invite': 'accept-invite',
@@ -112,6 +114,7 @@ function AppContent() {
       if (path === '/reset-password') return 'reset-password';
       if (path === '/cancel') return 'cancel';
       if (path === '/account') return 'customer';
+      if (legalKindFromPath(path)) return 'legal';
       return 'booking';
     }
 
@@ -138,6 +141,7 @@ function AppContent() {
     if (path === '/cancel' || path.endsWith('/cancel')) return 'cancel';
     if (path === '/account' || path.endsWith('/account')) return 'customer';
     if (path === '/') return 'landing';
+    if (legalKindFromPath(path)) return 'legal';
     return 'booking';
   });
 
@@ -297,6 +301,11 @@ function AppContent() {
         <div className="text-stone-600">Loading...</div>
       </div>
     );
+  }
+
+  const legalKind = appMode === 'legal' ? legalKindFromPath(window.location.pathname) : null;
+  if (legalKind) {
+    return <LegalPublicPage kind={legalKind} />;
   }
 
   if (appMode === 'register') {

@@ -3,7 +3,7 @@
  * Labels live in src/components/suite/appLauncherText.ts (neutral names, never "Zenno",
  * so white-label agencies show them under their own brand).
  */
-export type AppKey = 'booking' | 'invoices' | 'client-portal';
+export type AppKey = 'booking' | 'invoices' | 'legal' | 'client-portal';
 
 export interface SuiteApp {
   key: AppKey;
@@ -22,6 +22,8 @@ export const SUITE_APPS: readonly SuiteApp[] = [
   // E-Rechnung: its own app (erechnung-main), served on this same address under /rechnung so it
   // shares the login and white label (vercel.json proxies it).
   { key: 'invoices', href: '/rechnung', audience: 'shop', defaultEnabled: true },
+  // Rechtstexte: Impressum, Datenschutz, AGB, Widerruf from templates; a view inside the admin.
+  { key: 'legal', href: '/admin?view=legal', audience: 'shop', defaultEnabled: true },
   { key: 'client-portal', href: '/agency', audience: 'agency', defaultEnabled: true },
 ];
 
