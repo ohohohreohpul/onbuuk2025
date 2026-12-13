@@ -3,7 +3,7 @@
  * client without one, its agency's sender with the shop's name (white label:
  * everything comes from the agency's brand, never from Zenno).
  */
-import { formatSender, sendWithSmtp } from "./smtpSender.ts";
+import { formatSender, sendWithSmtp, type SmtpAttachment } from "./smtpSender.ts";
 
 type Client = { from: (table: string) => any };
 
@@ -62,6 +62,8 @@ export interface OutgoingEmail {
   subject: string;
   html: string;
   text?: string;
+  /** Files as base64, e.g. an invoice PDF. */
+  attachments?: SmtpAttachment[];
 }
 
 /** Sends through an SMTP mailbox or Resend; throws with the provider's message on failure. */
@@ -80,6 +82,9 @@ export async function sendWithSender(sender: SenderSettings, email: OutgoingEmai
       subject: email.subject,
       html: email.html,
       ...(email.text ? { text: email.text } : {}),
+      ...(email.attachments?.length
+        ? { attachments: email.attachments.map(({ filename, content, contentType }) => ({ filename, content, content_type: contentType })) }
+        : {}),
     }),
   });
   if (!response.ok) throw new Error(`Resend ${response.status}: ${(await response.text()).slice(0, 200)}`);

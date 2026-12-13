@@ -1,15 +1,13 @@
-import { fieldInput, fieldLabel } from '../AgencyModal';
+import { FileText } from 'lucide-react';
+import { fieldInput, fieldLabel, secondaryButton } from '../AgencyModal';
 import { useAgencyText } from '../useAgencyText';
-import type { AgencyClient } from '../agencyApi';
 import { MAX_AI_REPLIES, isAiAllowanceValid, type PlanState } from './planState';
 import PlanChoice from '../PlanChoice';
-import InvoiceHandoff from './InvoiceHandoff';
+import { useBackofficeText } from './useBackofficeText';
 import { PackageFields } from './ProfileFields';
 import type { ProfileErrors, ProfileField, ProfileForm } from './clientProfile';
 
-
 interface PackageTabProps {
-  client: AgencyClient;
   isOwner: boolean;
   isActive: boolean;
   form: ProfileForm;
@@ -17,11 +15,14 @@ interface PackageTabProps {
   onChange: (field: ProfileField, value: string) => void;
   planState: PlanState;
   onPlanChange: (next: PlanState) => void;
+  /** Switches the popup to the customer's invoices. */
+  onShowInvoices: () => void;
 }
 
 /** Product plan and AI replies (as before) plus the agency's own package, fees and billing day. */
-export default function PackageTab({ client, isOwner, isActive, form, errors, onChange, planState, onPlanChange }: PackageTabProps) {
+export default function PackageTab({ isOwner, isActive, form, errors, onChange, planState, onPlanChange, onShowInvoices }: PackageTabProps) {
   const { t } = useAgencyText();
+  const { t: bo } = useBackofficeText();
   const isAiValid = isAiAllowanceValid(planState.aiReplies);
 
   return (
@@ -41,8 +42,11 @@ export default function PackageTab({ client, isOwner, isActive, form, errors, on
 
       <PackageFields form={form} errors={errors} onChange={onChange} isOwner={isOwner} />
 
-      <div className="border-t border-stone-100 pt-5">
-        <InvoiceHandoff client={client} />
+      <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-5">
+        <p className="min-w-0 flex-1 text-sm text-stone-600">{bo.invoicesHint}</p>
+        <button type="button" onClick={onShowInvoices} className={secondaryButton}>
+          <FileText className="h-4 w-4" aria-hidden="true" />{bo.invoicesOpen}
+        </button>
       </div>
     </div>
   );
