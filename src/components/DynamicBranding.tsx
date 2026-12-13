@@ -132,6 +132,7 @@ function updateDocumentHead({
 }) {
   // Update page title
   document.title = title;
+  rememberHeadForThisAddress(title, favicon, businessName);
 
   // Update favicon
   updateFavicon(favicon);
@@ -186,6 +187,18 @@ function updateMetaTag(name: string, content: string, attributeName: 'name' | 'p
 }
 
 export default DynamicBranding;
+
+/**
+ * Saved per address so index.html can show this brand from the very first paint next
+ * time (see the inline script there), instead of Zenno or a blank tab while loading.
+ */
+function rememberHeadForThisAddress(title: string, favicon: string, name?: string) {
+  try {
+    localStorage.setItem(`zenno:head:${window.location.hostname}`, JSON.stringify({ title, favicon, name: name ?? title }));
+  } catch (error) {
+    console.warn('Could not remember the page branding:', error);
+  }
+}
 
 /** Drops the Zenno web-app manifest and names the home-screen icon after the agency. */
 function applyAgencyAppIdentity(name: string) {
