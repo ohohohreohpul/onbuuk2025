@@ -16,20 +16,22 @@ interface BrandMarkProps {
 export default function BrandMark({ shopLogoUrl, brand, tone, imgClassName, shopLogoAlt }: BrandMarkProps) {
   if (shopLogoUrl) return <img src={shopLogoUrl} alt={shopLogoAlt} className={imgClassName} />;
 
-  if (brand?.logo_url) {
-    const logo = <img src={brand.logo_url} alt={brand.name} className={imgClassName} />;
-    // Agency logos are made for light backgrounds: on the dark sidebar they sit on a light plate.
-    return tone === 'dark' ? <span className="inline-flex rounded-2xl bg-white/95 px-3 py-2 shadow-sm">{logo}</span> : logo;
-  }
+  // Agency logos are made for light backgrounds: on light chrome show the full logo,
+  // on the dark sidebar the agency's square icon with its name (below).
+  if (brand?.logo_url && tone === 'light') return <img src={brand.logo_url} alt={brand.name} className={imgClassName} />;
 
   if (brand) {
     return (
       <span className={`flex items-center gap-2 font-semibold ${tone === 'dark' ? 'text-white' : 'text-[#1A1714]'}`}>
-        <span aria-hidden="true" className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold text-white"
-          style={{ backgroundColor: brand.primary_color }}>
-          {brandInitials(brand.name)}
-        </span>
-        <span className="truncate text-sm">{brand.name}</span>
+        {brand.favicon_url ? (
+          <img src={brand.favicon_url} alt="" aria-hidden="true" className="h-8 w-8 rounded-lg object-cover" />
+        ) : (
+          <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold text-white"
+            style={{ backgroundColor: brand.primary_color }}>
+            {brandInitials(brand.name)}
+          </span>
+        )}
+        <span className="truncate text-base tracking-tight">{brand.name}</span>
       </span>
     );
   }

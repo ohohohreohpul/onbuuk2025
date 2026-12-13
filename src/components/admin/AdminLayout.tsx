@@ -226,12 +226,12 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
             >
               <X className="h-5 w-5" />
             </button>
-            <div className="relative mb-3 flex items-center justify-center lg:mb-4">
-              <div className="absolute left-0 top-1/2 -translate-y-1/2">
-                <AppLauncher current="booking" tone="dark" />
+            <div className="mb-3 flex min-h-10 items-center justify-between gap-3 pr-10 lg:mb-4 lg:pr-0">
+              <div className="min-w-0">
+                <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
+                  imgClassName="h-10 w-auto max-w-[180px] object-contain" shopLogoAlt={t.businessLogo} />
               </div>
-              <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
-                imgClassName="h-10 w-auto object-contain" shopLogoAlt={t.businessLogo} />
+              <AppLauncher current="booking" tone="dark" />
             </div>
             <div className="flex items-center gap-3 p-3 bg-white/10 rounded-xl backdrop-blur-sm">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold">
