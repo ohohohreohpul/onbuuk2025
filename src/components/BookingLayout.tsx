@@ -8,6 +8,7 @@ import MinimalLayout from './layouts/MinimalLayout';
 import SplitPanelLayout from './layouts/SplitPanelLayout';
 import GlassLayout from './layouts/GlassLayout';
 import { useBookingText, type Translations } from '../lib/bookingLanguage';
+import LegalFooterLinks from './legal/LegalFooterLinks';
 
 const TEXT: Translations<{ loading: string }> = {
   en: { loading: 'Loading...' },
@@ -97,8 +98,14 @@ export default function BookingLayout({ children, imageUrl, imageMobile, imageTa
     );
   }
 
+  // Every layout ends its content with the shop's published legal texts (Impressum, Datenschutz, AGB).
   const layoutProps = {
-    children,
+    children: (
+      <>
+        {children}
+        <LegalFooterLinks />
+      </>
+    ),
     imageUrl,
     imageMobile,
     imageTablet,
