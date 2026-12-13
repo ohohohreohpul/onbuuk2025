@@ -3,6 +3,8 @@ import { fillText } from '../../lib/bookingLanguage';
 import { useAgencyText } from './useAgencyText';
 import type { AgencyClient } from './agencyApi';
 import { isClientActive, setupStage, type SetupStage } from './agencyMetrics';
+import { useBackofficeText } from './backoffice/useBackofficeText';
+import { STATUS_DOT, clientStatusOf } from './backoffice/clientStatus';
 
 const STAGE_STYLE: Record<SetupStage, string> = {
   services: 'bg-amber-50 text-amber-800 ring-amber-200',
@@ -21,7 +23,7 @@ function useClientLabels() {
   const number = new Intl.NumberFormat(locale);
   return {
     t,
-    plan: (client: AgencyClient) => (!isClientActive(client) ? t.planPaused : client.plan_type === 'pro' ? t.planPro : t.planSocial),
+    plan: (client: AgencyClient) => (client.plan_type === 'pro' ? t.planPro : t.planSocial),
     stage: (client: AgencyClient) => t[`stage_${setupStage(client)}` as const],
     ai: (client: AgencyClient) => fillText(t.aiUsage, {
       used: number.format(Number(client.ai_used_this_month)),
@@ -30,6 +32,21 @@ function useClientLabels() {
     number,
   };
 }
+
+function StatusBadge({ client }: { client: AgencyClient }) {
+  const { t } = useBackofficeText();
+  const status = clientStatusOf(client);
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600">
+      <span className={`h-2 w-2 rounded-full ${STATUS_DOT[status]}`} aria-hidden="true" />
+      {t[`status_${status}`]}
+    </span>
+  );
+}
+
+/** "K-0007 · anna@lotus.de" under the shop name. */
+const subline = (client: AgencyClient): string =>
+  [client.profile?.customer_label, client.owner_email ?? client.profile?.email ?? client.permalink].filter(Boolean).join(' · ');
 
 function StageBadge({ client, label }: { client: AgencyClient; label: string }) {
   const style = isClientActive(client) ? STAGE_STYLE[setupStage(client)] : 'bg-stone-100 text-stone-500 ring-stone-200';
@@ -55,6 +72,7 @@ interface ClientListProps {
 export default function ClientList({ clients, brandColor, onEdit }: ClientListProps) {
   const labels = useClientLabels();
   const { t } = labels;
+  const { t: bo } = useBackofficeText();
 
   return (
     <>
@@ -66,7 +84,10 @@ export default function ClientList({ clients, brandColor, onEdit }: ClientListPr
               <Avatar client={client} color={brandColor} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-[#1A1714]">{client.name}</span>
+                <span className="block truncate text-xs text-stone-400">{subline(client)}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
+                  <StatusBadge client={client} />
+                  <span aria-hidden="true">·</span>
                   <span>{labels.plan(client)}</span>
                   <span aria-hidden="true">·</span>
                   <span>{labels.number.format(Number(client.bookings_30d))} {t.colBookings}</span>
@@ -83,6 +104,7 @@ export default function ClientList({ clients, brandColor, onEdit }: ClientListPr
         <thead>
           <tr className="text-xs font-semibold uppercase tracking-[0.12em] text-stone-400">
             <th scope="col" className="px-6 py-3 font-semibold">{t.colShop}</th>
+            <th scope="col" className="px-4 py-3 font-semibold">{bo.colStatus}</th>
             <th scope="col" className="px-4 py-3 font-semibold">{t.colPlan}</th>
             <th scope="col" className="px-4 py-3 font-semibold">{t.colSetup}</th>
             <th scope="col" className="px-4 py-3 text-right font-semibold">{t.colBookings}</th>
@@ -98,10 +120,11 @@ export default function ClientList({ clients, brandColor, onEdit }: ClientListPr
                   <Avatar client={client} color={brandColor} />
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-[#1A1714]">{client.name}</span>
-                    <span className="block truncate text-xs text-stone-400">{client.owner_email ?? client.permalink}</span>
+                    <span className="block truncate text-xs text-stone-400">{subline(client)}</span>
                   </span>
                 </span>
               </td>
+              <td className="px-4 py-4"><StatusBadge client={client} /></td>
               <td className="px-4 py-4 text-stone-600">{labels.plan(client)}</td>
               <td className="px-4 py-4"><StageBadge client={client} label={labels.stage(client)} /></td>
               <td className="px-4 py-4 text-right tabular-nums text-stone-700">{labels.number.format(Number(client.bookings_30d))}</td>

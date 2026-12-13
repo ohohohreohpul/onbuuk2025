@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import type { AgencySession } from '../../lib/agencySession';
 import { loadAdminBusinessId } from '../../lib/adminBusinessId';
+import type { ClientProfile } from './backoffice/clientProfile';
 
 export interface MyAgency {
   id: string;
@@ -44,6 +45,8 @@ export interface AgencyClient {
   is_active: boolean;
   created_at: string;
   owner_email: string | null;
+  owner_name: string | null;
+  owner_has_login: boolean;
   services_count: number;
   specialists_count: number;
   bookings_total: number;
@@ -51,6 +54,13 @@ export interface AgencyClient {
   last_booking_at: string | null;
   ai_monthly_allowance: number;
   ai_used_this_month: number;
+  has_logo: boolean;
+  has_hours: boolean;
+  online_bookings: number;
+  /** Back-office customer record; null until the shop has one. */
+  profile: ClientProfile | null;
+  /** Stored app switches ({ app_key: enabled }); defaults come from the suite app list. */
+  app_switches: Record<string, boolean>;
 }
 
 export interface AgencyOverview {
@@ -82,7 +92,12 @@ export async function loadAgencyOverview(agencyId: string): Promise<AgencyOvervi
   const { data, error } = await supabase.rpc('get_agency_overview', { p_agency_id: agencyId });
   if (error) fail(error);
   const overview = data as { agency: Agency; clients: AgencyClient[] | null };
-  return { agency: overview.agency, clients: overview.clients ?? [] };
+  const clients = (overview.clients ?? []).map((client) => ({
+    ...client,
+    profile: client.profile ?? null,
+    app_switches: client.app_switches ?? {},
+  }));
+  return { agency: overview.agency, clients };
 }
 
 export async function createClient(agencyId: string, name: string, plan: ClientPlan, language: string): Promise<string> {
