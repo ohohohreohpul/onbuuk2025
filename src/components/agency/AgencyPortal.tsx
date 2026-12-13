@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Loader2, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Landmark, Loader2, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -19,6 +19,10 @@ import { useBrandedText } from '../../lib/useBrandedText';
 import AddressModal from './AddressModal';
 import AppLauncher from '../suite/AppLauncher';
 import { primaryButton, secondaryButton } from './AgencyModal';
+import InvoicesSection from './billing/InvoicesSection';
+import InvoiceSettingsModal from './billing/InvoiceSettingsModal';
+import { useAgencyBilling } from './billing/useAgencyBilling';
+import { useBillingText } from './billing/useBillingText';
 
 export default function AgencyPortal() {
   return (
@@ -28,7 +32,7 @@ export default function AgencyPortal() {
   );
 }
 
-type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'client'; clientId: string } | null;
+type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'invoiceSettings' } | { kind: 'client'; clientId: string } | null;
 
 const ADMIN_HOME = '/admin';
 
@@ -45,6 +49,8 @@ function AgencyPortalPage() {
   const [user, setUser] = useState<{ email: string; fullName: string } | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const { t: bo } = useBackofficeText();
+  const { t: billingText } = useBillingText();
+  const billing = useAgencyBilling(overview?.agency.id ?? null);
 
   const reload = useCallback(async (agencyId: string) => {
     setOverview(await loadAgencyOverview(agencyId));
@@ -191,6 +197,11 @@ function AgencyPortalPage() {
                 <Mail className="h-4 w-4" aria-hidden="true" />{emailText.email}
               </button>
             )}
+            {isOwner && (
+              <button type="button" onClick={() => setDialog({ kind: 'invoiceSettings' })} className={secondaryButton}>
+                <Landmark className="h-4 w-4" aria-hidden="true" />{billingText.settingsButton}
+              </button>
+            )}
             <button type="button" onClick={() => setDialog({ kind: 'new' })} disabled={agency.status !== 'active'} className={primaryButton}>
               <Plus className="h-4 w-4" aria-hidden="true" />{t.newClient}
             </button>
@@ -211,6 +222,9 @@ function AgencyPortalPage() {
             <ClientList clients={visibleClients} brandColor={agency.primary_color} onEdit={(client) => setDialog({ kind: 'client', clientId: client.id })} />
           )}
         </section>
+
+        <InvoicesSection agencyId={agency.id} clients={clients} billing={billing} isOwner={isOwner} canWork={canWork}
+          onOpenSettings={() => setDialog({ kind: 'invoiceSettings' })} />
       </main>
 
       {dialog?.kind === 'new' && (
@@ -225,10 +239,14 @@ function AgencyPortalPage() {
           onChanged={() => reload(agency.id).catch((error) => console.error('Could not refresh the agency:', error))} />
       )}
       {dialog?.kind === 'email' && <EmailSenderModal agencyId={agency.id} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'invoiceSettings' && (
+        <InvoiceSettingsModal agencyId={agency.id} settings={billing.settings} onClose={() => setDialog(null)}
+          onSaved={(saved) => billing.setSettings(saved)} />
+      )}
       {dialog?.kind === 'branding' && <BrandingModal agency={agency} onClose={() => setDialog(null)} onSaved={afterChange} />}
       {openClient && (
         <ClientModal key={openClient.id} client={openClient} isOwner={isOwner} canOpen={canWork} onOpenShop={openShop}
-          onClose={() => setDialog(null)} onChanged={refresh} />
+          onClose={() => setDialog(null)} onChanged={refresh} billing={billing} />
       )}
     </div>
   );

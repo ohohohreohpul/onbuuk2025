@@ -1,10 +1,11 @@
 import { useBackofficeText } from './useBackofficeText';
 
-export type ClientTab = 'customer' | 'package' | 'apps' | 'owner' | 'setup' | 'status';
+export type ClientTab = 'customer' | 'package' | 'invoices' | 'apps' | 'owner' | 'setup' | 'status';
 
-const TABS: readonly { tab: ClientTab; label: 'tabCustomer' | 'tabPackage' | 'tabApps' | 'tabOwner' | 'tabSetup' | 'tabStatus' }[] = [
+const TABS: readonly { tab: ClientTab; label: 'tabCustomer' | 'tabPackage' | 'tabInvoices' | 'tabApps' | 'tabOwner' | 'tabSetup' | 'tabStatus' }[] = [
   { tab: 'customer', label: 'tabCustomer' },
   { tab: 'package', label: 'tabPackage' },
+  { tab: 'invoices', label: 'tabInvoices' },
   { tab: 'apps', label: 'tabApps' },
   { tab: 'owner', label: 'tabOwner' },
   { tab: 'setup', label: 'tabSetup' },

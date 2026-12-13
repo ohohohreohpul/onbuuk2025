@@ -12,17 +12,27 @@ interface AgencyModalProps {
   wide?: boolean;
 }
 
+/** Open popups, top-most last: Escape closes only the one in front (an invoice popup above a customer popup). */
+let openModals: readonly string[] = [];
+
 /** Bottom sheet on phones, centred card on larger screens. Escape and the backdrop close it. */
 export default function AgencyModal({ title, subtitle, closeLabel, onClose, children, footer, wide = false }: AgencyModalProps) {
   const titleId = useId();
 
   useEffect(() => {
+    openModals = [...openModals, titleId];
+    return () => {
+      openModals = openModals.filter((id) => id !== titleId);
+    };
+  }, [titleId]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && openModals[openModals.length - 1] === titleId) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, titleId]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">

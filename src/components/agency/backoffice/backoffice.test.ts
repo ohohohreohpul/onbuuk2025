@@ -139,11 +139,14 @@ describe('customerDataText', () => {
   });
 });
 
-describe('BACKOFFICE_TEXT', () => {
+describe.each([
+  ['BACKOFFICE_TEXT', async () => (await import('./backofficeText')).BACKOFFICE_TEXT],
+  ['BILLING_TEXT', async () => (await import('../billing/billingText')).BILLING_TEXT],
+])('%s', (_name, load) => {
   it('has the same keys in every language and never names the platform', async () => {
-    const { BACKOFFICE_TEXT } = await import('./backofficeText');
-    const keys = Object.keys(BACKOFFICE_TEXT.en).sort();
-    for (const text of Object.values(BACKOFFICE_TEXT)) {
+    const texts: Record<string, Record<string, string>> = await load();
+    const keys = Object.keys(texts.en).sort();
+    for (const text of Object.values(texts)) {
       expect(Object.keys(text).sort()).toEqual(keys);
       for (const [key, value] of Object.entries(text)) {
         expect(value, key).not.toMatch(/zenno/i);

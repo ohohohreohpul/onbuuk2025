@@ -9,6 +9,8 @@ export interface InvoiceItem {
   quantity: number;
   unit_gross_cents: number;
   vat_bps: number;
+  /** Net unit price; set (with Invoice.prices_are_net) when the seller prices net, e.g. B2B fees. */
+  unit_net_cents?: number;
 }
 
 export interface InvoiceSeller {
@@ -31,6 +33,16 @@ export interface InvoiceBuyer {
   country: string;
 }
 
+/** Bank transfer details: printed under the totals and encoded in the XML (SEPA credit transfer). */
+export interface InvoicePayment {
+  due_date: string;
+  iban: string;
+  bic: string | null;
+  bank_name: string | null;
+  /** Verwendungszweck, usually the invoice number. */
+  reference: string;
+}
+
 export interface Invoice {
   invoice_number: string;
   issued_at: string;
@@ -48,11 +60,20 @@ export interface Invoice {
   gross_cents: number;
   paid_with_voucher_cents: number;
   currency: string;
+  /** Lines carry unit_net_cents and are printed net (VAT added on the total). */
+  prices_are_net?: boolean;
+  /** Leistungszeitraum for recurring fees (instead of one service_date). */
+  service_period?: { start: string; end: string } | null;
+  /** Seller's number for the buyer, e.g. K-0007. */
+  customer_number?: string | null;
+  payment?: InvoicePayment | null;
 }
 
 export interface InvoiceText {
   title: string;
   meta: string[];
+  /** Header of the unit price column. */
+  unitHeader: string;
   seller: string[];
   sellerTax: string | null;
   customer: string[];
@@ -86,11 +107,36 @@ function customerLines(invoice: Invoice): string[] {
   if (!buyer) return [invoice.customer_name, invoice.customer_address].filter(present);
   return [
     buyer.company,
-    `z. Hd. ${invoice.customer_name}`,
+    invoice.customer_name && invoice.customer_name !== buyer.company ? `z. Hd. ${invoice.customer_name}` : null,
     invoice.customer_address,
     buyer.vat_id && `USt-IdNr.: ${buyer.vat_id}`,
     buyer.reference && `Ihre Referenz: ${buyer.reference}`,
   ].filter(present);
+}
+
+/** The unit price a line is printed with: net for net-priced invoices, else gross. */
+export const printedUnitCents = (invoice: Pick<Invoice, 'prices_are_net'>, item: InvoiceItem): number =>
+  invoice.prices_are_net ? item.unit_net_cents ?? item.unit_gross_cents : item.unit_gross_cents;
+
+function metaLines(invoice: Invoice): string[] {
+  const period = invoice.service_period;
+  return [
+    `Rechnungsdatum: ${germanDate(issueDate(invoice))}`,
+    invoice.service_date ? `Leistungsdatum: ${germanDate(invoice.service_date)}` : null,
+    period ? `Leistungszeitraum: ${germanDate(period.start)} – ${germanDate(period.end)}` : null,
+    invoice.customer_number ? `Kundennummer: ${invoice.customer_number}` : null,
+  ].filter(present);
+}
+
+function paymentNotes(invoice: Invoice, format: (cents: number) => string): string[] {
+  const payment = invoice.payment;
+  if (!payment) return [];
+  const bank = [payment.bank_name, `IBAN ${payment.iban}`, payment.bic && `BIC ${payment.bic}`].filter(present).join(' · ');
+  return [
+    `Bitte überweisen Sie ${format(invoice.gross_cents)} bis zum ${germanDate(payment.due_date)} ohne Abzug.`,
+    `Bankverbindung: ${bank}`,
+    `Verwendungszweck: ${payment.reference}`,
+  ];
 }
 
 export function invoiceText(invoice: Invoice): InvoiceText {
@@ -111,21 +157,20 @@ export function invoiceText(invoice: Invoice): InvoiceText {
   const notes: string[] = [];
   if (invoice.is_small_business) notes.push('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
   if (invoice.paid_with_voucher_cents > 0) notes.push(`Davon mit Gutschein bezahlt: ${format(invoice.paid_with_voucher_cents)}`);
+  notes.push(...paymentNotes(invoice, format));
 
   return {
     title: `Rechnung Nr. ${invoice.invoice_number}`,
-    meta: [
-      `Rechnungsdatum: ${germanDate(issueDate(invoice))}`,
-      ...(invoice.service_date ? [`Leistungsdatum: ${germanDate(invoice.service_date)}`] : []),
-    ],
+    meta: metaLines(invoice),
+    unitHeader: invoice.prices_are_net ? 'Einzelpreis netto' : 'Einzelpreis',
     seller: [seller.name, seller.address, seller.phone].filter(present),
     sellerTax,
     customer: customerLines(invoice),
     lines: invoice.items.map((item) => ({
       description: item.description,
       quantity: String(item.quantity),
-      unit: format(item.unit_gross_cents),
-      total: format(item.unit_gross_cents * item.quantity),
+      unit: format(printedUnitCents(invoice, item)),
+      total: format(printedUnitCents(invoice, item) * item.quantity),
     })),
     totals,
     notes,

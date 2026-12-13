@@ -53,7 +53,7 @@ export function invoicePdf(invoice: Invoice, fonts?: InvoiceFonts): ArrayBuffer 
   pdf.setFont(font, 'bold');
   pdf.text('Leistung', MARGIN, y);
   pdf.text('Menge', 130, y, { align: 'right' });
-  pdf.text('Einzelpreis', 160, y, { align: 'right' });
+  pdf.text(text.unitHeader, 160, y, { align: 'right' });
   pdf.text('Gesamt', RIGHT, y, { align: 'right' });
   pdf.setDrawColor(200).line(MARGIN, y + 2, RIGHT, y + 2);
   pdf.setFont(font, 'normal');
@@ -81,8 +81,9 @@ export function invoicePdf(invoice: Invoice, fonts?: InvoiceFonts): ArrayBuffer 
   pdf.setFont(font, 'normal');
   y += 6;
   text.notes.forEach((note) => {
-    pdf.text(note, MARGIN, y);
-    y += LINE;
+    const wrapped = pdf.splitTextToSize(note, PAGE_WIDTH - 2 * MARGIN) as string[];
+    pdf.text(wrapped, MARGIN, y);
+    y += wrapped.length * LINE;
   });
 
   if (text.footer) {

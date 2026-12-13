@@ -30,7 +30,9 @@ const xmlDate = (value: string) => value.slice(0, 10).replace(/-/g, '');
  * Splits the invoice net over the lines in proportion to their gross price,
  * so the line nets add up to exactly invoice.net_cents.
  */
-export function lineNetCents(invoice: Pick<Invoice, 'items' | 'net_cents'>): number[] {
+export function lineNetCents(invoice: Pick<Invoice, 'items' | 'net_cents' | 'prices_are_net'>): number[] {
+  // Net-priced invoices already hold exact line nets that add up to the net total.
+  if (invoice.prices_are_net) return invoice.items.map((item) => item.quantity * (item.unit_net_cents ?? 0));
   const grosses = invoice.items.map((item) => item.quantity * item.unit_gross_cents);
   const totalGross = grosses.reduce((sum, value) => sum + value, 0);
   if (totalGross === 0) return grosses.map(() => 0);
@@ -87,8 +89,11 @@ function buyerXml(invoice: Invoice): string {
   };
   return [
     '<ram:BuyerTradeParty>',
+    invoice.customer_number ? `<ram:ID>${escapeXml(invoice.customer_number)}</ram:ID>` : '',
     `<ram:Name>${escapeXml(buyer.company)}</ram:Name>`,
-    `<ram:DefinedTradeContact><ram:PersonName>${escapeXml(invoice.customer_name)}</ram:PersonName></ram:DefinedTradeContact>`,
+    invoice.customer_name && invoice.customer_name !== buyer.company
+      ? `<ram:DefinedTradeContact><ram:PersonName>${escapeXml(invoice.customer_name)}</ram:PersonName></ram:DefinedTradeContact>`
+      : '',
     postalXml(address),
     buyer.vat_id ? `<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${escapeXml(buyer.vat_id)}</ram:ID></ram:SpecifiedTaxRegistration>` : '',
     '</ram:BuyerTradeParty>',
@@ -122,13 +127,48 @@ function lineXml(invoice: Invoice, tax: TaxCategory, nets: number[]): string {
   ].join('')).join('');
 }
 
+const dateTime = (tag: string, value: string) =>
+  `<ram:${tag}><udt:DateTimeString format="102">${xmlDate(value)}</udt:DateTimeString></ram:${tag}>`;
+
+/** SEPA credit transfer (UNTDID 4461 code 58) to the seller's account (BG-16/17). */
+function paymentMeansXml(invoice: Invoice): string {
+  const payment = invoice.payment;
+  if (!payment) return '';
+  return [
+    '<ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>58</ram:TypeCode>',
+    `<ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${escapeXml(payment.iban)}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount>`,
+    payment.bic
+      ? `<ram:PayeeSpecifiedCreditorFinancialInstitution><ram:BICID>${escapeXml(payment.bic)}</ram:BICID></ram:PayeeSpecifiedCreditorFinancialInstitution>`
+      : '',
+    '</ram:SpecifiedTradeSettlementPaymentMeans>',
+  ].join('');
+}
+
+function paymentTermsXml(invoice: Invoice, due: number): string {
+  if (due <= 0) return '';
+  const payment = invoice.payment;
+  if (!payment) {
+    return '<ram:SpecifiedTradePaymentTerms><ram:Description>Zahlbar sofort ohne Abzug.</ram:Description></ram:SpecifiedTradePaymentTerms>';
+  }
+  const [year, month, day] = payment.due_date.slice(0, 10).split('-');
+  return [
+    '<ram:SpecifiedTradePaymentTerms>',
+    `<ram:Description>Zahlbar bis ${day}.${month}.${year} ohne Abzug.</ram:Description>`,
+    dateTime('DueDateDateTime', payment.due_date),
+    '</ram:SpecifiedTradePaymentTerms>',
+  ].join('');
+}
+
 function settlementXml(invoice: Invoice, tax: TaxCategory): string {
   const currency = escapeXml(invoice.currency || 'EUR');
   const prepaid = invoice.paid_with_voucher_cents;
   const due = invoice.gross_cents - prepaid;
+  const period = invoice.service_period;
   return [
     '<ram:ApplicableHeaderTradeSettlement>',
+    invoice.payment ? `<ram:PaymentReference>${escapeXml(invoice.payment.reference)}</ram:PaymentReference>` : '',
     `<ram:InvoiceCurrencyCode>${currency}</ram:InvoiceCurrencyCode>`,
+    paymentMeansXml(invoice),
     '<ram:ApplicableTradeTax>',
     `<ram:CalculatedAmount>${amount(invoice.vat_cents)}</ram:CalculatedAmount>`,
     '<ram:TypeCode>VAT</ram:TypeCode>',
@@ -137,7 +177,8 @@ function settlementXml(invoice: Invoice, tax: TaxCategory): string {
     `<ram:CategoryCode>${tax.code}</ram:CategoryCode>`,
     `<ram:RateApplicablePercent>${tax.rate}</ram:RateApplicablePercent>`,
     '</ram:ApplicableTradeTax>',
-    due > 0 ? '<ram:SpecifiedTradePaymentTerms><ram:Description>Zahlbar sofort ohne Abzug.</ram:Description></ram:SpecifiedTradePaymentTerms>' : '',
+    period ? `<ram:BillingSpecifiedPeriod>${dateTime('StartDateTime', period.start)}${dateTime('EndDateTime', period.end)}</ram:BillingSpecifiedPeriod>` : '',
+    paymentTermsXml(invoice, due),
     '<ram:SpecifiedTradeSettlementHeaderMonetarySummation>',
     `<ram:LineTotalAmount>${amount(invoice.net_cents)}</ram:LineTotalAmount>`,
     `<ram:TaxBasisTotalAmount>${amount(invoice.net_cents)}</ram:TaxBasisTotalAmount>`,
@@ -175,7 +216,7 @@ export function zugferdXml(invoice: Invoice): string {
     '</ram:ApplicableHeaderTradeAgreement>',
     '<ram:ApplicableHeaderTradeDelivery>',
     invoice.service_date
-      ? `<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">${xmlDate(invoice.service_date)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>`
+      ? `<ram:ActualDeliverySupplyChainEvent>${dateTime('OccurrenceDateTime', invoice.service_date)}</ram:ActualDeliverySupplyChainEvent>`
       : '',
     '</ram:ApplicableHeaderTradeDelivery>',
     settlementXml(invoice, tax),

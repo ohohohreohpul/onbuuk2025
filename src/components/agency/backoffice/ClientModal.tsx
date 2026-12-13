@@ -18,6 +18,8 @@ import AppsTab from './AppsTab';
 import OwnerLoginTab from './OwnerLoginTab';
 import SetupTab from './SetupTab';
 import StatusTab from './StatusTab';
+import InvoicesTab from '../billing/InvoicesTab';
+import type { AgencyBilling } from '../billing/useAgencyBilling';
 
 interface ClientModalProps {
   client: AgencyClient;
@@ -28,6 +30,8 @@ interface ClientModalProps {
   onClose: () => void;
   /** Reload the overview; the popup stays open on the same tab. */
   onChanged: () => Promise<void>;
+  /** The agency's invoices, shared with the portal home. */
+  billing: AgencyBilling;
 }
 
 const FORM_TABS: readonly ClientTab[] = ['customer', 'package'];
@@ -39,8 +43,8 @@ const initialPlan = (client: AgencyClient): PlanState => ({
   aiReplies: String(client.ai_monthly_allowance),
 });
 
-/** One customer, in tabs: record, package & price, apps, owner login, setup checklist, status. */
-export default function ClientModal({ client, isOwner, canOpen, onOpenShop, onClose, onChanged }: ClientModalProps) {
+/** One customer, in tabs: record, package & price, invoices, apps, owner login, setup checklist, status. */
+export default function ClientModal({ client, isOwner, canOpen, onOpenShop, onClose, onChanged, billing }: ClientModalProps) {
   const { t: agencyText } = useAgencyText();
   const { t } = useBackofficeText();
   const [tab, setTab] = useState<ClientTab>('customer');
@@ -115,9 +119,11 @@ export default function ClientModal({ client, isOwner, canOpen, onOpenShop, onCl
             </div>
           )}
           {tab === 'package' && (
-            <PackageTab client={client} isOwner={isOwner} isActive={isActive} form={profileForm.form}
-              errors={profileForm.errors} onChange={profileForm.update} planState={planState} onPlanChange={setPlanState} />
+            <PackageTab isOwner={isOwner} isActive={isActive} form={profileForm.form}
+              errors={profileForm.errors} onChange={profileForm.update} planState={planState} onPlanChange={setPlanState}
+              onShowInvoices={() => { setTab('invoices'); setError(null); }} />
           )}
+          {tab === 'invoices' && <InvoicesTab client={client} billing={billing} isOwner={isOwner} />}
           {tab === 'apps' && <AppsTab client={client} isOwner={isOwner} onChanged={reload} />}
           {tab === 'owner' && <OwnerLoginTab client={client} onChanged={reload} />}
           {tab === 'setup' && <SetupTab client={client} canOpen={canOpen} onOpenAt={(path) => onOpenShop(client, path)} />}

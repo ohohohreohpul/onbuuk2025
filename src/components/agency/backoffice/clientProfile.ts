@@ -26,6 +26,8 @@ export interface ClientProfile {
   status_changed_at: string;
   owner_invited_at: string | null;
   notes: string | null;
+  /** When the record was created; billing periods that started earlier are not billed. */
+  created_at?: string;
 }
 
 /** What the inputs hold: strings, amounts in euros as typed ("49,90"). */
