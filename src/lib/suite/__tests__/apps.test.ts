@@ -5,11 +5,15 @@ const keys = (apps: { key: string }[]) => apps.map((app) => app.key);
 
 describe('visibleApps', () => {
   it('shows the shop apps to a shop admin', () => {
-    expect(keys(visibleApps({ hasShop: true, isAgencyMember: false, switches: {} }))).toEqual(['booking', 'invoices']);
+    expect(keys(visibleApps({ hasShop: true, isAgencyMember: false, switches: {} }))).toEqual(['booking']);
+  });
+
+  it('does not offer E-Rechnung until its app is connected', () => {
+    expect(keys(visibleApps({ hasShop: true, isAgencyMember: true, switches: { invoices: true } }))).not.toContain('invoices');
   });
 
   it('adds the client portal only for agency members', () => {
-    expect(keys(visibleApps({ hasShop: true, isAgencyMember: true, switches: {} }))).toEqual(['booking', 'invoices', 'client-portal']);
+    expect(keys(visibleApps({ hasShop: true, isAgencyMember: true, switches: {} }))).toEqual(['booking', 'client-portal']);
   });
 
   it('shows only the client portal to an agency member without a shop', () => {
@@ -25,6 +29,6 @@ describe('visibleApps', () => {
   });
 
   it('ignores switches for apps it does not know', () => {
-    expect(keys(visibleApps({ hasShop: true, isAgencyMember: false, switches: { mystery: true } }))).toEqual(['booking', 'invoices']);
+    expect(keys(visibleApps({ hasShop: true, isAgencyMember: false, switches: { mystery: true } }))).toEqual(['booking']);
   });
 });

@@ -19,7 +19,7 @@ export interface SuiteApp {
 
 export const SUITE_APPS: readonly SuiteApp[] = [
   { key: 'booking', href: '/admin', audience: 'shop', defaultEnabled: true, isCore: true },
-  { key: 'invoices', href: '/admin?view=settings&tab=invoices', audience: 'shop', defaultEnabled: true },
+  // 'invoices' (E-Rechnung) joins once its own app (erechnung-main) shares the login and white label.
   { key: 'client-portal', href: '/agency', audience: 'agency', defaultEnabled: true },
 ];
 
