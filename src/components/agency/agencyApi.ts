@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import type { AgencySession } from '../../lib/agencySession';
+import { loadAdminBusinessId } from '../../lib/adminBusinessId';
 
 export interface MyAgency {
   id: string;
@@ -109,7 +110,7 @@ export async function saveBranding(agencyId: string, branding: AgencyBranding): 
  * (the header is already sent from the stored session).
  */
 export async function resumeAgencySession(session: AgencySession): Promise<boolean> {
-  const { data, error } = await supabase.rpc('get_admin_business_id');
+  const { data, error } = await loadAdminBusinessId();
   if (error) {
     console.error('Could not reopen the client shop:', error);
     return false;

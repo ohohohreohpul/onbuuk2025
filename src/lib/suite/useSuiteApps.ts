@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
+import { loadAdminBusinessId } from '../adminBusinessId';
+import { cachedRequest } from '../requestCache';
 import { visibleApps, type SuiteApp } from './apps';
 
 /** Fired after a shop's app switches change, so the launcher and menus refresh. */
@@ -16,13 +18,13 @@ export interface AppSwitchState {
 
 const EMPTY: AppSwitchState = { businessId: null, switches: {}, isLoaded: false };
 
-/** The open shop and its stored app switches; reloads whenever they change. */
+/** The open shop (shared lookup) and its stored app switches; reloads whenever they change. */
 export function useAppSwitches(): AppSwitchState {
   const [state, setState] = useState<AppSwitchState>(EMPTY);
 
   const load = useCallback(async (isCurrent: () => boolean) => {
     const [shop, switches] = await Promise.all([
-      supabase.rpc('get_admin_business_id'),
+      loadAdminBusinessId(),
       supabase.rpc('get_my_app_switches'),
     ]);
     if (shop.error) console.error('Could not check the open shop:', shop.error);
@@ -49,15 +51,23 @@ export function useAppSwitches(): AppSwitchState {
   return state;
 }
 
-/** Is the signed-in person a member of any agency? Loaded once. */
+async function loadIsAgencyMember(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('get_my_agencies');
+  if (error) {
+    console.error('Could not check agency membership:', error);
+    return false;
+  }
+  return Array.isArray(data) && data.length > 0;
+}
+
+/** Is the signed-in person a member of any agency? Asked once, shared by every launcher. */
 function useIsAgencyMember(): boolean {
   const [isMember, setIsMember] = useState(false);
   useEffect(() => {
     let isCurrent = true;
-    supabase.rpc('get_my_agencies').then(({ data, error }) => {
-      if (error) console.error('Could not check agency membership:', error);
-      if (isCurrent) setIsMember(Array.isArray(data) && data.length > 0);
-    });
+    cachedRequest('agency-member', loadIsAgencyMember)
+      .then((value) => { if (isCurrent) setIsMember(value); })
+      .catch((error) => console.error('Could not check agency membership:', error));
     return () => { isCurrent = false; };
   }, []);
   return isMember;

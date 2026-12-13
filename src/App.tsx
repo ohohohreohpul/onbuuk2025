@@ -25,7 +25,13 @@ import { supabase, Service, ServiceDuration } from './lib/supabase';
 import { isAgencyMember } from './components/agency/agencyApi';
 
 // Booking steps stay in the main bundle; everything else loads on demand.
-const Admin = lazy(() => import('./components/admin/Admin'));
+const loadAdmin = () => import('./components/admin/Admin');
+const Admin = lazy(loadAdmin);
+// The admin bundle is the biggest chunk: on admin addresses fetch it while the shop is
+// still being looked up instead of after (React.lazy reuses the same module request).
+if (/^\/(admin|staff)(\/|$)/.test(window.location.pathname)) {
+  loadAdmin().catch((error) => console.error('Could not preload the admin:', error));
+}
 const SuperAdmin = lazy(() => import('./components/admin/SuperAdmin'));
 const AgencyPortal = lazy(() => import('./components/agency/AgencyPortal'));
 const CancelBooking = lazy(() => import('./components/CancelBooking'));
