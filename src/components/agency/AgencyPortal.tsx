@@ -140,9 +140,10 @@ function AgencyPortalPage() {
               </div>
             </>
           )}
-          <button type="button" onClick={signOut} aria-label={t.signOut}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-500 transition hover:bg-white hover:text-[#1A1714]">
+          <button type="button" onClick={signOut}
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200 bg-white/70 px-3.5 text-sm font-medium text-stone-600 transition hover:border-stone-300 hover:bg-white hover:text-[#1A1714] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400">
             <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span>{t.signOut}</span>
           </button>
         </div>
       </header>
