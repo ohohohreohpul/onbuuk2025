@@ -4,6 +4,7 @@ import { Building2, CalendarDays, FileText, type LucideIcon } from 'lucide-react
 import { useAdminText } from '../../lib/adminLanguage';
 import type { AppKey } from '../../lib/suite/apps';
 import { useSuiteApps } from '../../lib/suite/useSuiteApps';
+import { warmUpApp } from '../../lib/suite/warmUpApp';
 import { APP_LAUNCHER_TEXT } from './appLauncherText';
 
 const APP_ICONS: Record<AppKey, LucideIcon> = {
@@ -39,6 +40,10 @@ function NineDots() {
 /** The 9-dot grid: every app of the suite this person may open (like a workspace launcher). */
 export default function AppLauncher({ current, tone = 'light', align = 'left' }: AppLauncherProps) {
   const apps = useSuiteApps();
+
+  useEffect(() => {
+    apps.forEach((app) => warmUpApp(app.key));
+  }, [apps]);
   const { t } = useAdminText(APP_LAUNCHER_TEXT);
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
