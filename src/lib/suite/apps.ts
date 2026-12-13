@@ -19,7 +19,9 @@ export interface SuiteApp {
 
 export const SUITE_APPS: readonly SuiteApp[] = [
   { key: 'booking', href: '/admin', audience: 'shop', defaultEnabled: true, isCore: true },
-  // 'invoices' (E-Rechnung) joins once its own app (erechnung-main) shares the login and white label.
+  // E-Rechnung: its own app (erechnung-main), served on this same address under /rechnung so it
+  // shares the login and white label (vercel.json proxies it).
+  { key: 'invoices', href: '/rechnung', audience: 'shop', defaultEnabled: true },
   { key: 'client-portal', href: '/agency', audience: 'agency', defaultEnabled: true },
 ];
 

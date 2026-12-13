@@ -21,6 +21,10 @@
       "dest": "/api/receptionist-whatsapp"
     },
     {
+      "src": "/rechnung(?:/(.*))?",
+      "dest": "https://zenno-erechnung.vercel.app/$1"
+    },
+    {
       "handle": "filesystem"
     },
     {
