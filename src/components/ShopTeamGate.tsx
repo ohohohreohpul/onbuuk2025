@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { loadAdminBusinessId } from '../lib/adminBusinessId';
 import { useTenant } from '../lib/tenantContext';
 import { appUrl } from '../lib/tenantHost';
 
@@ -29,7 +30,7 @@ export default function ShopTeamGate({ children }: { children: React.ReactNode }
         setIsAllowed(true);
         return;
       }
-      const { data: ownBusinessId, error } = await supabase.rpc('get_admin_business_id');
+      const { data: ownBusinessId, error } = await loadAdminBusinessId();
       if (isCancelled) return;
       if (error) {
         console.error('Could not check which shop this account belongs to:', error);

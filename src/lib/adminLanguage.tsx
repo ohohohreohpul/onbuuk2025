@@ -60,7 +60,10 @@ export function AdminLanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     const loadSavedLanguage = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      // The stored session is enough to pick the row (RLS still checks the login). getUser()
+      // would hold the auth lock for a network round trip and stall every admin request behind it.
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) return;
       const { data, error } = await supabase
         .from('admin_users')

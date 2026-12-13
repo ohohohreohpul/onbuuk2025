@@ -26,7 +26,7 @@ import SocialView from './social/SocialView';
 import { adminAuth } from '../../lib/adminAuth';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
-import { useTenant } from '../../lib/tenantContext';
+import { useTenant, type TenantInfo } from '../../lib/tenantContext';
 import { executeWithTimeout } from '../../lib/queryUtils';
 import { BRAND_LOGO } from '../../lib/brand';
 import { agencyAdminUser, endAgencySession, getAgencySession, isAgencyAdminId } from '../../lib/agencySession';
@@ -50,6 +50,21 @@ function cleanAdminUrl() {
 }
 const OAUTH_PROCESSING_TIMEOUT = 60000;
 
+/** The shop's permalink: already known when the address resolved to this shop, else one lookup. */
+async function loadPermalink(businessId: string, tenant: Pick<TenantInfo, 'businessId' | 'subdomain'>): Promise<string | null> {
+  if (tenant.businessId === businessId && tenant.subdomain) return tenant.subdomain;
+  const businessResult = await executeWithTimeout(
+    supabase
+      .from('businesses')
+      .select('permalink')
+      .eq('id', businessId)
+      .maybeSingle(),
+    { timeout: 5000, retries: 2 }
+  );
+  if (businessResult.error) console.error('Could not load the shop address:', businessResult.error);
+  return (businessResult.data as { permalink?: string } | null)?.permalink ?? null;
+}
+
 export default function Admin() {
   return (
     <AdminLanguageProvider>
@@ -65,7 +80,11 @@ function canonicalView(view: string | null): string | null {
 }
 
 function AdminPanel() {
-  const { brand: tenantBrand, isLoading: isTenantLoading } = useTenant();
+  const tenant = useTenant();
+  const { brand: tenantBrand, isLoading: isTenantLoading } = tenant;
+  // Read by the sign-in check below, which runs once on mount.
+  const tenantRef = useRef(tenant);
+  tenantRef.current = tenant;
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('Loading...');
@@ -210,19 +229,7 @@ function AdminPanel() {
         }
 
         const adminUser = adminUserResult.data;
-        let permalink = null;
-
-        if (adminUser) {
-          const businessResult = await executeWithTimeout(
-            supabase
-              .from('businesses')
-              .select('permalink')
-              .eq('id', adminUser.business_id)
-              .maybeSingle(),
-            { timeout: 5000, retries: 2 }
-          );
-          permalink = businessResult.data?.permalink;
-        }
+        const permalink = adminUser ? await loadPermalink(adminUser.business_id, tenantRef.current) : null;
 
         clearTimeout(oauthTimeout);
 
