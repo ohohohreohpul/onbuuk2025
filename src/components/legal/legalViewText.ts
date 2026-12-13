@@ -2,7 +2,7 @@ import type { Translations } from '../../lib/bookingLanguage';
 import type { LegalKind } from '../../lib/legal/legalProfile';
 
 type LegalViewText = Record<
-  | 'title' | 'intro' | 'disclaimer' | 'profileTitle' | 'profileMissing' | 'profileReady' | 'profileIncomplete'
+  | 'title' | 'intro' | 'reviewTitle' | 'reviewBody' | 'reviewButton' | 'reviewSubject' | 'reviewMail' | 'profileTitle' | 'profileMissing' | 'profileReady' | 'profileIncomplete'
   | 'edit' | 'textsTitle' | 'notNeeded' | 'statusLive' | 'statusDraft' | 'statusNone' | 'statusOutdated'
   | 'versionLabel' | 'loadError' | 'retry' | 'readOnly' | 'fillProfileFirst'
   | `name_${LegalKind}` | `hint_${LegalKind}`,
@@ -13,7 +13,11 @@ export const LEGAL_VIEW_TEXT: Translations<LegalViewText> = {
   de: {
     title: 'Rechtstexte',
     intro: 'Impressum, Datenschutzerklärung, AGB und Widerrufsbelehrung aus geprüften Vorlagen – mit Ihren Angaben ausgefüllt. Veröffentlichte Texte erscheinen automatisch auf Ihrer Buchungsseite und haben eine eigene Adresse für Ihre Website.',
-    disclaimer: 'Vorlage – keine Rechtsberatung, bitte prüfen. Die Texte sind bewusst vorsichtig formuliert, ersetzen aber keine Prüfung durch eine Anwältin oder einen Anwalt.',
+    reviewTitle: 'Rechtliche Prüfung',
+    reviewBody: 'Lassen Sie Ihre Texte von einer Anwältin oder einem Anwalt prüfen und an Ihr Studio anpassen.',
+    reviewButton: 'Prüfung bestellen',
+    reviewSubject: 'Rechtliche Prüfung bestellen',
+    reviewMail: 'Hallo,\n\nwir möchten die Rechtstexte (Impressum, Datenschutz, AGB) von {shop} rechtlich prüfen lassen. Bitte senden Sie uns ein Angebot.\n\nViele Grüße',
     profileTitle: 'Ihre Angaben',
     profileMissing: 'Noch nicht ausgefüllt',
     profileReady: 'Vollständig',
@@ -38,7 +42,11 @@ export const LEGAL_VIEW_TEXT: Translations<LegalViewText> = {
   en: {
     title: 'Legal texts',
     intro: 'Imprint, privacy policy, terms and withdrawal notice from carefully written German templates, filled in with your details. Published texts appear on your booking page automatically and each has its own address for your website.',
-    disclaimer: 'Template – not legal advice, please review. The texts are written conservatively but do not replace a review by a lawyer.',
+    reviewTitle: 'Legal review',
+    reviewBody: 'Have a lawyer check your texts and tailor them to your studio.',
+    reviewButton: 'Order a review',
+    reviewSubject: 'Order a legal review',
+    reviewMail: 'Hello,\n\nwe would like a legal review of the legal texts (imprint, privacy policy, terms) of {shop}. Please send us an offer.\n\nBest regards',
     profileTitle: 'Your details',
     profileMissing: 'Not filled in yet',
     profileReady: 'Complete',
@@ -63,7 +71,11 @@ export const LEGAL_VIEW_TEXT: Translations<LegalViewText> = {
   th: {
     title: 'ข้อความทางกฎหมาย',
     intro: 'Impressum นโยบายความเป็นส่วนตัว ข้อกำหนด (AGB) และคำแนะนำการถอนตัว จากแม่แบบภาษาเยอรมันที่เขียนอย่างรอบคอบ เติมข้อมูลของร้านให้อัตโนมัติ ข้อความที่เผยแพร่จะแสดงบนหน้าจองโดยอัตโนมัติ และมีลิงก์ของตัวเองสำหรับเว็บไซต์ของคุณ',
-    disclaimer: 'แม่แบบ – ไม่ใช่คำปรึกษาทางกฎหมาย โปรดตรวจสอบ ข้อความเขียนอย่างระมัดระวัง แต่ไม่สามารถแทนการตรวจสอบโดยทนายความได้',
+    reviewTitle: 'ตรวจสอบทางกฎหมาย',
+    reviewBody: 'ให้ทนายความตรวจสอบข้อความและปรับให้เหมาะกับร้านของคุณ',
+    reviewButton: 'สั่งตรวจสอบ',
+    reviewSubject: 'สั่งตรวจสอบทางกฎหมาย',
+    reviewMail: 'สวัสดีครับ\n\nเราต้องการให้ตรวจสอบข้อความทางกฎหมาย (Impressum, Datenschutz, AGB) ของ {shop} กรุณาส่งใบเสนอราคาให้เราครับ\n\nขอบคุณครับ',
     profileTitle: 'ข้อมูลของคุณ',
     profileMissing: 'ยังไม่ได้กรอก',
     profileReady: 'ครบถ้วน',

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AlertTriangle, ClipboardList, FileText } from 'lucide-react';
+import { ClipboardList, FileText } from 'lucide-react';
+import LegalReviewOffer from './LegalReviewOffer';
 import { adminAuth } from '../../lib/adminAuth';
 import { useAdminText } from '../../lib/adminLanguage';
 import { useTenant } from '../../lib/tenantContext';
@@ -58,11 +59,8 @@ export default function LegalView() {
         <h1 className="text-2xl font-semibold tracking-tight text-[#1A1714]">{t.title}</h1>
         <p className="max-w-2xl text-sm text-stone-600">{t.intro}</p>
       </header>
+      <LegalReviewOffer text={t} />
 
-      <p className="flex max-w-3xl items-start gap-2 rounded-xl bg-amber-50/90 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-900/10">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        {t.disclaimer}
-      </p>
       {!canManage && <p className="text-sm text-stone-500">{t.readOnly}</p>}
 
       <section className={`${ADMIN_SURFACE} flex items-center gap-4 p-4 sm:p-5`} aria-label={t.profileTitle}>

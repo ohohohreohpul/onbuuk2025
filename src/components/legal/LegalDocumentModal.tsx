@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { publishLegalVersion, saveLegalVersion, unpublishLegalText, type LegalVersion } from '../../lib/legal/legalApi';
 import { generateLegalText } from '../../lib/legal/generateLegalTexts';
@@ -96,10 +96,6 @@ export default function LegalDocumentModal({ kind, profile, versions, publicUrl,
       )}
     >
       <div className="space-y-5">
-        <p className="flex items-start gap-2 rounded-xl bg-amber-50/90 px-3.5 py-2.5 text-sm text-amber-900 ring-1 ring-amber-900/10">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {viewText.disclaimer}
-        </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="tablist" className={ADMIN_SEGMENTED_CONTROL}>
