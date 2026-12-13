@@ -91,6 +91,8 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
   const adminUser = adminAuth.getCurrentUser();
   const { businessId, brand } = useTenant();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  // Until the shop's own logo is known, show nothing: never flash the agency's or Zenno's mark first.
+  const [isLogoKnown, setIsLogoKnown] = useState(false);
   const { hasAnyPermission, loading } = usePermissions(adminUser?.id || null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useAdminText(TEXT);
@@ -103,6 +105,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
     async function fetchLogo() {
       if (!businessId) {
         setLogoUrl(BRAND_LOGO);
+        setIsLogoKnown(true);
         return;
       }
 
@@ -113,6 +116,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
         .maybeSingle();
 
       setLogoUrl(data?.custom_logo_url || data?.logo_url || BRAND_LOGO);
+      setIsLogoKnown(true);
     }
 
     fetchLogo();
@@ -228,8 +232,10 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
             </button>
             <div className="mb-3 flex min-h-10 items-center justify-between gap-3 pr-10 lg:mb-4 lg:pr-0">
               <div className="min-w-0">
-                <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
-                  imgClassName="h-10 w-auto max-w-[180px] object-contain" shopLogoAlt={t.businessLogo} />
+                {isLogoKnown && (
+                  <BrandMark shopLogoUrl={hasOwnLogo ? logoUrl : null} brand={brand} tone="dark"
+                    imgClassName="h-10 w-auto max-w-[180px] object-contain" shopLogoAlt={t.businessLogo} />
+                )}
               </div>
               <AppLauncher current="booking" tone="dark" />
             </div>
@@ -431,7 +437,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
           >
             <Menu className="h-6 w-6" />
           </button>
-          {hasOwnLogo ? (
+          {!isLogoKnown ? null : hasOwnLogo ? (
             <span className="rounded-lg bg-[#1A1714] px-2.5 py-1">
               <img src={logoUrl!} alt={t.businessLogo} className="h-6 w-auto max-w-[45vw] object-contain" />
             </span>

@@ -29,6 +29,26 @@
     <meta name="twitter:image" content="" />
 </head>
   <body>
+    <script>
+      // White label: on any address that is not Zenno's own, never show Zenno while the
+      // app loads. Use the brand this address showed last time, else stay neutral.
+      (function () {
+        var host = location.hostname;
+        var ZENNO_HOSTS = /^(book\.zennohq\.(com|studio)|zennohq\.(com|studio)|(www\.|app\.)?onbuuk\.com|localhost|127\.0\.0\.1)$/;
+        if (ZENNO_HOSTS.test(host)) return;
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem('zenno:head:' + host) || 'null'); } catch (e) { saved = null; }
+        document.title = (saved && saved.title) || '';
+        var icon = document.querySelector("link[rel='icon']");
+        if (icon) { if (saved && saved.favicon) { icon.removeAttribute('type'); icon.href = saved.favicon; } else { icon.remove(); } }
+        var touch = document.querySelector("link[rel='apple-touch-icon']");
+        if (touch) { if (saved && saved.favicon) { touch.href = saved.favicon; } else { touch.remove(); } }
+        var manifest = document.querySelector("link[rel='manifest']");
+        if (manifest) manifest.remove();
+        var appTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
+        if (appTitle) appTitle.setAttribute('content', (saved && saved.name) || '');
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
