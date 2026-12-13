@@ -30,7 +30,6 @@ import { executeWithTimeout } from '../../lib/queryUtils';
 import { BRAND_LOGO } from '../../lib/brand';
 import { agencyAdminUser, endAgencySession, getAgencySession, isAgencyAdminId } from '../../lib/agencySession';
 import { isAgencyMember, resumeAgencySession } from '../agency/agencyApi';
-import AgencyAssistBar from '../agency/AgencyAssistBar';
 
 const AUTH_CHECK_TIMEOUT = 15000;
 
@@ -494,7 +493,6 @@ function AdminPanel() {
 
   return (
     <PlanGate onLogout={handleLogout}>
-      <AgencyAssistBar />
       <AdminLayout
         currentView={currentView}
         onViewChange={navigate}
