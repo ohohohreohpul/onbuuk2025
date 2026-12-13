@@ -4,7 +4,7 @@ import { sendReply } from "../_shared/receptionist/agent.ts";
 import { appendMessage, updateConversation, upsertConversation, type ConversationRow } from "../_shared/receptionist/conversations.ts";
 import { makeDeliver, shopMailbox } from "../_shared/receptionist/deliver.ts";
 import { assertPublicMailHost, ImapClient, ImapError } from "../_shared/receptionist/imap.ts";
-import { isLlmConfigured } from "../_shared/receptionist/llm.ts";
+import { complete, isLlmConfigured, llmModel, LlmError } from "../_shared/receptionist/llm.ts";
 import { sanitizeBriefing } from "../_shared/receptionist/briefing.ts";
 import { isOverTokenBudget, withinLimit } from "../_shared/receptionist/limits.ts";
 import { suggestStyleFromWebsite, WebsiteError } from "../_shared/receptionist/websiteStyle.ts";
@@ -61,6 +61,16 @@ async function ensureSettings({ supabaseAdmin, businessId }: Admin): Promise<Rec
   const { data: created, error } = await supabaseAdmin.from("receptionist_settings").insert({ business_id: businessId }).select("*").single();
   if (error || !created) throw new Error(`settings insert failed: ${error?.message}`);
   return created as ReceptionistSettings;
+}
+
+/** One tiny test answer from the AI provider, so a broken key/model/balance shows its real reason. */
+async function aiCheck(_admin: Admin) {
+  try {
+    const result = await complete([{ role: "user", content: "Reply with: ok" }], []);
+    return { ok: true, model: result.model };
+  } catch (error) {
+    return { ok: false, model: llmModel(), error: error instanceof LlmError ? error.message : String(error) };
+  }
 }
 
 async function overview(admin: Admin) {
@@ -458,6 +468,7 @@ async function suggestStyle(admin: Admin, body: Body) {
 
 const ACTIONS: Record<string, { managerOnly: boolean; run: (admin: Admin, body: Body) => Promise<unknown> }> = {
   overview: { managerOnly: false, run: (a) => overview(a) },
+  ai_check: { managerOnly: true, run: aiCheck },
   update_settings: { managerOnly: true, run: updateSettings },
   suggest_style: { managerOnly: true, run: suggestStyle },
   reply: { managerOnly: false, run: staffReply },
