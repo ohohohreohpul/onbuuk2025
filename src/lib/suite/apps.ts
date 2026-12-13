@@ -32,9 +32,22 @@ export interface AppContext {
   switches: Readonly<Record<string, boolean>>;
 }
 
-function isSwitchedOn(app: SuiteApp, switches: AppContext['switches']): boolean {
+type Switches = AppContext['switches'];
+
+function isSwitchedOn(app: SuiteApp, switches: Switches): boolean {
   if (app.isCore) return true;
   return switches[app.key] ?? app.defaultEnabled;
+}
+
+/** Is this app on for the shop? Unknown keys count as off. */
+export function isAppOn(key: AppKey, switches: Switches): boolean {
+  const app = SUITE_APPS.find((candidate) => candidate.key === key);
+  return app ? isSwitchedOn(app, switches) : false;
+}
+
+/** The apps a shop manages on its Apps page (agency-only apps live with the agency). */
+export function manageableShopApps(): SuiteApp[] {
+  return SUITE_APPS.filter((app) => app.audience === 'shop');
 }
 
 export function visibleApps(context: AppContext): SuiteApp[] {

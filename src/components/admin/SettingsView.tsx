@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { SETTINGS_TAB_EVENT } from '../../lib/settingsNavigation';
-import { Building, CreditCard, Crown, Globe, Store, Layout, Sparkles, Mail, Palette, Gift, User, Code, FileUp, Receipt } from 'lucide-react';
+import { Building, CreditCard, Crown, Globe, Store, Layout, Sparkles, Mail, Palette, Gift, User, Code, FileUp, Receipt, LayoutGrid } from 'lucide-react';
+import AppsSettings from '../suite/AppsSettings';
+import { isAppOn } from '../../lib/suite/apps';
+import { useAppSwitches } from '../../lib/suite/useSuiteApps';
 import StoreProfile from './settings/StoreProfile';
 import GeneralSettings from './settings/GeneralSettings';
 import BookingFormAppearance from './settings/BookingFormAppearance';
@@ -30,33 +33,33 @@ import {
 const TEXT: Translations<{
   title: string; subtitle: string; account: string; profile: string; general: string; appearance: string;
   colors: string; welcomeFeatures: string; giftCards: string; widget: string; subscription: string; domain: string;
-  payment: string; emails: string; invoices: string; import: string;
+  payment: string; emails: string; invoices: string; import: string; apps: string;
 }> = {
   en: {
     title: 'Settings', subtitle: 'Manage your business settings and preferences',
     account: 'Account', profile: 'Store Profile', general: 'General', appearance: 'Booking Form', colors: 'Colors',
     welcomeFeatures: 'Welcome Features', giftCards: 'Gift Cards', widget: 'Widget & Embed', subscription: 'Plan', domain: 'Domain',
-    payment: 'Payment', emails: 'Emails', invoices: 'Invoices', import: 'Import',
+    payment: 'Payment', emails: 'Emails', invoices: 'Invoices', import: 'Import', apps: 'Apps',
   },
   de: {
     title: 'Einstellungen', subtitle: 'Einstellungen und Präferenzen Ihres Unternehmens verwalten',
     account: 'Konto', profile: 'Shop-Profil', general: 'Allgemein', appearance: 'Buchungsformular', colors: 'Farben',
     welcomeFeatures: 'Willkommensfunktionen', giftCards: 'Gutscheine', widget: 'Widget & Einbettung', subscription: 'Tarif', domain: 'Domain',
-    payment: 'Zahlung', emails: 'E-Mails', invoices: 'Rechnungen', import: 'Import',
+    payment: 'Zahlung', emails: 'E-Mails', invoices: 'Rechnungen', import: 'Import', apps: 'Apps',
   },
   th: {
     title: 'การตั้งค่า', subtitle: 'จัดการการตั้งค่าและค่ากำหนดของธุรกิจ',
     account: 'บัญชี', profile: 'ข้อมูลร้าน', general: 'ทั่วไป', appearance: 'แบบฟอร์มการจอง', colors: 'สี',
     welcomeFeatures: 'ฟีเจอร์ต้อนรับ', giftCards: 'บัตรของขวัญ', widget: 'วิดเจ็ตและการฝัง', subscription: 'แพ็กเกจ', domain: 'โดเมน',
-    payment: 'การชำระเงิน', emails: 'อีเมล', invoices: 'ใบแจ้งหนี้', import: 'นำเข้าข้อมูล',
+    payment: 'การชำระเงิน', emails: 'อีเมล', invoices: 'ใบแจ้งหนี้', import: 'นำเข้าข้อมูล', apps: 'แอป',
   },
 };
 
-type SettingsTab = 'profile' | 'general' | 'appearance' | 'welcome-features' | 'colors' | 'payment' | 'subscription' | 'emails' | 'gift-cards' | 'account' | 'widget' | 'import' | 'invoices' | 'domain';
+type SettingsTab = 'profile' | 'general' | 'appearance' | 'welcome-features' | 'colors' | 'payment' | 'subscription' | 'emails' | 'gift-cards' | 'account' | 'widget' | 'import' | 'invoices' | 'domain' | 'apps';
 
 const VALID_TABS: SettingsTab[] = [
   'account', 'profile', 'general', 'appearance', 'welcome-features', 'colors',
-  'payment', 'subscription', 'emails', 'gift-cards', 'widget', 'import', 'invoices', 'domain',
+  'payment', 'subscription', 'emails', 'gift-cards', 'widget', 'import', 'invoices', 'domain', 'apps',
 ];
 
 function resolveTab(requested: string | null, isOwner: boolean): SettingsTab {
@@ -79,6 +82,9 @@ export default function SettingsView() {
     return () => window.removeEventListener(SETTINGS_TAB_EVENT, onRequest);
   }, [isOwner]);
 
+  const { switches } = useAppSwitches();
+  const isInvoicesOn = isAppOn('invoices', switches);
+
   const tabs = [
     { id: 'account' as SettingsTab, name: t.account, icon: User },
     { id: 'profile' as SettingsTab, name: t.profile, icon: Store },
@@ -92,8 +98,9 @@ export default function SettingsView() {
     { id: 'domain' as SettingsTab, name: t.domain, icon: Globe },
     ...(isOwner ? [{ id: 'payment' as SettingsTab, name: t.payment, icon: CreditCard }] : []),
     { id: 'emails' as SettingsTab, name: t.emails, icon: Mail },
-    { id: 'invoices' as SettingsTab, name: t.invoices, icon: Receipt },
+    ...(isInvoicesOn ? [{ id: 'invoices' as SettingsTab, name: t.invoices, icon: Receipt }] : []),
     { id: 'import' as SettingsTab, name: t.import, icon: FileUp },
+    { id: 'apps' as SettingsTab, name: t.apps, icon: LayoutGrid },
   ];
 
   return (
@@ -138,7 +145,8 @@ export default function SettingsView() {
         {activeTab === 'domain' && <CustomDomainSettings />}
         {activeTab === 'payment' && <PaymentSettings />}
         {activeTab === 'emails' && <CustomerEmails />}
-        {activeTab === 'invoices' && <InvoiceSettings />}
+        {activeTab === 'invoices' && isInvoicesOn && <InvoiceSettings />}
+        {activeTab === 'apps' && <AppsSettings />}
         {activeTab === 'import' && <DataImport />}
       </div>
     </div>
