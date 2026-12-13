@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authorizationErrorResponse, requireActiveAdmin } from "../_shared/adminAuthorization.ts";
-import { sendReply } from "../_shared/receptionist/agent.ts";
+import { answerNow, previewAnswer, sendReply } from "../_shared/receptionist/agent.ts";
 import { appendMessage, updateConversation, upsertConversation, type ConversationRow } from "../_shared/receptionist/conversations.ts";
 import { makeDeliver, shopMailbox } from "../_shared/receptionist/deliver.ts";
 import { assertPublicMailHost, ImapClient, ImapError } from "../_shared/receptionist/imap.ts";
@@ -66,8 +66,8 @@ async function ensureSettings({ supabaseAdmin, businessId }: Admin): Promise<Rec
 /** One tiny test answer from the AI provider, so a broken key/model/balance shows its real reason. */
 async function aiCheck(_admin: Admin) {
   try {
-    const result = await complete([{ role: "user", content: "Reply with: ok" }], []);
-    return { ok: true, model: result.model };
+    const result = await complete([{ role: "user", content: "Antworte kurz auf Deutsch: Habt ihr heute noch einen Termin frei?" }], []);
+    return { ok: true, model: result.model, content: result.message.content, toolCalls: result.message.tool_calls?.length ?? 0 };
   } catch (error) {
     return { ok: false, model: llmModel(), error: error instanceof LlmError ? error.message : String(error) };
   }
@@ -160,6 +160,15 @@ async function conversationOf(admin: Admin, id: unknown): Promise<ConversationRo
     .eq("id", str(id, 40)).eq("business_id", admin.businessId).maybeSingle();
   if (!data) throw new InputError("Conversation not found");
   return data as ConversationRow;
+}
+
+/** Let the AI answer this conversation now (one it could not answer before). */
+async function aiAnswerNow(admin: Admin, body: Body) {
+  const conversation = await conversationOf(admin, body.conversationId);
+  const settings = await ensureSettings(admin);
+  if (body.preview === true) return previewAnswer(admin.supabaseAdmin, settings, conversation);
+  const message = await answerNow(admin.supabaseAdmin, settings, conversation, makeDeliver(admin.supabaseAdmin, settings));
+  return { message };
 }
 
 async function staffReply(admin: Admin, body: Body) {
@@ -469,6 +478,7 @@ async function suggestStyle(admin: Admin, body: Body) {
 const ACTIONS: Record<string, { managerOnly: boolean; run: (admin: Admin, body: Body) => Promise<unknown> }> = {
   overview: { managerOnly: false, run: (a) => overview(a) },
   ai_check: { managerOnly: true, run: aiCheck },
+  ai_answer_now: { managerOnly: true, run: aiAnswerNow },
   update_settings: { managerOnly: true, run: updateSettings },
   suggest_style: { managerOnly: true, run: suggestStyle },
   reply: { managerOnly: false, run: staffReply },

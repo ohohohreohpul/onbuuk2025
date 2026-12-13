@@ -70,7 +70,7 @@ export async function runAgent(
   supabase: SupabaseClient,
   settings: ReceptionistSettings,
   conversation: ConversationRow,
-  options: { isVerifiedSender: boolean; now?: Date } = { isVerifiedSender: false },
+  options: { isVerifiedSender: boolean; now?: Date; extraInstruction?: string; trace?: unknown[] } = { isVerifiedSender: false },
 ): Promise<AgentReply> {
   const now = options.now ?? new Date();
   const [shop, history] = await Promise.all([loadShopContext(supabase, settings), recentHistory(supabase, conversation.id)]);
@@ -98,7 +98,7 @@ export async function runAgent(
         contactPhone: conversation.contact_phone,
         memory: conversation.memory,
         isVerified: options.isVerifiedSender,
-      }, now),
+      }, now) + (options.extraInstruction ? `\n\n${options.extraInstruction}` : ""),
     },
     ...toChat(history),
   ];
@@ -109,6 +109,7 @@ export async function runAgent(
     usage.model = result.model;
     usage.promptTokens += result.usage.promptTokens;
     usage.completionTokens += result.usage.completionTokens;
+    options.trace?.push({ round, content: result.message.content, calls: result.message.tool_calls?.map((c) => [c.function.name, c.function.arguments]) });
     const calls = result.message.tool_calls ?? [];
     if (calls.length === 0) {
       const text = humanizeText(result.message.content ?? "");
@@ -202,6 +203,34 @@ export async function sendReply(
 }
 
 /** 'ok' | 'free_plan' | 'no_credits'. Fails open on infrastructure errors so guests are not left unanswered. */
+const LATE_REPLY_NOTE = "IMPORTANT: This answer is sent late, after a technical problem on our side. "
+  + "Start with one short, warm apology for the late reply. Use today's date: if the customer asked about a day or time that "
+  + "has already passed, do not pretend it is still upcoming – acknowledge it and offer the next good option.";
+
+/**
+ * The AI answers an open conversation now (e.g. one it missed during an outage). The reply is
+ * delivered like any AI reply and counts as one AI reply.
+ */
+/** Test only: what the AI would answer, with each step, without sending or saving anything. */
+export async function previewAnswer(supabase: SupabaseClient, settings: ReceptionistSettings, conversation: ConversationRow) {
+  const trace: unknown[] = [];
+  const answer = await runAgent(supabase, settings, conversation, { isVerifiedSender: false, extraInstruction: LATE_REPLY_NOTE, trace });
+  return { text: answer.text, actions: answer.outcome.actions, handedOver: answer.outcome.handedOver, trace };
+}
+
+export async function answerNow(supabase: SupabaseClient, settings: ReceptionistSettings, conversation: ConversationRow, deliver: Deliver) {
+  const credit = await consumeAiReply(supabase, settings.business_id);
+  if (credit !== "ok") throw new Error(credit === "free_plan" ? "The AI receptionist is part of the paid plan" : "No AI replies left");
+  const answer = await runAgent(supabase, settings, conversation, { isVerifiedSender: false, extraInstruction: LATE_REPLY_NOTE });
+  await recordUsage(supabase, settings.business_id, conversation.id, "reply", answer.usage);
+  const updated = await applyOutcome(supabase, conversation, answer.outcome);
+  if (!answer.outcome.handedOver) {
+    await updateConversation(supabase, conversation.id, { status: "open", needs_human_reason: null, is_ai_paused: false });
+  }
+  const meta = { actions: answer.outcome.actions, handed_over: answer.outcome.handedOver?.reason ?? null, late_reply: true };
+  return sendReply(supabase, updated, answer.text, "ai", deliver, meta);
+}
+
 export async function consumeAiReply(supabase: SupabaseClient, businessId: string): Promise<string> {
   const { data, error } = await supabase.rpc("consume_ai_reply", { p_business_id: businessId });
   if (error) {
