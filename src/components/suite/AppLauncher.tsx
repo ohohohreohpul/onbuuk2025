@@ -1,17 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, CalendarDays, FileText, type LucideIcon } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import type { AppKey } from '../../lib/suite/apps';
 import { useSuiteApps } from '../../lib/suite/useSuiteApps';
 import { warmUpApp } from '../../lib/suite/warmUpApp';
 import { APP_LAUNCHER_TEXT } from './appLauncherText';
+import { APP_ICONS } from './appIcons';
 
-const APP_ICONS: Record<AppKey, LucideIcon> = {
-  booking: CalendarDays,
-  invoices: FileText,
-  'client-portal': Building2,
-};
 
 /** Fewer apps than this: nothing to switch between, so no launcher. */
 const MIN_APPS_FOR_LAUNCHER = 2;

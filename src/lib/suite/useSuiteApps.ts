@@ -1,36 +1,75 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import { visibleApps, type SuiteApp } from './apps';
 
-/**
- * The apps the signed-in person may open. Loads the open shop's switches and the
- * agency membership once. Anything that fails to load counts as "not available",
- * so the launcher never offers an app that would not open.
- */
-export function useSuiteApps(): SuiteApp[] {
-  const [apps, setApps] = useState<SuiteApp[]>([]);
+/** Fired after a shop's app switches change, so the launcher and menus refresh. */
+export const SUITE_APPS_CHANGED_EVENT = 'zenno:suite-apps-changed';
+
+type Switches = Record<string, boolean>;
+
+export interface AppSwitchState {
+  /** The open shop's id; null when none is open or it could not be loaded. */
+  businessId: string | null;
+  switches: Switches;
+  isLoaded: boolean;
+}
+
+const EMPTY: AppSwitchState = { businessId: null, switches: {}, isLoaded: false };
+
+/** The open shop and its stored app switches; reloads whenever they change. */
+export function useAppSwitches(): AppSwitchState {
+  const [state, setState] = useState<AppSwitchState>(EMPTY);
+
+  const load = useCallback(async (isCurrent: () => boolean) => {
+    const [shop, switches] = await Promise.all([
+      supabase.rpc('get_admin_business_id'),
+      supabase.rpc('get_my_app_switches'),
+    ]);
+    if (shop.error) console.error('Could not check the open shop:', shop.error);
+    if (switches.error) console.error('Could not load the app switches:', switches.error);
+    if (!isCurrent()) return;
+    setState({
+      businessId: typeof shop.data === 'string' ? shop.data : null,
+      switches: switches.data && typeof switches.data === 'object' ? (switches.data as Switches) : {},
+      isLoaded: true,
+    });
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
-    const load = async () => {
-      const [shop, switches, agencies] = await Promise.all([
-        supabase.rpc('get_admin_business_id'),
-        supabase.rpc('get_my_app_switches'),
-        supabase.rpc('get_my_agencies'),
-      ]);
-      if (shop.error) console.error('Could not check the open shop:', shop.error);
-      if (switches.error) console.error('Could not load the app switches:', switches.error);
-      if (agencies.error) console.error('Could not check agency membership:', agencies.error);
-      if (!isCurrent) return;
-      setApps(visibleApps({
-        hasShop: Boolean(shop.data),
-        isAgencyMember: Array.isArray(agencies.data) && agencies.data.length > 0,
-        switches: (switches.data && typeof switches.data === 'object' ? switches.data : {}) as Record<string, boolean>,
-      }));
+    const reload = () => { load(() => isCurrent); };
+    reload();
+    window.addEventListener(SUITE_APPS_CHANGED_EVENT, reload);
+    return () => {
+      isCurrent = false;
+      window.removeEventListener(SUITE_APPS_CHANGED_EVENT, reload);
     };
-    load();
+  }, [load]);
+
+  return state;
+}
+
+/** Is the signed-in person a member of any agency? Loaded once. */
+function useIsAgencyMember(): boolean {
+  const [isMember, setIsMember] = useState(false);
+  useEffect(() => {
+    let isCurrent = true;
+    supabase.rpc('get_my_agencies').then(({ data, error }) => {
+      if (error) console.error('Could not check agency membership:', error);
+      if (isCurrent) setIsMember(Array.isArray(data) && data.length > 0);
+    });
     return () => { isCurrent = false; };
   }, []);
+  return isMember;
+}
 
-  return apps;
+/**
+ * The apps the signed-in person may open. Anything that fails to load counts as
+ * "not available", so the launcher never offers an app that would not open.
+ */
+export function useSuiteApps(): SuiteApp[] {
+  const { businessId, switches, isLoaded } = useAppSwitches();
+  const isAgencyMember = useIsAgencyMember();
+  if (!isLoaded) return [];
+  return visibleApps({ hasShop: Boolean(businessId), isAgencyMember, switches });
 }

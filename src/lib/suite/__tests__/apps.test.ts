@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { visibleApps } from '../apps';
+import { isAppOn, manageableShopApps, visibleApps } from '../apps';
 
 const keys = (apps: { key: string }[]) => apps.map((app) => app.key);
 
@@ -35,5 +35,25 @@ describe('visibleApps', () => {
 
   it('ignores switches for apps it does not know', () => {
     expect(keys(visibleApps({ hasShop: true, isAgencyMember: false, switches: { mystery: true } }))).toEqual(['booking', 'invoices']);
+  });
+});
+
+describe('isAppOn', () => {
+  it('uses the default when the shop stored nothing', () => {
+    expect(isAppOn('invoices', {})).toBe(true);
+  });
+
+  it('follows the stored switch', () => {
+    expect(isAppOn('invoices', { invoices: false })).toBe(false);
+  });
+
+  it('keeps core apps on even if a switch says off', () => {
+    expect(isAppOn('booking', { booking: false })).toBe(true);
+  });
+});
+
+describe('manageableShopApps', () => {
+  it('lists the shop apps, core first, without agency-only apps', () => {
+    expect(keys(manageableShopApps())).toEqual(['booking', 'invoices']);
   });
 });
