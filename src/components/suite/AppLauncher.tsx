@@ -12,13 +12,6 @@ const APP_ICONS: Record<AppKey, LucideIcon> = {
   'client-portal': Building2,
 };
 
-/** Each app keeps its own colour everywhere (like app icons on a Mac). */
-const APP_TINTS: Record<AppKey, string> = {
-  booking: 'from-[#FF8A5C] to-[#E5484D]',
-  invoices: 'from-[#5EB1FF] to-[#2F6BFF]',
-  'client-portal': 'from-[#B49BFF] to-[#7C4DFF]',
-};
-
 /** Fewer apps than this: nothing to switch between, so no launcher. */
 const MIN_APPS_FOR_LAUNCHER = 2;
 /** Space between the button and the panel, in px. */
@@ -115,27 +108,26 @@ export default function AppLauncher({ current, tone = 'light', align = 'left' }:
           role="dialog"
           aria-label={t.title}
           style={position ?? undefined}
-          className={`glass-panel fixed z-[70] w-[22rem] max-w-[calc(100vw-1rem)] rounded-[28px] p-4 text-[#1A1714] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} motion-safe:animate-[launcherIn_220ms_cubic-bezier(0.16,1,0.3,1)]`}
+          className={`glass-panel fixed z-[70] w-[22rem] max-w-[calc(100vw-1rem)] rounded-2xl p-3 text-[#1A1714] ${align === 'right' ? 'origin-top-right' : 'origin-top-left'} motion-safe:animate-[launcherIn_160ms_cubic-bezier(0.16,1,0.3,1)]`}
         >
-          <p className="px-1 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500/80">{t.title}</p>
-          <ul className="grid grid-cols-3 gap-x-2 gap-y-3">
-            {apps.map((app, index) => {
+          <p className="px-1 px-1 pb-2 text-[11px] font-medium text-stone-500">{t.title}</p>
+          <ul className="grid grid-cols-3 gap-1">
+            {apps.map((app) => {
               const Icon = APP_ICONS[app.key];
               const isCurrent = app.key === current;
               return (
-                <li key={app.key} className="motion-safe:animate-[launcherIconIn_260ms_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${40 + index * 30}ms` }}>
+                <li key={app.key}>
                   <a
                     href={app.href}
                     title={t[`hint_${app.key}`]}
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={() => setIsOpen(false)}
-                    className="group flex flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center transition-colors duration-200 hover:bg-white/50 focus-visible:bg-white/60 focus-visible:outline-none"
+                    className="group flex flex-col items-center gap-2 rounded-xl px-1 py-2.5 text-center transition-colors duration-150 hover:bg-white/60 focus-visible:bg-white/70 focus-visible:outline-none"
                   >
-                    <span className={`app-icon relative inline-flex h-14 w-14 items-center justify-center rounded-[16px] bg-gradient-to-br text-white transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-hover:scale-[1.06] group-active:scale-95 ${APP_TINTS[app.key]}`}>
-                      <Icon className="h-6 w-6 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" aria-hidden="true" strokeWidth={2} />
+                    <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-200 ${isCurrent ? 'bg-[#1A1714] text-white' : 'bg-stone-900/[0.04] text-stone-700 ring-1 ring-inset ring-stone-900/[0.06] group-hover:bg-white group-hover:text-[#1A1714]'}`}>
+                      <Icon className="h-5 w-5" aria-hidden="true" strokeWidth={1.6} />
                     </span>
-                    <span className="text-[12px] font-medium leading-tight text-[#1A1714]">{t[`app_${app.key}`]}</span>
-                    <span aria-hidden="true" className={`-mt-1 h-1 w-1 rounded-full ${isCurrent ? 'bg-[#1A1714]/70' : 'bg-transparent'}`} />
+                    <span className="text-[12px] font-medium leading-tight text-stone-700 group-hover:text-[#1A1714]">{t[`app_${app.key}`]}</span>
                   </a>
                 </li>
               );
