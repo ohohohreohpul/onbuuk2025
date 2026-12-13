@@ -42,7 +42,8 @@ export default defineConfig({
         navigateFallback: null,
         runtimeCaching: [
           {
-            urlPattern: ({ request }) => request.mode === 'navigate',
+            // /rechnung is the E-Rechnung app (proxied, see vercel.json): never cache its pages here.
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/rechnung'),
             handler: 'NetworkFirst',
             options: { cacheName: 'pages', networkTimeoutSeconds: 4 },
           },
