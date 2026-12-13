@@ -8,10 +8,12 @@ interface AgencyModalProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Wider card for tabbed forms. */
+  wide?: boolean;
 }
 
 /** Bottom sheet on phones, centred card on larger screens. Escape and the backdrop close it. */
-export default function AgencyModal({ title, subtitle, closeLabel, onClose, children, footer }: AgencyModalProps) {
+export default function AgencyModal({ title, subtitle, closeLabel, onClose, children, footer, wide = false }: AgencyModalProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function AgencyModal({ title, subtitle, closeLabel, onClose, chil
       <button type="button" aria-label={closeLabel} onClick={onClose}
         className="absolute inset-0 bg-[#1A1714]/40 backdrop-blur-[2px] animate-in fade-in" />
       <section role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl">
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'} sm:rounded-3xl`}>
         <header className="flex items-start gap-4 border-b border-stone-100 px-6 pb-4 pt-6">
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#1A1714]">{title}</h2>

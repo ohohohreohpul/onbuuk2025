@@ -11,6 +11,8 @@ const client = (overrides: Partial<AgencyClient> = {}): AgencyClient => ({
   is_active: true,
   created_at: '2026-11-19T10:00:00Z',
   owner_email: null,
+  owner_name: null,
+  owner_has_login: false,
   services_count: 3,
   specialists_count: 2,
   bookings_total: 10,
@@ -18,6 +20,11 @@ const client = (overrides: Partial<AgencyClient> = {}): AgencyClient => ({
   last_booking_at: null,
   ai_monthly_allowance: 1000,
   ai_used_this_month: 0,
+  has_logo: false,
+  has_hours: false,
+  online_bookings: 0,
+  profile: null,
+  app_switches: {},
   ...overrides,
 });
 

@@ -7,7 +7,10 @@ import { useAgencyText } from './useAgencyText';
 import { loadAgencyOverview, loadMyAgencies, type AgencyClient, type AgencyOverview, type MyAgency } from './agencyApi';
 import AgencySummaryTiles from './AgencySummaryTiles';
 import ClientList from './ClientList';
-import ClientModal from './ClientModal';
+import ClientModal from './backoffice/ClientModal';
+import StatusFilterBar from './backoffice/StatusFilterBar';
+import { countByStatus, filterClientsByStatus, type StatusFilter } from './backoffice/clientStatus';
+import { useBackofficeText } from './backoffice/useBackofficeText';
 import NewClientModal from './NewClientModal';
 import BrandingModal from './BrandingModal';
 import EmailSenderModal from './EmailSenderModal';
@@ -25,7 +28,12 @@ export default function AgencyPortal() {
   );
 }
 
-type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'client'; client: AgencyClient } | null;
+type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'client'; clientId: string } | null;
+
+const ADMIN_HOME = '/admin';
+
+/** Only paths inside the shop admin may be opened from the portal. */
+const safeAdminPath = (path?: string): string => (path && path.startsWith(`${ADMIN_HOME}?`) ? path : ADMIN_HOME);
 
 function AgencyPortalPage() {
   const { t, isWhiteLabel } = useAgencyText();
@@ -35,6 +43,8 @@ function AgencyPortalPage() {
   const [state, setState] = useState<'loading' | 'ready' | 'none' | 'error'>('loading');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [user, setUser] = useState<{ email: string; fullName: string } | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const { t: bo } = useBackofficeText();
 
   const reload = useCallback(async (agencyId: string) => {
     setOverview(await loadAgencyOverview(agencyId));
@@ -75,7 +85,7 @@ function AgencyPortalPage() {
     window.location.replace('/login');
   };
 
-  const openShop = (client: AgencyClient) => {
+  const openShop = (client: AgencyClient, adminPath?: string) => {
     if (!overview || !user) return;
     startAgencySession({
       agencyId: overview.agency.id,
@@ -84,7 +94,11 @@ function AgencyPortalPage() {
       businessName: client.name,
       permalink: client.permalink,
     }, user.email, user.fullName);
-    window.location.href = '/admin';
+    window.location.href = safeAdminPath(adminPath);
+  };
+
+  const refresh = async () => {
+    if (membership) await reload(membership.id);
   };
 
   const afterChange = async () => {
@@ -114,6 +128,8 @@ function AgencyPortalPage() {
   }
 
   const { agency, clients } = overview;
+  const visibleClients = filterClientsByStatus(clients, statusFilter);
+  const openClient = dialog?.kind === 'client' ? clients.find((client) => client.id === dialog.clientId) ?? null : null;
   const isOwner = membership.role === 'owner';
   const canWork = agency.status === 'active' || agency.status === 'past_due';
 
@@ -180,19 +196,29 @@ function AgencyPortalPage() {
             </button>
           </div>
 
+          {clients.length > 0 && (
+            <StatusFilterBar value={statusFilter} counts={countByStatus(clients)} onChange={setStatusFilter} />
+          )}
+
           {clients.length === 0 ? (
             <div className="px-6 py-16 text-center">
               <p className="text-lg font-semibold text-[#1A1714]">{t.emptyTitle}</p>
               <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">{t.emptyBody}</p>
             </div>
+          ) : visibleClients.length === 0 ? (
+            <p className="px-6 py-12 text-center text-sm text-stone-500">{bo.filterEmpty}</p>
           ) : (
-            <ClientList clients={clients} brandColor={agency.primary_color} onEdit={(client) => setDialog({ kind: 'client', client })} />
+            <ClientList clients={visibleClients} brandColor={agency.primary_color} onEdit={(client) => setDialog({ kind: 'client', clientId: client.id })} />
           )}
         </section>
       </main>
 
       {dialog?.kind === 'new' && (
-        <NewClientModal agencyId={agency.id} onClose={() => setDialog(null)} onCreated={() => afterChange()} />
+        <NewClientModal agencyId={agency.id} isOwner={isOwner} onClose={() => setDialog(null)}
+          onCreated={async (businessId) => {
+            await refresh().catch((error) => console.error('Could not refresh the agency:', error));
+            setDialog({ kind: 'client', clientId: businessId });
+          }} />
       )}
       {dialog?.kind === 'address' && (
         <AddressModal agency={agency} isOwner={isOwner} onClose={() => setDialog(null)}
@@ -200,9 +226,9 @@ function AgencyPortalPage() {
       )}
       {dialog?.kind === 'email' && <EmailSenderModal agencyId={agency.id} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'branding' && <BrandingModal agency={agency} onClose={() => setDialog(null)} onSaved={afterChange} />}
-      {dialog?.kind === 'client' && (
-        <ClientModal client={dialog.client} isOwner={isOwner} canOpen={canWork} onOpenShop={openShop}
-          onClose={() => setDialog(null)} onSaved={afterChange} />
+      {openClient && (
+        <ClientModal key={openClient.id} client={openClient} isOwner={isOwner} canOpen={canWork} onOpenShop={openShop}
+          onClose={() => setDialog(null)} onChanged={refresh} />
       )}
     </div>
   );

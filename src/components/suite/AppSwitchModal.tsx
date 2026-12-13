@@ -13,10 +13,12 @@ interface AppSwitchModalProps {
   businessId: string;
   isOn: boolean;
   onClose: () => void;
+  /** Called after a successful switch (e.g. the agency portal reloads its client list). */
+  onSaved?: () => void;
 }
 
 /** Popup to switch one app on or off for the open shop. */
-export default function AppSwitchModal({ app, businessId, isOn, onClose }: AppSwitchModalProps) {
+export default function AppSwitchModal({ app, businessId, isOn, onClose, onSaved }: AppSwitchModalProps) {
   const { t } = useAdminText(APPS_SETTINGS_TEXT);
   const { t: names } = useAdminText(APP_LAUNCHER_TEXT);
   const [isEnabled, setIsEnabled] = useState(isOn);
@@ -37,6 +39,7 @@ export default function AppSwitchModal({ app, businessId, isOn, onClose }: AppSw
       return;
     }
     window.dispatchEvent(new Event(SUITE_APPS_CHANGED_EVENT));
+    onSaved?.();
     onClose();
   };
 
