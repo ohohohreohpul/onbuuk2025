@@ -237,7 +237,9 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                     imgClassName="h-10 w-auto max-w-[180px] object-contain" shopLogoAlt={t.businessLogo} />
                 )}
               </div>
-              <AppLauncher current="booking" tone="dark" />
+            </div>
+            <div className="mb-3">
+              <AppLauncher current="booking" tone="dark" variant="bar" />
             </div>
             <div className="flex items-center gap-3 p-3 bg-white/10 rounded-xl backdrop-blur-sm">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold">

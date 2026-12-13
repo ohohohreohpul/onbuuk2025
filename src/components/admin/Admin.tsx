@@ -1,3 +1,4 @@
+import AppPreloader from '../ui/AppPreloader';
 import { useState, useEffect, useRef } from 'react';
 import WhatsNewModal from './whatsNew/WhatsNewModal';
 import { RELEASE_120 } from './whatsNew/release120';
@@ -443,12 +444,7 @@ function AdminPanel() {
 
   if (loading || !isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50" key="loading-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-stone-900 mx-auto mb-4" style={{ willChange: 'transform' }}></div>
-          <div className="text-stone-600">{loadingMessage || 'Loading...'}</div>
-        </div>
-      </div>
+      <AppPreloader key="loading-screen" label={loadingMessage || 'Loading'} />
     );
   }
 

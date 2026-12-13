@@ -27,6 +27,8 @@ interface AppLauncherProps {
   tone?: 'dark' | 'light';
   /** Which edge of the button the panel lines up with (right near the screen's right edge). */
   align?: 'left' | 'right';
+  /** 'bar' = full-width button naming the current app (sidebars); 'icon' = just the 9 dots. */
+  variant?: 'icon' | 'bar';
 }
 
 function NineDots() {
@@ -37,8 +39,17 @@ function NineDots() {
   );
 }
 
+function CurrentAppIcon({ appKey }: { appKey: AppKey }) {
+  const Icon = APP_ICONS[appKey];
+  return (
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1A1714]">
+      <Icon className="h-4 w-4" aria-hidden="true" strokeWidth={1.8} />
+    </span>
+  );
+}
+
 /** The 9-dot grid: every app of the suite this person may open (like a workspace launcher). */
-export default function AppLauncher({ current, tone = 'light', align = 'left' }: AppLauncherProps) {
+export default function AppLauncher({ current, tone = 'light', align = 'left', variant = 'icon' }: AppLauncherProps) {
   const apps = useSuiteApps();
 
   useEffect(() => {
@@ -94,6 +105,22 @@ export default function AppLauncher({ current, tone = 'light', align = 'left' }:
 
   return (
     <div ref={rootRef} className="relative">
+      {variant === 'bar' ? (
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={toggle}
+          aria-label={`${t[`app_${current}`]} – ${t.open}`}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          data-testid="current-app"
+          className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${isOpen ? 'bg-white/15' : 'bg-white/[0.06] hover:bg-white/10'}`}
+        >
+          <CurrentAppIcon appKey={current} />
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{t[`app_${current}`]}</span>
+          <span className="text-white/45 transition-colors group-hover:text-white/80"><NineDots /></span>
+        </button>
+      ) : (
       <button
         ref={buttonRef}
         type="button"
@@ -105,6 +132,7 @@ export default function AppLauncher({ current, tone = 'light', align = 'left' }:
       >
         <NineDots />
       </button>
+      )}
 
       {isOpen && createPortal(
         <div
