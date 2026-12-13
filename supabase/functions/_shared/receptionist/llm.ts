@@ -11,7 +11,12 @@
 // ---------------------------------------------------------------------------
 
 const DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
-const DEFAULT_MODEL = "anthropic/claude-sonnet-4.5";
+const DEFAULT_MODEL = "anthropic/claude-haiku-5.5";
+/**
+ * OpenRouter tries these when the main model is retired or down, so a model being
+ * switched off never silences every shop's receptionist again (Dec 2026: gemini-2.5-flash).
+ */
+const FALLBACK_MODELS = ["anthropic/claude-haiku-5.5", "google/gemini-3.7-flash"];
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_OUTPUT_TOKENS = 900;
 
@@ -74,6 +79,7 @@ export async function complete(messages: ChatMessage[], tools: ToolSchema[]): Pr
       },
       body: JSON.stringify({
         model,
+        ...(baseUrl.includes("openrouter.ai") ? { models: [model, ...FALLBACK_MODELS.filter((m) => m !== model)] } : {}),
         messages,
         tools: tools.length > 0 ? tools : undefined,
         tool_choice: tools.length > 0 ? "auto" : undefined,
