@@ -52,7 +52,8 @@ export interface ZugferdPdfOptions {
 
 /** Embeds the XML into the drawn invoice PDF and returns the hybrid ZUGFeRD PDF. */
 export async function embedZugferd(pdfBytes: Uint8Array, xml: string, options: ZugferdPdfOptions): Promise<Uint8Array> {
-  const producer = options.producer ?? 'Zenno';
+  // The shop issues the invoice: never name the software (white label).
+  const producer = options.producer || 'E-Rechnung';
   const date = options.issuedAt;
   const pdf = await PDFDocument.load(pdfBytes, { updateMetadata: false });
 

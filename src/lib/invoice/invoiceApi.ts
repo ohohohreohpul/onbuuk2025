@@ -37,6 +37,7 @@ export async function zugferdInvoicePdf(invoice: Invoice): Promise<Blob> {
   const bytes = await embedZugferd(new Uint8Array(drawn), zugferdXml(invoice), {
     title: invoiceText(invoice).title,
     issuedAt: new Date(invoice.issued_at),
+    producer: invoice.seller.name,
   });
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
