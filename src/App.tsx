@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import AppPreloader from './components/ui/AppPreloader';
 import { EMPTY_CUSTOMER_DETAILS, type CustomerDetails } from './lib/customerDetails';
 import { useSpecialistChoice } from './hooks/useSpecialistChoice';
 import BookingLayout from './components/BookingLayout';
@@ -592,11 +593,7 @@ function AppContent() {
 }
 
 function PageLoading() {
-  return (
-    <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-stone-800" />
-    </div>
-  );
+  return <AppPreloader />;
 }
 
 /**
