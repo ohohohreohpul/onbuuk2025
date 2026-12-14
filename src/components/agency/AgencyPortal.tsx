@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Landmark, Loader2, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Landmark, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -23,6 +23,7 @@ import InvoicesSection from './billing/InvoicesSection';
 import InvoiceSettingsModal from './billing/InvoiceSettingsModal';
 import { useAgencyBilling } from './billing/useAgencyBilling';
 import { useBillingText } from './billing/useBillingText';
+import AppPreloader from '../ui/AppPreloader';
 
 export default function AgencyPortal() {
   return (
@@ -112,13 +113,7 @@ function AgencyPortalPage() {
     if (membership) await reload(membership.id).catch((error) => console.error('Could not refresh the agency:', error));
   };
 
-  if (state === 'loading') {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F6F3EE]">
-        <p className="flex items-center gap-2 text-stone-500"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />{t.loading}</p>
-      </main>
-    );
-  }
+  if (state === 'loading') return <AppPreloader label={t.loading} />;
 
   if (state !== 'ready' || !overview || !membership) {
     return (
