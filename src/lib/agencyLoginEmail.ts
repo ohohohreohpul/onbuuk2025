@@ -12,7 +12,7 @@ function pageLanguage(): string {
   return (document.documentElement.lang || navigator.language || 'de').slice(0, 2).toLowerCase();
 }
 
-/** 'sent' when the agency mailbox handled it, 'fallback' when the standard email must be used. */
+/** 'sent' when the agency mailbox handled it, 'fallback' when the standard email must be used (no mailbox, or it failed). */
 export async function sendAgencyLoginEmail(email: string, kind: LoginEmailKind): Promise<'sent' | 'fallback'> {
   const { data, error } = await supabase.functions.invoke('send-login-email', {
     body: {
@@ -23,6 +23,11 @@ export async function sendAgencyLoginEmail(email: string, kind: LoginEmailKind):
       language: pageLanguage(),
     },
   });
-  if (error) throw new Error('Could not send the email. Please try again.');
+  // The agency mailbox can be briefly unavailable: never block a sign-in on it,
+  // let the caller send the standard login email instead.
+  if (error) {
+    console.error('Agency login email failed, using the standard email:', error);
+    return 'fallback';
+  }
   return data?.fallback ? 'fallback' : 'sent';
 }
