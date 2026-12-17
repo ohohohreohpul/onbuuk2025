@@ -44,6 +44,7 @@ interface Notice {
 const PAYMENT_SETTING_KEYS = [
   'stripe_enabled',
   'allow_pay_in_person',
+  'booking_online_payment',
   'paypal_enabled',
   'paypal_client_id',
   'paypal_secret',
@@ -119,6 +120,7 @@ type PaymentSettingsText = {
   payInShopDescription: string; showPayInShop: string; showPayInShopHint: string; allowPayInShop: string;
   paypalDescription: string; acceptPaypal: string; acceptPaypalHint: string; paypalClientId: string;
   paypalSecret: string; openPaypalDashboard: string;
+  bookingOnlinePay: string; bookingOnlinePayHint: string;
 };
 
 const TEXT: Translations<PaymentSettingsText> = {
@@ -151,6 +153,7 @@ const TEXT: Translations<PaymentSettingsText> = {
     paypalDescription: 'Optional checkout method. Credentials can only be viewed and changed by the business owner.',
     acceptPaypal: 'Accept PayPal', acceptPaypalHint: 'Customers can pay from their PayPal account at checkout.',
     paypalClientId: 'PayPal client ID', paypalSecret: 'PayPal secret', openPaypalDashboard: 'Open PayPal developer dashboard',
+    bookingOnlinePay: 'Offer online payment when booking', bookingOnlinePayHint: 'Off: customers book without paying ahead and pay in the shop. Vouchers can still be bought online with PayPal or card.',
   },
   de: {
     verified: 'Stripe-Verbindung bestätigt.', verifyFailed: 'Die Stripe-Verbindung konnte nicht geprüft werden. Bitte erneut versuchen.',
@@ -181,6 +184,7 @@ const TEXT: Translations<PaymentSettingsText> = {
     paypalDescription: 'Optionale Zahlart. Zugangsdaten kann nur der Inhaber einsehen und ändern.',
     acceptPaypal: 'PayPal annehmen', acceptPaypalHint: 'Kunden können beim Bezahlen ihr PayPal-Konto nutzen.',
     paypalClientId: 'PayPal-Client-ID', paypalSecret: 'PayPal-Secret', openPaypalDashboard: 'PayPal-Entwickler-Dashboard öffnen',
+    bookingOnlinePay: 'Online-Zahlung bei Terminbuchung anbieten', bookingOnlinePayHint: 'Aus: Kunden buchen ohne Vorauszahlung und zahlen im Laden. Gutscheine können weiterhin online mit PayPal oder Karte gekauft werden.',
   },
   th: {
     verified: 'ยืนยันการเชื่อมต่อ Stripe แล้ว', verifyFailed: 'ตรวจสอบการเชื่อมต่อ Stripe ไม่สำเร็จ กรุณาลองอีกครั้ง',
@@ -211,6 +215,7 @@ const TEXT: Translations<PaymentSettingsText> = {
     paypalDescription: 'วิธีชำระเงินเพิ่มเติม (ไม่บังคับ) เฉพาะเจ้าของร้านดูและแก้ไขข้อมูลเข้าสู่ระบบได้',
     acceptPaypal: 'รับชำระผ่าน PayPal', acceptPaypalHint: 'ลูกค้าชำระด้วยบัญชี PayPal ได้ตอนชำระเงิน',
     paypalClientId: 'PayPal Client ID', paypalSecret: 'PayPal Secret', openPaypalDashboard: 'เปิดแดชบอร์ดนักพัฒนา PayPal',
+    bookingOnlinePay: 'ให้ชำระเงินออนไลน์ตอนจองคิว', bookingOnlinePayHint: 'ปิด: ลูกค้าจองโดยไม่ต้องจ่ายล่วงหน้า และชำระที่ร้าน ส่วน Gutschein ยังซื้อออนไลน์ผ่าน PayPal หรือบัตรได้ตามปกติ',
   },
 };
 
@@ -226,6 +231,7 @@ export default function PaymentSettings() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [stripeEnabled, setStripeEnabled] = useState(false);
   const [allowPayInPerson, setAllowPayInPerson] = useState(false);
+  const [bookingOnlinePayment, setBookingOnlinePayment] = useState(true);
   const [connectData, setConnectData] = useState<BusinessConnectData | null>(null);
   const [selectedCountry, setSelectedCountry] = useState('DE');
   const [connectingToStripe, setConnectingToStripe] = useState(false);
@@ -248,6 +254,7 @@ export default function PaymentSettings() {
       const value = readSettingValue(setting.value);
       if (setting.key === 'stripe_enabled') setStripeEnabled(value === true || value === 'true');
       if (setting.key === 'allow_pay_in_person') setAllowPayInPerson(value === true || value === 'true');
+      if (setting.key === 'booking_online_payment') setBookingOnlinePayment(!(value === false || value === 'false'));
       if (setting.key === 'paypal_enabled') setPaypalEnabled(value === true || value === 'true');
       if (setting.key === 'paypal_client_id') setPaypalClientId(typeof value === 'string' ? value : '');
       if (setting.key === 'paypal_secret') setPaypalSecret(typeof value === 'string' ? value : '');
@@ -351,6 +358,7 @@ export default function PaymentSettings() {
       const updates = [
         { key: 'stripe_enabled', value: JSON.stringify(stripeEnabled) },
         { key: 'allow_pay_in_person', value: JSON.stringify(allowPayInPerson) },
+        { key: 'booking_online_payment', value: JSON.stringify(bookingOnlinePayment) },
         { key: 'paypal_enabled', value: JSON.stringify(paypalEnabled) },
         { key: 'paypal_client_id', value: paypalClientId.trim() },
         { key: 'paypal_secret', value: paypalSecret.trim() },
@@ -577,6 +585,13 @@ export default function PaymentSettings() {
             </p>
           </div>
           <Switch checked={allowPayInPerson} onChange={setAllowPayInPerson} label={t.allowPayInShop} />
+        </div>
+        <div className="flex items-center justify-between gap-5 rounded-2xl bg-stone-900/[0.035] p-5">
+          <div>
+            <p className="text-sm font-medium text-[#1A1714]">{t.bookingOnlinePay}</p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-stone-500">{t.bookingOnlinePayHint}</p>
+          </div>
+          <Switch checked={bookingOnlinePayment} onChange={setBookingOnlinePayment} label={t.bookingOnlinePay} />
         </div>
       </section>
 
