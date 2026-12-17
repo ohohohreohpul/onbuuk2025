@@ -442,6 +442,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
   const [noShowFeeCents, setNoShowFeeCents] = useState<number>(0);
   const [lateCancelHours, setLateCancelHours] = useState<number>(24);
   const [repeatOffender, setRepeatOffender] = useState(false);
+  const [prepaymentOff, setPrepaymentOff] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal' | 'in_person'>('stripe');
   const [loading, setLoading] = useState(true);
   const [specialistName, setSpecialistName] = useState<string>('');
@@ -517,7 +518,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         .from('site_settings')
         .select('key, value')
         .eq('business_id', tenant.businessId)
-        .in('key', ['stripe_enabled', 'allow_pay_in_person', 'paypal_enabled', 'paypal_client_id']),
+        .in('key', ['stripe_enabled', 'allow_pay_in_person', 'paypal_enabled', 'paypal_client_id', 'booking_online_payment']),
       fetchCardPaymentsReady(tenant.businessId),
     ]);
 
@@ -561,6 +562,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
       let paypalIsEnabled = false;
       let paypalClientIdValue = '';
       let allowPayInPersonValue = false;
+      let bookingOnlinePaymentValue = true;
 
       data.forEach((setting) => {
         try {
@@ -569,6 +571,8 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
             stripeIsEnabled = enabled === 'true' || enabled === true;
           } else if (setting.key === 'allow_pay_in_person') {
             allowPayInPersonValue = enabled === 'true' || enabled === true;
+          } else if (setting.key === 'booking_online_payment') {
+            bookingOnlinePaymentValue = !(enabled === 'false' || enabled === false);
           } else if (setting.key === 'paypal_enabled') {
             paypalIsEnabled = enabled === 'true' || enabled === true;
           } else if (setting.key === 'paypal_client_id') {
@@ -583,6 +587,13 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
 
       // Card only when the shop's Stripe account can really charge.
       stripeIsEnabled = cardOffered(stripeIsEnabled, stripeReady);
+      // Shop books without prepayment: appointments are paid in the shop (vouchers keep online payment).
+      if (!bookingOnlinePaymentValue) {
+        stripeIsEnabled = false;
+        paypalIsEnabled = false;
+        allowPayInPersonValue = true;
+        setPrepaymentOff(true);
+      }
       setStripeEnabled(stripeIsEnabled);
       setPaypalEnabled(paypalIsEnabled);
       setPaypalClientId(paypalClientIdValue);
@@ -777,6 +788,9 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
       finalAmountCents: Number(updatedBooking.final_amount_cents || 0),
     };
   };
+
+  // A shop without online payment never asks for prepayment, not even after no-shows.
+  const mustPrepay = repeatOffender && !prepaymentOff;
 
   const isOnlinePayment = (selectedPaymentMethod === 'stripe' && stripeEnabled)
     || (selectedPaymentMethod === 'paypal' && paypalEnabled);
@@ -1452,7 +1466,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
                 </button>
               )}
 
-              {repeatOffender && (
+              {mustPrepay && (
                 <div className="w-full p-4 mb-3 border border-amber-200 bg-amber-50 rounded-lg text-left">
                   <p className="text-sm font-semibold text-amber-900">{t.prepaymentRequired}</p>
                   <p className="text-xs text-amber-800 mt-1 leading-relaxed">
@@ -1461,7 +1475,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
                 </div>
               )}
 
-              {allowPayInPerson && !repeatOffender && noShowFeeCents > 0 && stripeEnabled && (
+              {allowPayInPerson && !mustPrepay && noShowFeeCents > 0 && stripeEnabled && (
                 <button
                   onClick={() => setSelectedPaymentMethod('in_person')}
                   disabled={createdBookingId !== null}
@@ -1486,7 +1500,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
                 </button>
               )}
 
-              {allowPayInPerson && !repeatOffender && (noShowFeeCents === 0 || !stripeEnabled) && (
+              {allowPayInPerson && !mustPrepay && (noShowFeeCents === 0 || !stripeEnabled) && (
                 <button
                   onClick={() => setSelectedPaymentMethod('in_person')}
                   disabled={createdBookingId !== null}
