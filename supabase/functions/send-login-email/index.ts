@@ -21,6 +21,7 @@ const corsHeaders = {
 };
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const KINDS: LoginEmailKind[] = ["magiclink", "recovery"];
+const RETRY_DELAY_MS = 1500;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -84,7 +85,14 @@ Deno.serve(async (req: Request) => {
       logoUrl: agency.logo_url ?? null,
       color: agency.primary_color ?? "#1A1714",
     }, actionLink);
-    await sendWithSender(sender, { to: email, ...message });
+    // Mail servers sometimes refuse one connection; one more try before the app falls back.
+    try {
+      await sendWithSender(sender, { to: email, ...message });
+    } catch (firstError) {
+      console.error("send-login-email: first try failed, retrying:", firstError instanceof Error ? firstError.message : firstError);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      await sendWithSender(sender, { to: email, ...message });
+    }
     return json({ sent: true });
   } catch (error) {
     console.error("send-login-email failed:", error instanceof Error ? error.message : error);
