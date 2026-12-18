@@ -32,6 +32,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
 import HelpModal from './HelpModal';
 import AppLauncher from '../suite/AppLauncher';
+import PortalBackLink from '../suite/PortalBackLink';
 import PlanNotice from './billing/PlanNotice';
 import MobileTabBar, { type TabItem } from './MobileTabBar';
 import { useBilling } from './billing/useBilling';
@@ -249,6 +250,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                 )}
               </div>
             </div>
+            <PortalBackLink />
             <div className="mb-3">
               <AppLauncher current={currentApp} tone="dark" variant="bar" />
             </div>

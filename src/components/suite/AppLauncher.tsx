@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import type { AppKey } from '../../lib/suite/apps';
 import { useSuiteApps } from '../../lib/suite/useSuiteApps';
@@ -45,11 +46,15 @@ function CurrentAppIcon({ appKey }: { appKey: AppKey }) {
 
 /** The 9-dot grid: every app of the suite this person may open (like a workspace launcher). */
 export default function AppLauncher({ current, tone = 'light', align = 'left', variant = 'icon' }: AppLauncherProps) {
-  const apps = useSuiteApps();
+  const allApps = useSuiteApps();
+  // The partner portal is one level up (all clients), not an app beside the shop's apps:
+  // it is the link at the bottom of the panel, never a tile.
+  const apps = allApps.filter((app) => app.audience === 'shop');
+  const portal = allApps.find((app) => app.audience === 'agency');
 
   useEffect(() => {
-    apps.forEach((app) => warmUpApp(app.key));
-  }, [apps]);
+    allApps.forEach((app) => warmUpApp(app.key));
+  }, [allApps]);
   const { t } = useAdminText(APP_LAUNCHER_TEXT);
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -92,7 +97,7 @@ export default function AppLauncher({ current, tone = 'light', align = 'left', v
     };
   }, [isOpen]);
 
-  if (apps.length < MIN_APPS_FOR_LAUNCHER) return null;
+  if (apps.length < MIN_APPS_FOR_LAUNCHER && !portal) return null;
 
   const buttonTone = tone === 'dark'
     ? 'text-white/70 hover:bg-white/10 hover:text-white'
@@ -161,6 +166,16 @@ export default function AppLauncher({ current, tone = 'light', align = 'left', v
               );
             })}
           </ul>
+          {portal && (
+            <a
+              href={portal.href}
+              onClick={() => setIsOpen(false)}
+              className="mt-2 flex items-center gap-2 rounded-xl border-t border-stone-900/[0.06] px-2 pb-1 pt-3 text-[13px] font-medium text-stone-600 transition-colors hover:text-[#1A1714] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/70"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" strokeWidth={1.8} />
+              {t.backToPortal}
+            </a>
+          )}
         </div>,
         document.body,
       )}
