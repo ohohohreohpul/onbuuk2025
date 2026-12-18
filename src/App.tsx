@@ -35,6 +35,7 @@ if (/^\/(admin|staff)(\/|$)/.test(window.location.pathname)) {
 }
 const SuperAdmin = lazy(() => import('./components/admin/SuperAdmin'));
 const AgencyPortal = lazy(() => import('./components/agency/AgencyPortal'));
+const PublicQuotePage = lazy(() => import('./components/agency/selling/PublicQuotePage'));
 const CancelBooking = lazy(() => import('./components/CancelBooking'));
 const ApproveBooking = lazy(() => import('./components/ApproveBooking'));
 const BookingSuccess = lazy(() => import('./components/BookingSuccess'));
@@ -58,7 +59,7 @@ type Step = 'welcome' | 'service' | 'duration' | 'addons' | 'specialist' | 'date
 const isPasswordLinkHash = (hash: string): boolean =>
   ['type=recovery', 'type=magiclink', 'type=invite'].some((type) => hash.includes(type));
 
-type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking' | 'legal';
+type AppMode = 'landing' | 'login' | 'booking' | 'admin' | 'agency' | 'staff' | 'superadmin' | 'register' | 'signup' | 'signup-success' | 'cancel' | 'customer' | 'accept-invite' | 'forgot-password' | 'reset-password' | 'booking-success' | 'gift-card-success' | 'payment-cancelled' | 'approve-booking' | 'legal' | 'quote';
 
 const SHOP_TEAM_MODES: Record<string, AppMode> = {
   '/admin': 'admin', '/staff': 'staff', '/login': 'login', '/forgot-password': 'forgot-password', '/accept-invite': 'accept-invite',
@@ -123,6 +124,8 @@ function AppContent() {
       return 'login';
     }
 
+    // A customer opens an agency's quote from its email (white label, no login).
+    if (path === '/offer') return 'quote';
     if (path === '/approve-booking') return 'approve-booking';
     if (path === '/superadmin' || path.endsWith('/superadmin')) return 'superadmin';
     if (path === '/admin' || path.endsWith('/admin')) return 'admin';
@@ -229,6 +232,10 @@ function AppContent() {
 
   if (appMode === 'agency') {
     return <AgencyPortal />;
+  }
+
+  if (appMode === 'quote') {
+    return <PublicQuotePage />;
   }
 
   if (appMode === 'landing') {

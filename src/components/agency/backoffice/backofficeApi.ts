@@ -34,7 +34,7 @@ export async function setClientStatus(businessId: string, status: ClientStatus):
   if (error) throw rpcError(error, 'Could not change the status.');
 }
 
-async function sendStandardLoginLink(email: string): Promise<void> {
+export async function sendStandardLoginLink(email: string): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: true, emailRedirectTo: authReturnUrl('/reset-password') },

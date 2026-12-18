@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Landmark, LogOut, Mail, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Landmark, Mail, Palette, Plus, Store } from 'lucide-react';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -23,6 +23,8 @@ import InvoiceSettingsModal from './billing/InvoiceSettingsModal';
 import { useAgencyBilling } from './billing/useAgencyBilling';
 import { useBillingText } from './billing/useBillingText';
 import AppPreloader from '../ui/AppPreloader';
+import PortalHeader from './PortalHeader';
+import SalesSection from './selling/SalesSection';
 
 export default function AgencyPortal() {
   return (
@@ -76,7 +78,8 @@ function AgencyPortalPage() {
           return;
         }
         setMembership(first);
-        await reload(first.id);
+        // Sales logins only sell: they don't load (and may not read) the customer overview.
+        if (first.role !== 'sales') await reload(first.id);
         setState('ready');
       } catch (loadError) {
         console.error('Could not load the agency portal:', loadError);
@@ -114,6 +117,19 @@ function AgencyPortalPage() {
 
   if (state === 'loading') return <AppPreloader label={t.loading} />;
 
+  if (state === 'ready' && membership?.role === 'sales') {
+    return (
+      <div className="min-h-screen bg-[#F6F3EE]" style={{ ['--brand' as string]: membership.primary_color }}>
+        <PortalHeader name={membership.name} logoUrl={membership.logo_url} color={membership.primary_color} portalLabel={t.portal}
+          signOutLabel={t.signOut} onSignOut={signOut} />
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-6 sm:pt-4">
+          <SalesSection agencyId={membership.id} isOwner={false}
+            canWork={membership.status === 'active' || membership.status === 'past_due'} />
+        </main>
+      </div>
+    );
+  }
+
   if (state !== 'ready' || !overview || !membership) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F6F3EE] px-4">
@@ -135,33 +151,7 @@ function AgencyPortalPage() {
 
   return (
     <div className="min-h-screen bg-[#F6F3EE]" style={{ ['--brand' as string]: agency.primary_color }}>
-      <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#F6F3EE]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          {agency.logo_url ? (
-            // The agency's own logo (any shape) replaces its typed name.
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <img src={agency.logo_url} alt={agency.name} className="h-8 w-auto max-w-[180px] object-contain" />
-              <span className="hidden h-5 w-px bg-stone-300 sm:block" aria-hidden="true" />
-              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400 sm:block">{t.portal}</p>
-            </div>
-          ) : (
-            <>
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: agency.primary_color }}>
-                {agency.name.slice(0, 2).toUpperCase()}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#1A1714]">{agency.name}</p>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">{t.portal}</p>
-              </div>
-            </>
-          )}
-          <button type="button" onClick={signOut}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200 bg-white/70 px-3.5 text-sm font-medium text-stone-600 transition hover:border-stone-300 hover:bg-white hover:text-[#1A1714] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400">
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>{t.signOut}</span>
-          </button>
-        </div>
-      </header>
+      <PortalHeader name={agency.name} logoUrl={agency.logo_url} color={agency.primary_color} portalLabel={t.portal} signOutLabel={t.signOut} onSignOut={signOut} />
 
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         {agency.status !== 'active' && (
@@ -215,6 +205,8 @@ function AgencyPortalPage() {
             <ClientList clients={visibleClients} brandColor={agency.primary_color} onEdit={(client) => setDialog({ kind: 'client', clientId: client.id })} />
           )}
         </section>
+
+        <SalesSection agencyId={agency.id} isOwner={isOwner} canWork={canWork} />
 
         <InvoicesSection agencyId={agency.id} clients={clients} billing={billing} isOwner={isOwner} canWork={canWork}
           onOpenSettings={() => setDialog({ kind: 'invoiceSettings' })} />
