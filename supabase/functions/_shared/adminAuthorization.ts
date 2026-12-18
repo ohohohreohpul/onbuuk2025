@@ -103,6 +103,8 @@ async function findAgencyAdminForShop(
     .eq("agency_id", business.agency_id)
     .eq("auth_user_id", userId)
     .eq("is_active", true)
+    // The sales role sells (quotes, pipeline) but never runs client shops.
+    .in("role", ["owner", "staff"])
     .in("agencies.status", ["active", "past_due"])
     .maybeSingle();
   if (memberError) throw new Error(`Could not check agency access: ${memberError.message}`);

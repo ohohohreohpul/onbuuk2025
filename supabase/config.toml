@@ -347,3 +347,10 @@ verify_jwt = false
 [functions.send-login-email]
 # Public: login page on an agency address (checks host, recipient and rate itself).
 verify_jwt = false
+
+# Agency selling: own auth checks inside (team login, or the quote link token for customers).
+[functions.agency-quote]
+verify_jwt = false
+
+[functions.agency-stripe-connect]
+verify_jwt = false

@@ -7,7 +7,7 @@ export interface MyAgency {
   id: string;
   name: string;
   slug: string;
-  role: 'owner' | 'staff';
+  role: 'owner' | 'staff' | 'sales';
   status: 'active' | 'past_due' | 'paused' | 'cancelled';
   logo_url: string | null;
   primary_color: string;
