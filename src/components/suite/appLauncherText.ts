@@ -1,13 +1,16 @@
 import type { Translations } from '../../lib/bookingLanguage';
 import type { AppKey } from '../../lib/suite/apps';
 
-type LauncherText = Record<'open' | 'title' | `app_${AppKey}` | `hint_${AppKey}`, string>;
+type LauncherText = Record<'open' | 'title' | 'portal' | 'backToPortal' | 'clientLabel' | `app_${AppKey}` | `hint_${AppKey}`, string>;
 
 /** Neutral app names: white-label agencies show them under their own brand. */
 export const APP_LAUNCHER_TEXT: Translations<LauncherText> = {
   de: {
     open: 'Apps öffnen',
     title: 'Apps',
+    portal: 'Partner-Portal',
+    backToPortal: 'Zurück zum Partner-Portal',
+    clientLabel: 'Kunde',
     app_booking: 'Buchungen & Gutscheine',
     hint_booking: 'Kalender, Kunden, Verkauf',
     app_invoices: 'E-Rechnung',
@@ -20,6 +23,9 @@ export const APP_LAUNCHER_TEXT: Translations<LauncherText> = {
   en: {
     open: 'Open apps',
     title: 'Apps',
+    portal: 'Partner portal',
+    backToPortal: 'Back to partner portal',
+    clientLabel: 'Client',
     app_booking: 'Bookings & vouchers',
     hint_booking: 'Calendar, customers, sales',
     app_invoices: 'E-invoicing',
@@ -32,6 +38,9 @@ export const APP_LAUNCHER_TEXT: Translations<LauncherText> = {
   th: {
     open: 'เปิดแอป',
     title: 'แอป',
+    portal: 'พอร์ทัลพาร์ทเนอร์',
+    backToPortal: 'กลับไปพอร์ทัลพาร์ทเนอร์',
+    clientLabel: 'ลูกค้า',
     app_booking: 'การจองและบัตรกำนัล',
     hint_booking: 'ปฏิทิน ลูกค้า การขาย',
     app_invoices: 'ใบแจ้งหนี้อิเล็กทรอนิกส์',
