@@ -27,6 +27,8 @@ const REQUIRED_STATUS: Record<NotificationEvent, string[]> = {
   booking_cancelled: ["cancelled"],
   owner_new_booking: ["pending", "confirmed"],
   owner_booking_cancelled: ["cancelled"],
+  // Sent whenever the counter gives a voucher back, whatever the booking's status.
+  voucher_returned: ["pending", "confirmed", "completed", "cancelled"],
 };
 
 const hhmm = (time: string) => time.slice(0, 5);

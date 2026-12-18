@@ -11,6 +11,7 @@ import QuickPay from './QuickPay';
 import RecordPaymentModal from './RecordPaymentModal';
 import PaymentSummary from './PaymentSummary';
 import StaffNoteEditor from './StaffNoteEditor';
+import BookingVoucherDecision from './BookingVoucherDecision';
 import { markBookingNoShow, setBookingStatus } from './bookingActions';
 import { openCentsOf, stepOf } from './bookingSteps';
 import type { BookingPayment, PaymentMethod } from './paymentMethods';
@@ -174,6 +175,9 @@ export default function BookingTaskModal({ bookingId, onClose, onChanged, moreAc
           {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           {!booking && !error && <Loader2 className="mx-auto h-5 w-5 animate-spin text-stone-400" />}
           {booking && isCancelled && <p className="rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">{t.cancelled}</p>}
+          {booking && isCancelled && (
+            <BookingVoucherDecision bookingId={booking.id} isNoShow={Boolean(booking.no_show)} onChanged={() => { load(); onChanged(); }} />
+          )}
 
           {booking && !isCancelled && step !== null && (
             <>

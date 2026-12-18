@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { adminAuth } from '../../lib/adminAuth';
 import { executeWithTimeout } from '../../lib/queryUtils';
-import { AlertCircle, CalendarX2, UserX, Banknote, Repeat2, ArrowRight, Sparkles, Clock3, Undo2, Loader2 } from 'lucide-react';
+import { AlertCircle, CalendarX2, UserX, Banknote, Repeat2, ArrowRight, Sparkles, Clock3, Undo2, Loader2, Gift } from 'lucide-react';
 import { useCurrency } from '../../lib/currencyContext';
 import { createUnpaidNoShowFees, type UnbilledNoShow } from '../../lib/noShowFees';
 import { REGULAR_MIN_VISITS, fetchCustomerStatsForBusiness } from '../../lib/customerStats';
 import { useAdminText } from '../../lib/adminLanguage';
 import { fillText, Translations } from '../../lib/bookingLanguage';
+import BookingTaskModal from './bookings/BookingTaskModal';
 
-type ActionId = 'refill' | 'unpaid-fees' | 'unbilled-no-shows' | 'no-shows' | 'pending' | 'lapsed' | 'first-timers';
+type ActionId = 'voucher-decisions' | 'refill' | 'unpaid-fees' | 'unbilled-no-shows' | 'no-shows' | 'pending' | 'lapsed' | 'first-timers';
 
 interface ActionItem {
   id: ActionId;
@@ -20,6 +21,8 @@ interface ActionItem {
   signature: string;
   recoverableValue: number;
   unbilledNoShows?: UnbilledNoShow[];
+  /** Booking to open in its popup (voucher decisions). */
+  bookingId?: string;
 }
 
 type ActionText = {
@@ -28,6 +31,7 @@ type ActionText = {
   unbilledOne: string; unbilledMany: string; unbilledDetail: string; unbilledAction: string;
   noPolicyOne: string; noPolicyMany: string; noPolicyDetail: string; noPolicyAction: string;
   pendingOne: string; pendingMany: string; pendingDetail: string; pendingAction: string;
+  voucherOne: string; voucherMany: string; voucherDetail: string; voucherAction: string;
   lapsedOne: string; lapsedMany: string; lapsedDetail: string;
   firstOne: string; firstMany: string; firstDetail: string; viewCustomers: string;
   allClear: string; allClearDetail: string; lastHidden: string; hidden: string; undo: string;
@@ -54,6 +58,8 @@ const TEXT: Translations<ActionText> = {
     pendingOne: '{count} upcoming booking awaiting confirmation', pendingMany: '{count} upcoming bookings awaiting confirmation',
     pendingDetail: "Confirm them so customers don't wonder whether they're booked.",
     pendingAction: 'Confirm now',
+    voucherOne: '{count} cancelled appointment paid with a voucher', voucherMany: '{count} cancelled appointments paid with a voucher',
+    voucherDetail: 'Vouchers worth {amount}: decide whether they are given back or stay used.', voucherAction: 'Decide',
     lapsedOne: "{count} regular client hasn't been in for 30+ days", lapsedMany: "{count} regular clients haven't been in for 30+ days",
     lapsedDetail: 'They know the service and loved it. A short "we miss you" usually brings them back.',
     firstOne: "{count} first-time client hasn't rebooked", firstMany: "{count} first-time clients haven't rebooked",
@@ -86,6 +92,8 @@ const TEXT: Translations<ActionText> = {
     pendingOne: '{count} kommende Buchung wartet auf Bestätigung', pendingMany: '{count} kommende Buchungen warten auf Bestätigung',
     pendingDetail: 'Jetzt bestätigen, damit Kunden sicher wissen, dass ihr Termin steht.',
     pendingAction: 'Jetzt bestätigen',
+    voucherOne: '{count} abgesagter Termin mit Gutschein', voucherMany: '{count} abgesagte Termine mit Gutschein',
+    voucherDetail: 'Gutscheine über {amount}: entscheiden, ob sie zurückgegeben werden oder eingelöst bleiben.', voucherAction: 'Entscheiden',
     lapsedOne: '{count} Stammkunde seit über 30 Tagen nicht da', lapsedMany: '{count} Stammkunden seit über 30 Tagen nicht da',
     lapsedDetail: 'Sie kennen und schätzen die Leistung. Ein kurzes „Wir vermissen Sie“ bringt sie meist zurück.',
     firstOne: '{count} Erstkunde hat nicht wieder gebucht', firstMany: '{count} Erstkunden haben nicht wieder gebucht',
@@ -118,6 +126,8 @@ const TEXT: Translations<ActionText> = {
     pendingOne: 'การจองที่กำลังจะมาถึง {count} รายการรอยืนยัน', pendingMany: 'การจองที่กำลังจะมาถึง {count} รายการรอยืนยัน',
     pendingDetail: 'ยืนยันการจองเพื่อให้ลูกค้ามั่นใจว่าจองสำเร็จแล้ว',
     pendingAction: 'ยืนยันเลย',
+    voucherOne: 'นัดที่ยกเลิกและใช้บัตรกำนัล {count} รายการ', voucherMany: 'นัดที่ยกเลิกและใช้บัตรกำนัล {count} รายการ',
+    voucherDetail: 'บัตรกำนัลมูลค่า {amount}: ตัดสินใจว่าจะคืนบัตรหรือถือว่าใช้แล้ว', voucherAction: 'ตัดสินใจ',
     lapsedOne: 'ลูกค้าประจำ {count} คนไม่ได้มาเกิน 30 วัน', lapsedMany: 'ลูกค้าประจำ {count} คนไม่ได้มาเกิน 30 วัน',
     lapsedDetail: 'พวกเขารู้จักและชอบบริการของร้านอยู่แล้ว ข้อความสั้น ๆ ว่า "คิดถึงนะ" มักทำให้กลับมา',
     firstOne: 'ลูกค้าใหม่ {count} คนยังไม่จองอีก', firstMany: 'ลูกค้าใหม่ {count} คนยังไม่จองอีก',
@@ -147,6 +157,8 @@ function describeItem(item: ActionItem, t: ActionText, formatPrice: (cents: numb
   const values = { count: item.count, amount: formatPrice(item.amount) };
   const pick = (one: string, many: string) => fillText(isOne ? one : many, values);
   switch (item.id) {
+    case 'voucher-decisions':
+      return { title: pick(t.voucherOne, t.voucherMany), detail: fillText(t.voucherDetail, values), actionLabel: t.voucherAction };
     case 'refill':
       return { title: pick(t.refillOne, t.refillMany), detail: pick(t.refillDetailOne, t.refillDetailMany), actionLabel: t.refillAction };
     case 'unpaid-fees':
@@ -240,6 +252,7 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
   const [snoozingId, setSnoozingId] = useState<string | null>(null);
   const [lastSnoozed, setLastSnoozed] = useState<ActionItem | null>(null);
   const [billingError, setBillingError] = useState<string | null>(null);
+  const [openBookingId, setOpenBookingId] = useState<string | null>(null);
 
   useEffect(() => {
     computeActions();
@@ -263,7 +276,7 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
     const d30 = daysAgo(LAPSED_AFTER_DAYS);
 
     try {
-      const [cancelledRes, noShowRes, unpaidFeesRes, repeatRes, pendingUpRes, snoozesRes] = await Promise.all([
+      const [cancelledRes, noShowRes, unpaidFeesRes, repeatRes, pendingUpRes, snoozesRes, voucherRes] = await Promise.all([
         executeWithTimeout(
           supabase.from('bookings')
             .select('id, booking_date, service_durations(price_cents)')
@@ -300,9 +313,26 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
             .eq('business_id', businessId),
           { timeout: 8000 }
         ),
+        executeWithTimeout(supabase.rpc('get_open_voucher_decisions'), { timeout: 8000 }),
       ]);
 
       const actions: ActionItem[] = [];
+
+      // 0. Cancelled appointments paid with a voucher: give it back or keep it?
+      if (voucherRes.error) console.error('Could not load open voucher decisions:', voucherRes.error);
+      const voucherDecisions = (voucherRes.data || []) as { booking_id: string; amount_cents: number }[];
+      if (voucherDecisions.length > 0) {
+        actions.push({
+          id: 'voucher-decisions',
+          count: voucherDecisions.length,
+          amount: voucherDecisions.reduce((sum, row) => sum + Number(row.amount_cents || 0), 0),
+          targetView: 'bookings',
+          tint: 'amber',
+          signature: makeSignature(voucherDecisions.map((row) => row.booking_id)),
+          recoverableValue: 0,
+          bookingId: voucherDecisions[0].booking_id,
+        });
+      }
 
       // 1. Cancellations that could be refilled
       const cancellations = (cancelledRes.data || []) as unknown as BookingActionRow[];
@@ -467,6 +497,10 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
   };
 
   const runAction = async (item: ActionItem) => {
+    if (item.bookingId) {
+      setOpenBookingId(item.bookingId);
+      return;
+    }
     const businessId = adminUser?.business_id;
     if (!item.unbilledNoShows || !businessId) {
       onNavigate(item.targetView);
@@ -516,8 +550,15 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
     );
   }
 
+  // The voucher popup stays open after the last decision, so the list behind can refresh first.
+  const popup = openBookingId ? (
+    <BookingTaskModal bookingId={openBookingId} onClose={() => setOpenBookingId(null)} onChanged={computeActions} />
+  ) : null;
+
   if (items.length === 0) {
     return (
+      <>
+      {popup}
       <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white/70 shadow-[0_2px_16px_rgba(26,23,20,0.05)] backdrop-blur-xl">
         <div className="flex items-center gap-3 p-5">
           <div className="w-9 h-9 rounded-xl bg-[#F0EDE8] flex items-center justify-center">
@@ -538,10 +579,12 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
           </div>
         )}
       </div>
+      </>
     );
   }
 
   const iconFor = (id: ActionId) => {
+    if (id === 'voucher-decisions') return Gift;
     if (id === 'refill') return CalendarX2;
     if (id === 'unpaid-fees') return Banknote;
     if (id === 'no-shows') return AlertCircle;
@@ -552,6 +595,8 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
   };
 
   return (
+    <>
+    {popup}
     <div className="bg-white/70 backdrop-blur-xl border border-stone-200/70 rounded-2xl shadow-[0_2px_16px_rgba(26,23,20,0.05)] overflow-hidden">
       <div className="px-5 pt-5 pb-3 flex items-center justify-between">
         <div>
@@ -631,5 +676,6 @@ export default function ActionCentre({ onNavigate, refreshKey }: ActionCentrePro
         </div>
       )}
     </div>
+    </>
   );
 }

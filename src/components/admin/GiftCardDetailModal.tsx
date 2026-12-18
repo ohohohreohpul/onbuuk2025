@@ -8,6 +8,7 @@ import { useTenant } from '../../lib/tenantContext';
 import { downloadGiftCardPDF, getGiftCardPDFBase64 } from '../../lib/giftCardPdfGenerator';
 import { useAdminText } from '../../lib/adminLanguage';
 import { fillText, Translations } from '../../lib/bookingLanguage';
+import VoucherReturnDialog from './bookings/VoucherReturnDialog';
 
 type DetailText = {
   emailsSaved: string; emailsSaveFailed: string; addBuyerEmail: string; addRecipientEmail: string; addAnyEmail: string;
@@ -24,7 +25,7 @@ type DetailText = {
   noTransactions: string; visitOne: string; visitMany: string; deleting: string; deleteCard: string; close: string;
   statusActive: string; statusFullyRedeemed: string; statusExpired: string; statusCancelled: string; statusPendingPayment: string;
   txnPurchase: string; txnRedemption: string; txnRefund: string; txnVoid: string; txnUndo: string; txnReactivate: string; undo: string; undoneMark: string; undoConfirm: string; undoDone: string; undoFailed: string;
-  reservedFor: string; apptCancelled: string; apptNoShow: string; giveBack: string; giveBackReason: string; giveBackFailed: string;
+  reservedFor: string; apptCancelled: string; apptNoShow: string; giveBack: string; giveBackFailed: string;
   reactivate: string; reactivateReason: string; reactivateFailed: string;
   redeemVisit: string; redeemVisitConfirm: string; visitRedeemed: string; visitRedeemFailed: string;
   voidCard: string; voiding: string; voidReason: string; voidFailed: string; voidedNote: string;
@@ -60,7 +61,7 @@ const TEXT: Translations<DetailText> = {
     notPaid: 'Not paid yet', notPaidHint: 'The voucher becomes valid once it is paid.', paidWith: 'Paid with:', cash: 'Paid cash', card: 'Paid by card', payFailed: 'Could not save the payment.', validUntil: 'Valid until', of: 'of {amount}',
     statusActive: 'Active', statusFullyRedeemed: 'Fully redeemed', statusExpired: 'Expired', statusCancelled: 'Cancelled',
     statusPendingPayment: 'Awaiting payment', txnPurchase: 'Purchase', txnRedemption: 'Redemption', txnRefund: 'Refund', txnVoid: 'Made invalid', txnUndo: 'Redemption undone', txnReactivate: 'Valid again', undo: 'Undo', undoneMark: 'undone', undoConfirm: 'Undo this redemption? The visit is given back to voucher {code}.', undoDone: 'Undone. Visits left: {count}.', undoFailed: 'Could not undo: {reason}',
-    reservedFor: 'Reserved · appointment {date}', apptCancelled: 'Appointment cancelled', apptNoShow: 'No-show · stays used', giveBack: 'Give back', giveBackReason: 'Why does voucher {code} get this back? (e.g. cancelled in time, emergency)\nThe value or visit is usable again until the original expiry date.', giveBackFailed: 'Could not give it back: {reason}',
+    reservedFor: 'Reserved · appointment {date}', apptCancelled: 'Appointment cancelled', apptNoShow: 'No-show · stays used', giveBack: 'Give back', giveBackFailed: 'Could not give it back: {reason}',
     reactivate: 'Make voucher valid again', reactivateReason: 'Why is voucher {code} valid again? (e.g. made invalid by mistake)', reactivateFailed: 'Could not make the voucher valid: {reason}',
     redeemVisit: 'Redeem 1 visit', redeemVisitConfirm: 'Redeem 1 visit of voucher {code} now?', visitRedeemed: '1 visit redeemed. Visits left: {count}.', visitRedeemFailed: 'Could not redeem: {reason}',
     voidCard: 'Make voucher invalid', voiding: 'Saving…', voidReason: 'Why is voucher {code} made invalid? (e.g. used in the shop, issued by mistake)\nIt stays in the list as “Cancelled” and can no longer be used.', voidFailed: 'Could not make the voucher invalid.', voidedNote: 'This voucher is invalid and can no longer be used. It stays in the list for your records.',
@@ -95,7 +96,7 @@ const TEXT: Translations<DetailText> = {
     notPaid: 'Noch nicht bezahlt', notPaidHint: 'Der Gutschein ist nach der Zahlung gültig.', paidWith: 'Bezahlt mit:', cash: 'Bar bezahlt', card: 'Mit Karte bezahlt', payFailed: 'Zahlung konnte nicht gespeichert werden.', validUntil: 'Gültig bis', of: 'von {amount}',
     statusActive: 'Aktiv', statusFullyRedeemed: 'Vollständig eingelöst', statusExpired: 'Abgelaufen', statusCancelled: 'Storniert',
     statusPendingPayment: 'Zahlung offen', txnPurchase: 'Kauf', txnRedemption: 'Einlösung', txnRefund: 'Erstattung', txnVoid: 'Ungültig gemacht', txnUndo: 'Einlösung rückgängig', txnReactivate: 'Wieder gültig', undo: 'Rückgängig', undoneMark: 'rückgängig gemacht', undoConfirm: 'Diese Einlösung rückgängig machen? Gutschein {code} bekommt den Besuch zurück.', undoDone: 'Rückgängig gemacht. Noch übrig: {count}.', undoFailed: 'Rückgängig nicht möglich: {reason}',
-    reservedFor: 'Reserviert · Termin {date}', apptCancelled: 'Termin abgesagt', apptNoShow: 'Nicht erschienen · bleibt eingelöst', giveBack: 'Zurückgeben', giveBackReason: 'Warum bekommt Gutschein {code} das zurück? (z. B. rechtzeitig abgesagt, Notfall)\nWert bzw. Besuch ist danach wieder nutzbar bis zum ursprünglichen Ablaufdatum.', giveBackFailed: 'Zurückgeben nicht möglich: {reason}',
+    reservedFor: 'Reserviert · Termin {date}', apptCancelled: 'Termin abgesagt', apptNoShow: 'Nicht erschienen · bleibt eingelöst', giveBack: 'Zurückgeben', giveBackFailed: 'Zurückgeben nicht möglich: {reason}',
     reactivate: 'Gutschein wieder gültig machen', reactivateReason: 'Warum ist Gutschein {code} wieder gültig? (z. B. versehentlich ungültig gemacht)', reactivateFailed: 'Gutschein konnte nicht wieder gültig gemacht werden: {reason}',
     redeemVisit: '1 Besuch einlösen', redeemVisitConfirm: 'Jetzt 1 Besuch von Gutschein {code} einlösen?', visitRedeemed: '1 Besuch eingelöst. Noch übrig: {count}.', visitRedeemFailed: 'Einlösen nicht möglich: {reason}',
     voidCard: 'Gutschein ungültig machen', voiding: 'Wird gespeichert…', voidReason: 'Warum wird Gutschein {code} ungültig? (z. B. im Laden eingelöst, versehentlich angelegt)\nEr bleibt als „Storniert“ in der Liste und kann nicht mehr benutzt werden.', voidFailed: 'Gutschein konnte nicht ungültig gemacht werden.', voidedNote: 'Dieser Gutschein ist ungültig und kann nicht mehr benutzt werden. Er bleibt zur Nachweisführung in der Liste.',
@@ -127,7 +128,7 @@ const TEXT: Translations<DetailText> = {
     notPaid: 'ยังไม่ชำระ', notPaidHint: 'บัตรจะใช้ได้หลังชำระเงิน', paidWith: 'ชำระด้วย:', cash: 'ชำระเงินสดแล้ว', card: 'ชำระด้วยบัตรแล้ว', payFailed: 'บันทึกการชำระเงินไม่สำเร็จ', validUntil: 'ใช้ได้ถึง', of: 'จาก {amount}',
     statusActive: 'ใช้งานได้', statusFullyRedeemed: 'ใช้ครบแล้ว', statusExpired: 'หมดอายุ', statusCancelled: 'ยกเลิกแล้ว',
     statusPendingPayment: 'รอชำระเงิน', txnPurchase: 'ซื้อ', txnRedemption: 'ใช้บัตร', txnRefund: 'คืนเงิน', txnVoid: 'ทำให้ใช้ไม่ได้', txnUndo: 'ยกเลิกการใช้บัตร', txnReactivate: 'ใช้ได้อีกครั้ง', undo: 'ย้อนกลับ', undoneMark: 'ย้อนกลับแล้ว', undoConfirm: 'ย้อนกลับการใช้บัตรนี้? บัตร {code} จะได้ครั้งคืน', undoDone: 'ย้อนกลับแล้ว เหลือ {count} ครั้ง', undoFailed: 'ย้อนกลับไม่ได้: {reason}',
-    reservedFor: 'จองไว้ · นัด {date}', apptCancelled: 'ยกเลิกนัดแล้ว', apptNoShow: 'ไม่มาตามนัด · ถือว่าใช้แล้ว', giveBack: 'คืนบัตร', giveBackReason: 'ทำไมจึงคืนให้บัตร {code}? (เช่น ยกเลิกล่วงหน้า, เหตุฉุกเฉิน)\nมูลค่าหรือจำนวนครั้งจะใช้ได้อีกจนถึงวันหมดอายุเดิม', giveBackFailed: 'คืนบัตรไม่ได้: {reason}',
+    reservedFor: 'จองไว้ · นัด {date}', apptCancelled: 'ยกเลิกนัดแล้ว', apptNoShow: 'ไม่มาตามนัด · ถือว่าใช้แล้ว', giveBack: 'คืนบัตร', giveBackFailed: 'คืนบัตรไม่ได้: {reason}',
     reactivate: 'ทำให้บัตรใช้ได้อีกครั้ง', reactivateReason: 'ทำไมบัตร {code} ถึงใช้ได้อีก? (เช่น กดผิด)', reactivateFailed: 'ทำให้บัตรใช้ได้อีกครั้งไม่สำเร็จ: {reason}',
     redeemVisit: 'ใช้ 1 ครั้ง', redeemVisitConfirm: 'ใช้บัตร {code} 1 ครั้งตอนนี้?', visitRedeemed: 'ใช้ไป 1 ครั้งแล้ว เหลือ {count} ครั้ง', visitRedeemFailed: 'ใช้บัตรไม่ได้: {reason}',
     voidCard: 'ทำให้บัตรใช้ไม่ได้', voiding: 'กำลังบันทึก…', voidReason: 'ทำไมบัตร {code} ถึงใช้ไม่ได้? (เช่น ใช้ที่ร้านแล้ว, สร้างผิด)\nบัตรจะยังอยู่ในรายการเป็น “ยกเลิกแล้ว” และใช้ไม่ได้อีก', voidFailed: 'ทำให้บัตรใช้ไม่ได้ไม่สำเร็จ', voidedNote: 'บัตรนี้ใช้ไม่ได้แล้ว แต่ยังเก็บไว้ในรายการเป็นหลักฐาน',
@@ -222,6 +223,7 @@ export function GiftCardDetailModal({
   const { t, locale } = useAdminText(TEXT);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [bookings, setBookings] = useState<Record<string, BookingInfo>>({});
+  const [returningTxn, setReturningTxn] = useState<Transaction | null>(null);
   const [loading, setLoading] = useState(true);
   const [redeeming, setRedeeming] = useState(false);
   const [redeemAmount, setRedeemAmount] = useState('');
@@ -511,17 +513,17 @@ export function GiftCardDetailModal({
   };
 
   /** Cancelled in time or a good reason: the voucher gets the value/visit back (original expiry). */
-  const handleGiveBack = async (txn: Transaction) => {
-    const reason = window.prompt(fillText(t.giveBackReason, { code: giftCard.code }));
-    if (reason === null || !reason.trim()) return;
+  const handleGiveBack = async (reason: string) => {
+    if (!returningTxn) return;
     setRedeeming(true);
-    const { error } = await supabase.rpc('return_booking_voucher', { p_transaction_id: txn.id, p_reason: reason.trim() });
+    const { error } = await supabase.rpc('return_booking_voucher', { p_transaction_id: returningTxn.id, p_reason: reason });
     setRedeeming(false);
     if (error) {
       console.error('Could not give the voucher back:', error);
       alert(fillText(t.giveBackFailed, { reason: error.message }));
       return;
     }
+    setReturningTxn(null);
     onUpdate();
     onClose();
   };
@@ -780,7 +782,7 @@ export function GiftCardDetailModal({
                               {state === 'reserved' ? fillText(t.reservedFor, { date: formatAppointment(booking) }) : state === 'cancelled' ? t.apptCancelled : t.apptNoShow}
                             </span>
                             {giftCard.status !== 'cancelled' && (
-                              <button type="button" onClick={() => handleGiveBack(txn)} disabled={redeeming} className="text-xs font-medium text-stone-600 underline underline-offset-2 hover:text-[#1A1714]">{t.giveBack}</button>
+                              <button type="button" onClick={() => setReturningTxn(txn)} disabled={redeeming} className="text-xs font-medium text-stone-600 underline underline-offset-2 hover:text-[#1A1714]">{t.giveBack}</button>
                             )}
                           </div>
                         );
@@ -804,6 +806,9 @@ export function GiftCardDetailModal({
           )}
         </div>
       </div>
+      {returningTxn && (
+        <VoucherReturnDialog code={giftCard.code} busy={redeeming} onCancel={() => setReturningTxn(null)} onConfirm={handleGiveBack} />
+      )}
     </div>
   );
 }
