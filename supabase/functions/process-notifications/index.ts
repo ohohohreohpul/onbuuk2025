@@ -13,6 +13,9 @@ import { decideSend } from "../_shared/notificationRules.ts";
 import { confirmNewsletterUrl } from "../_shared/newsletterLinks.ts";
 import { renderNewsletterConfirmEmail, type NewsletterLanguage } from "../_shared/newsletterConfirmEmail.ts";
 import { loadShopSender } from "../_shared/shopSender.ts";
+import {
+  injectVoucherNote, loadBookingVouchers, loadShopCurrency, returnedVouchersHtml, voucherNoteHtml,
+} from "../_shared/voucherEmail.ts";
 
 const BATCH_SIZE = 25;
 const STATUS_LABEL = {
@@ -56,7 +59,14 @@ async function renderEmail(
   data: BookingEmailData,
 ): Promise<{ subject: string; html: string }> {
   const label = STATUS_LABEL[data.language][data.status as "pending" | "confirmed"] ?? data.status;
-  const variables = { ...data.variables, booking_status: label };
+  const variables: Record<string, string> = { ...data.variables, booking_status: label, voucher_note: "", voucher_list: "" };
+  if (event === "booking_cancelled" || event === "voucher_returned") {
+    const vouchers = await loadBookingVouchers(supabase, data.bookingId);
+    variables.voucher_note = voucherNoteHtml(vouchers, data.language);
+    if (event === "voucher_returned") {
+      variables.voucher_list = returnedVouchersHtml(vouchers, data.language, await loadShopCurrency(supabase, data.businessId));
+    }
+  }
 
   if (!OWNER_EVENTS.includes(event)) {
     const { data: custom } = await supabase
@@ -67,7 +77,8 @@ async function renderEmail(
       .eq("is_enabled", true)
       .maybeSingle();
     if (custom?.subject && custom?.body) {
-      return { subject: fillTemplate(custom.subject, variables), html: fillTemplate(custom.body, variables) };
+      const html = fillTemplate(custom.body, variables);
+      return { subject: fillTemplate(custom.subject, variables), html: injectVoucherNote(custom.body, html, variables.voucher_note) };
     }
   }
   return renderBuiltIn(event, data.language, variables);
@@ -127,6 +138,9 @@ async function deliver(supabase: SupabaseClient, row: ClaimedRow): Promise<{ out
     : [data.customerEmail].filter(Boolean);
   if (recipients.length === 0) return { outcome: "skipped", note: "no recipient" };
 
+  if (row.event_key === "voucher_returned" && !(await loadBookingVouchers(supabase, data.bookingId)).some((v) => v.returned)) {
+    return { outcome: "skipped", note: "no voucher was given back" };
+  }
   const { subject, html } = await renderEmail(supabase, row.event_key, data);
   for (const toEmail of recipients) {
     const { data: result, error } = await supabase.functions.invoke("send-customer-email", {

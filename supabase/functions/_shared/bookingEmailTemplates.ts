@@ -12,7 +12,8 @@ export type NotificationEvent =
   | "booking_reminder"
   | "booking_rescheduled"
   | "owner_new_booking"
-  | "owner_booking_cancelled";
+  | "owner_booking_cancelled"
+  | "voucher_returned";
 
 export const OWNER_EVENTS: NotificationEvent[] = ["owner_new_booking", "owner_booking_cancelled"];
 
@@ -21,6 +22,8 @@ interface Template {
   heading: string;
   intro: string;
   footer?: string;
+  /** Leave out the appointment table (the email is not about the appointment). */
+  hideDetails?: boolean;
 }
 
 const DETAILS = {
@@ -74,7 +77,7 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
     booking_cancelled: {
       subject: "Ihr Termin am {{booking_date}} wurde storniert",
       heading: "Termin storniert",
-      intro: "Hallo {{customer_name}}, der folgende Termin wurde storniert. Neuen Termin buchen: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>",
+      intro: "Hallo {{customer_name}}, der folgende Termin wurde storniert. Neuen Termin buchen: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>{{voucher_note}}",
     },
     booking_reminder: {
       subject: "Erinnerung: morgen um {{booking_time}} Uhr bei {{business_name}}",
@@ -98,6 +101,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       intro: "Dieser Termin ist wieder frei.",
       footer: "<p><a href=\"{{admin_link}}\">Im Admin öffnen</a></p>",
     },
+    voucher_returned: {
+      subject: "Ihr Gutschein bei {{business_name}} ist wieder gültig",
+      heading: "Ihr Gutschein ist wieder gültig",
+      intro: "Hallo {{customer_name}}, wir haben Ihnen den Gutschein für den abgesagten Termin am {{booking_date}} wieder gutgeschrieben:</p>{{voucher_list}}<p>Lösen Sie ihn einfach bei Ihrer nächsten Buchung ein.",
+      footer: "<p>Neuen Termin buchen: <a href=\"{{rebook_link}}\">{{rebook_link}}</a></p>\n<p>{{business_name}}<br>{{business_address}}<br>{{business_phone}}</p>",
+      hideDetails: true,
+    },
   },
   en: {
     booking_received: {
@@ -113,7 +123,7 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
     booking_cancelled: {
       subject: "Your appointment on {{booking_date}} was cancelled",
       heading: "Appointment cancelled",
-      intro: "Hi {{customer_name}}, the following appointment was cancelled. Book a new one: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>",
+      intro: "Hi {{customer_name}}, the following appointment was cancelled. Book a new one: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>{{voucher_note}}",
     },
     booking_reminder: {
       subject: "Reminder: tomorrow at {{booking_time}} at {{business_name}}",
@@ -137,6 +147,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       intro: "This slot is free again.",
       footer: "<p><a href=\"{{admin_link}}\">Open in admin</a></p>",
     },
+    voucher_returned: {
+      subject: "Your voucher at {{business_name}} is valid again",
+      heading: "Your voucher is valid again",
+      intro: "Hi {{customer_name}}, we have credited your voucher back for the cancelled appointment on {{booking_date}}:</p>{{voucher_list}}<p>Simply redeem it with your next booking.",
+      footer: "<p>Book a new appointment: <a href=\"{{rebook_link}}\">{{rebook_link}}</a></p>\n<p>{{business_name}}<br>{{business_address}}<br>{{business_phone}}</p>",
+      hideDetails: true,
+    },
   },
   th: {
     booking_received: {
@@ -152,7 +169,7 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
     booking_cancelled: {
       subject: "นัดหมายวันที่ {{booking_date}} ของคุณถูกยกเลิกแล้ว",
       heading: "ยกเลิกนัดหมายแล้ว",
-      intro: "สวัสดี {{customer_name}} นัดหมายต่อไปนี้ถูกยกเลิกแล้ว จองนัดใหม่: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>",
+      intro: "สวัสดี {{customer_name}} นัดหมายต่อไปนี้ถูกยกเลิกแล้ว จองนัดใหม่: <a href=\"{{rebook_link}}\">{{rebook_link}}</a>{{voucher_note}}",
     },
     booking_reminder: {
       subject: "แจ้งเตือน: พรุ่งนี้เวลา {{booking_time}} น. ที่ {{business_name}}",
@@ -176,6 +193,13 @@ const TEMPLATES: Record<EmailLanguage, Record<NotificationEvent, Template>> = {
       intro: "ช่วงเวลานี้ว่างอีกครั้งแล้ว",
       footer: "<p><a href=\"{{admin_link}}\">เปิดในระบบหลังร้าน</a></p>",
     },
+    voucher_returned: {
+      subject: "บัตรกำนัลของคุณที่ {{business_name}} ใช้ได้อีกครั้งแล้ว",
+      heading: "บัตรกำนัลของคุณใช้ได้อีกครั้งแล้ว",
+      intro: "สวัสดี {{customer_name}} เราได้คืนยอดบัตรกำนัลสำหรับนัดหมายวันที่ {{booking_date}} ที่ถูกยกเลิกให้แล้ว:</p>{{voucher_list}}<p>ใช้ได้ทันทีเมื่อจองครั้งถัดไป",
+      footer: "<p>จองนัดใหม่: <a href=\"{{rebook_link}}\">{{rebook_link}}</a></p>\n<p>{{business_name}}<br>{{business_address}}<br>{{business_phone}}</p>",
+      hideDetails: true,
+    },
   },
 };
 
@@ -195,7 +219,7 @@ export function renderBuiltIn(
     `<h2 style="font-weight:600;margin:0 0 8px">${template.heading}</h2>`,
     `<p>${template.intro}</p>`,
     isOwner ? OWNER_DETAILS[language] : "",
-    DETAILS[language],
+    template.hideDetails ? "" : DETAILS[language],
     template.footer ?? (isOwner ? "" : CUSTOMER_FOOTER[language]),
   ].join("\n");
   const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1c1917;line-height:1.5;max-width:560px">${body}</div>`;
