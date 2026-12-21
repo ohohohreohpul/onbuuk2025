@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { User, Calendar, Gift, AlertCircle, X, ArrowRight, Sparkles } from 'lucide-react';
 import { welcomeIcon } from '../lib/welcomeIcons';
+import { welcomeNotices } from '../lib/welcomeNotices';
 import { useCustomerAuth } from '../hooks/useCustomerAuth';
 import { useBookingCustomization } from '../hooks/useBookingCustomization';
 import { CustomerAuth } from './customer/CustomerAuth';
@@ -194,9 +195,9 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
     buttonText: customOr(customization?.welcome_step?.buttonText, t.buttonText, TEXT.en.buttonText),
   };
 
-  // Optional shop notice under the welcome text (e.g. how certain vouchers are redeemed).
-  const noticeTitle = String(customization?.welcome_step?.noticeTitle ?? '').trim();
-  const noticeText = String(customization?.welcome_step?.noticeText ?? '').trim();
+  // Shop notices under the welcome text: dated extras (e.g. holiday hours) first, then the
+  // standing one (e.g. how certain vouchers are redeemed).
+  const notices = welcomeNotices(customization?.welcome_step);
 
   return (
     <div className="space-y-8">
@@ -211,8 +212,9 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
           <p className="text-lg leading-relaxed max-w-lg" style={{ color: colors.textSecondary }}>
             {welcomeContent.subtitle}
           </p>
-          {noticeText && (
+          {notices.map((notice, index) => (
             <aside
+              key={`${notice.title}-${index}`}
               role="note"
               className="max-w-lg rounded-2xl border px-4 py-3.5"
               style={{ borderColor: `${colors.primary || '#1A1714'}33`, backgroundColor: `${colors.primary || '#1A1714'}0D` }}
@@ -220,14 +222,14 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
               <div className="flex gap-3">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" style={{ color: colors.primary }} aria-hidden="true" />
                 <div className="space-y-1.5">
-                  {noticeTitle && (
-                    <p className="text-sm font-semibold" style={{ color: colors.textPrimary }}>{noticeTitle}</p>
+                  {notice.title && (
+                    <p className="text-sm font-semibold" style={{ color: colors.textPrimary }}>{notice.title}</p>
                   )}
-                  <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: colors.textSecondary }}>{noticeText}</p>
+                  <p className="whitespace-pre-line text-sm leading-relaxed" style={{ color: colors.textSecondary }}>{notice.text}</p>
                 </div>
               </div>
             </aside>
-          )}
+          ))}
         </div>
         {customization?.welcome_step?.showAccountButton !== false && (
         <Button
