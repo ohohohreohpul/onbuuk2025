@@ -3,7 +3,7 @@
  * Labels live in src/components/suite/appLauncherText.ts (neutral names, never "Zenno",
  * so white-label agencies show them under their own brand).
  */
-export type AppKey = 'booking' | 'invoices' | 'legal' | 'client-portal';
+export type AppKey = 'booking' | 'invoices' | 'legal' | 'personnel' | 'client-portal';
 
 export interface SuiteApp {
   key: AppKey;
@@ -24,6 +24,8 @@ export const SUITE_APPS: readonly SuiteApp[] = [
   { key: 'invoices', href: '/rechnung', audience: 'shop', defaultEnabled: true },
   // Rechtstexte: Impressum, Datenschutz, AGB, Widerruf from templates; a view inside the admin.
   { key: 'legal', href: '/admin?view=legal', audience: 'shop', defaultEnabled: true },
+  // Personal: employees, working-time records, start duties, documents; a view inside the admin.
+  { key: 'personnel', href: '/admin?view=personnel', audience: 'shop', defaultEnabled: true },
   { key: 'client-portal', href: '/agency', audience: 'agency', defaultEnabled: true },
 ];
 
