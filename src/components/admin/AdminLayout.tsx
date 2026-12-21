@@ -23,6 +23,7 @@ import {
   Mail,
   Instagram,
   Scale,
+  UsersRound,
 } from 'lucide-react';
 import { adminAuth } from '../../lib/adminAuth';
 import { useTenant } from '../../lib/tenantContext';
@@ -51,14 +52,14 @@ const TEXT: Translations<{
   dashboard: string; pos: string; receptionist: string; today: string; calendar: string; bookings: string; customers: string;
   business: string; services: string; products: string; specialists: string; team: string; agents: string; marketing: string; social: string;
   money: string; fees: string; loyalty: string; tax: string; setup: string; settings: string;
-  legal: string;
+  legal: string; personnel: string;
   documentation: string; help: string; tabInbox: string; more: string; tabsLabel: string; openMenu: string; closeMenu: string; logout: string; poweredBy: string; language: string; businessLogo: string;
 }> = {
   en: {
     dashboard: 'Dashboard', pos: 'POS', receptionist: 'AI receptionist', today: 'Today', calendar: 'Calendar', bookings: 'Bookings', customers: 'Customers',
     business: 'Business', services: 'Services', products: 'Add-On Products', specialists: 'Specialists',
     team: 'Team & Permissions', agents: 'AI booking', marketing: 'Email marketing', social: 'Instagram & Facebook', money: 'Money', fees: 'No-Show Fees',
-    loyalty: 'Vouchers', tax: 'Tax & Reports', setup: 'Setup', settings: 'Settings', legal: 'Legal texts',
+    loyalty: 'Vouchers', tax: 'Tax & Reports', setup: 'Setup', settings: 'Settings', legal: 'Legal texts', personnel: 'Staff',
     documentation: 'Documentation', help: 'Get Help', tabInbox: 'Inbox', more: 'More', tabsLabel: 'Quick navigation', openMenu: 'Open menu', closeMenu: 'Close menu', logout: 'Logout', poweredBy: 'Powered by',
     language: 'Language', businessLogo: 'Business logo',
   },
@@ -66,7 +67,7 @@ const TEXT: Translations<{
     dashboard: 'Übersicht', pos: 'POS', receptionist: 'KI-Rezeption', today: 'Heute', calendar: 'Kalender', bookings: 'Buchungen', customers: 'Kunden',
     business: 'Geschäft', services: 'Leistungen', products: 'Zusatzprodukte', specialists: 'Therapeut:innen',
     team: 'Team & Berechtigungen', agents: 'KI-Buchung', marketing: 'E-Mail-Marketing', social: 'Instagram & Facebook', money: 'Finanzen', fees: 'No-Show-Gebühren',
-    loyalty: 'Gutscheine', tax: 'Steuer & Berichte', setup: 'Einrichtung', settings: 'Einstellungen', legal: 'Rechtstexte',
+    loyalty: 'Gutscheine', tax: 'Steuer & Berichte', setup: 'Einrichtung', settings: 'Einstellungen', legal: 'Rechtstexte', personnel: 'Personal',
     documentation: 'Dokumentation', help: 'Hilfe', tabInbox: 'Chats', more: 'Mehr', tabsLabel: 'Schnellnavigation', openMenu: 'Menü öffnen', closeMenu: 'Menü schließen', logout: 'Abmelden', poweredBy: 'Powered by',
     language: 'Sprache', businessLogo: 'Firmenlogo',
   },
@@ -74,7 +75,7 @@ const TEXT: Translations<{
     dashboard: 'แดชบอร์ด', pos: 'POS', receptionist: 'พนักงานต้อนรับ AI', today: 'วันนี้', calendar: 'ปฏิทิน', bookings: 'การจอง', customers: 'ลูกค้า',
     business: 'ธุรกิจ', services: 'บริการ', products: 'สินค้าเสริม', specialists: 'พนักงานบริการ',
     team: 'ทีมและสิทธิ์การใช้งาน', agents: 'การจองผ่าน AI', marketing: 'อีเมลการตลาด', social: 'Instagram และ Facebook', money: 'การเงิน', fees: 'ค่าธรรมเนียมไม่มาตามนัด',
-    loyalty: 'บัตรของขวัญ', tax: 'ภาษีและรายงาน', setup: 'ตั้งค่าระบบ', settings: 'การตั้งค่า', legal: 'ข้อความทางกฎหมาย',
+    loyalty: 'บัตรของขวัญ', tax: 'ภาษีและรายงาน', setup: 'ตั้งค่าระบบ', settings: 'การตั้งค่า', legal: 'ข้อความทางกฎหมาย', personnel: 'พนักงาน',
     documentation: 'คู่มือการใช้งาน', help: 'ขอความช่วยเหลือ', tabInbox: 'แชท', more: 'เพิ่มเติม', tabsLabel: 'เมนูลัด', openMenu: 'เปิดเมนู', closeMenu: 'ปิดเมนู', logout: 'ออกจากระบบ', poweredBy: 'Powered by',
     language: 'ภาษา', businessLogo: 'โลโก้ร้าน',
   },
@@ -129,9 +130,15 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
 
   // Rechtstexte is its own app inside the admin: its own menu, the launcher names it.
   const isLegalApp = currentView === 'legal';
-  const currentApp = isLegalApp ? 'legal' : 'booking';
+  // Personal is its own app too; every login may open it (the database shows employees only themselves).
+  const isPersonnelApp = currentView === 'personnel';
+  const isSideApp = isLegalApp || isPersonnelApp;
+  const currentApp = isLegalApp ? 'legal' : isPersonnelApp ? 'personnel' : 'booking';
   const legalMenuGroups = [
     { id: 'legal', label: null, items: [{ id: 'legal', label: t.legal, icon: Scale, permissions: ['view_settings'] }] },
+  ];
+  const personnelMenuGroups = [
+    { id: 'personnel', label: null, items: [{ id: 'personnel', label: t.personnel, icon: UsersRound, permissions: ['view_own_calendar', 'view_all_calendars', 'view_own_bookings', 'view_all_bookings', 'view_settings'] }] },
   ];
 
   const bookingMenuGroups = [
@@ -188,7 +195,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
     }
   ];
 
-  const allMenuGroups = isLegalApp ? legalMenuGroups : bookingMenuGroups;
+  const allMenuGroups = isLegalApp ? legalMenuGroups : isPersonnelApp ? personnelMenuGroups : bookingMenuGroups;
 
   // Phones: the daily places in a bottom tab bar (same permissions as the menu).
   const TAB_IDS = ['pos', 'receptionist', 'bookings', 'customers'];
@@ -468,7 +475,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
           {children}
         </div>
       </main>
-      {!isLegalApp && <MobileTabBar
+      {!isSideApp && <MobileTabBar
         items={tabItems}
         currentView={currentView}
         moreLabel={t.more}

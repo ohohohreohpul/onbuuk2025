@@ -8,7 +8,7 @@ interface LegalModalShellProps {
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
-  footer: ReactNode;
+  footer?: ReactNode;
 }
 
 /** Popup frame for the Rechtstexte app: glass card, scrolling body, sticky footer, Esc closes. */
@@ -38,9 +38,11 @@ export default function LegalModalShell({ title, subtitle, closeLabel, onClose, 
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        <footer className="flex flex-col-reverse gap-2 border-t border-stone-900/[0.06] px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
-          {footer}
-        </footer>
+        {footer && (
+          <footer className="flex flex-col-reverse gap-2 border-t border-stone-900/[0.06] px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+            {footer}
+          </footer>
+        )}
       </div>
     </div>
   );

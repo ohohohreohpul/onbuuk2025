@@ -24,6 +24,7 @@ import AiAgentsView from './AiAgentsView';
 import MarketingView from './marketing/MarketingView';
 import SocialView from './social/SocialView';
 import LegalView from '../legal/LegalView';
+import PersonnelView from '../personnel/PersonnelView';
 import { adminAuth } from '../../lib/adminAuth';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
@@ -110,6 +111,7 @@ function AdminPanel() {
       'social',
       'receptionist',
       'legal',
+      'personnel',
     ]);
 
     const view = canonicalView(requestedView);
@@ -493,6 +495,8 @@ function AdminPanel() {
         return <SocialView onNavigate={navigate} />;
       case 'legal':
         return <LegalView />;
+      case 'personnel':
+        return <PersonnelView />;
       default:
         return <PosHomeView onNavigate={navigate} />;
     }

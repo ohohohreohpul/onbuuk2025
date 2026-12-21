@@ -1,0 +1,125 @@
+import { supabase } from '../../lib/supabase';
+import type {
+  DocumentKind, Employee, EmployeeDraft, MonthData, PersonnelDocument, PersonnelOverview,
+} from './personnelTypes';
+
+const BUCKET = 'team-documents';
+const SIGNED_URL_SECONDS = 60;
+
+/** Database messages the app turns into plain words (see personnelText `error_*`). */
+export type PersonnelErrorCode =
+  | 'not_allowed' | 'month_signed' | 'overlap' | 'reason' | 'still_in' | 'open_too_long'
+  | 'future' | 'archived' | 'upload' | 'unknown';
+
+const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
+  ['Not allowed', 'not_allowed'],
+  ['Month signed', 'month_signed'],
+  ['Overlaps another entry', 'overlap'],
+  ['Reason needed', 'reason'],
+  ['Still clocked in', 'still_in'],
+  ['Open too long', 'open_too_long'],
+  ['End in the future', 'future'],
+  ['Employee archived', 'archived'],
+];
+
+export class PersonnelError extends Error {
+  constructor(readonly code: PersonnelErrorCode, message: string) {
+    super(message);
+  }
+}
+
+function toError(error: { message?: string } | null): PersonnelError {
+  const message = error?.message ?? '';
+  const code = MESSAGE_CODES.find(([text]) => message.includes(text))?.[1] ?? 'unknown';
+  return new PersonnelError(code, message);
+}
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) throw toError(error);
+  return data as T;
+}
+
+export const loadOverview = (month: string) => rpc<PersonnelOverview>('team_overview', { p_month: month });
+
+export function saveEmployee(id: string | null, draft: EmployeeDraft): Promise<Employee> {
+  const data = {
+    ...draft,
+    full_name: draft.full_name.trim(),
+    weekly_hours: draft.weekly_hours.trim().replace(',', '.'),
+  };
+  return rpc<Employee>('team_save_employee', { p_id: id, p_data: data });
+}
+
+export const archiveEmployee = (id: string, archive: boolean) =>
+  rpc<void>('team_archive_employee', { p_id: id, p_archive: archive });
+
+export const clock = (employeeId: string) =>
+  rpc<{ state: 'in' | 'out' }>('team_clock', { p_employee_id: employeeId });
+
+export const loadMonth = (employeeId: string, month: string) =>
+  rpc<MonthData>('team_month', { p_employee_id: employeeId, p_month: month });
+
+export interface EntryInput {
+  entryId: string | null;
+  employeeId: string;
+  startedAt: string;
+  endedAt: string;
+  breakMinutes: number;
+  note: string;
+  reason: string;
+}
+
+export const saveEntry = (input: EntryInput) => rpc<string>('team_save_entry', {
+  p_entry_id: input.entryId,
+  p_employee_id: input.employeeId,
+  p_started_at: input.startedAt,
+  p_ended_at: input.endedAt,
+  p_break_minutes: input.breakMinutes,
+  p_note: input.note,
+  p_reason: input.reason,
+});
+
+export const voidEntry = (entryId: string, reason: string) =>
+  rpc<void>('team_void_entry', { p_entry_id: entryId, p_reason: reason });
+
+export const signMonth = (employeeId: string, month: string) =>
+  rpc<MonthData>('team_sign_month', { p_employee_id: employeeId, p_month: month });
+
+export const loadDocuments = (employeeId: string) =>
+  rpc<PersonnelDocument[]>('team_documents', { p_employee_id: employeeId });
+
+function safeFileName(name: string): string {
+  const cleaned = name.normalize('NFKD').replace(/[^\w.-]+/g, '_').replace(/_+/g, '_');
+  return cleaned.slice(-80) || 'file';
+}
+
+/** Uploads to <business>/<employee>/<random>-<name> and registers it. */
+export async function uploadDocument(
+  businessId: string, employeeId: string, file: File, kind: DocumentKind, keepUntil: string | null,
+): Promise<PersonnelDocument> {
+  const path = `${businessId}/${employeeId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new PersonnelError('upload', error.message);
+  try {
+    return await rpc<PersonnelDocument>('team_add_document', {
+      p_employee_id: employeeId, p_kind: kind, p_path: path, p_file_name: file.name, p_size: file.size, p_keep_until: keepUntil,
+    });
+  } catch (registerError) {
+    // Do not leave an unlisted file behind.
+    await supabase.storage.from(BUCKET).remove([path]);
+    throw registerError;
+  }
+}
+
+export async function openDocument(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
+  if (error || !data) throw new PersonnelError('unknown', error?.message ?? '');
+  return data.signedUrl;
+}
+
+export async function deleteDocument(id: string): Promise<void> {
+  const path = await rpc<string>('team_delete_document', { p_id: id });
+  const { error } = await supabase.storage.from(BUCKET).remove([path]);
+  if (error) console.error('Personnel file left in storage', path, error.message);
+}
