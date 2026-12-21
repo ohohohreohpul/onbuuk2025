@@ -11,21 +11,21 @@ const UNDO_VISIBLE_MS = 10000;
 
 const TEXT: Translations<{
   cash: string; card: string; voucher: string; paper: string; paperNumber: string; paperSave: string; paperUsed: string; notInSystem: string;
-  other: string; code: string; redeem: string; cancel: string;
+  other: string; code: string; redeem: string; cancel: string; fromVoucher: string; amountInvalid: string; restOpen: string;
   open: string; failed: string; voucherFailed: string; paid: string; saved: string; undo: string; undone: string; undoFailed: string;
 }> = {
   en: {
-    cash: 'Cash', card: 'Card', voucher: 'Gift card', paper: 'Paper voucher (shop)', paperNumber: 'Voucher number, e.g. TS60-100', paperSave: 'Record as paid', paperUsed: 'Voucher {code} was already used on {date}.', notInSystem: 'Not in the system. A paper voucher sold in the shop? Use “Paper voucher (shop)”.', other: 'Other / split…', code: 'Gift card code', redeem: 'Redeem', cancel: 'Back',
+    cash: 'Cash', card: 'Card', voucher: 'Gift card', paper: 'Paper voucher (shop)', paperNumber: 'Voucher number, e.g. TS60-100', paperSave: 'Record as paid', paperUsed: 'Voucher {code} was already used on {date}.', notInSystem: 'Not in the system. A paper voucher sold in the shop? Use “Paper voucher (shop)”.', other: 'Other / split…', code: 'Gift card code', redeem: 'Redeem', cancel: 'Back', fromVoucher: 'Amount from gift card', amountInvalid: 'Enter an amount between 0.01 and {max}.', restOpen: '{used} taken from the gift card. {rest} still open: choose cash or card.',
     open: '{amount} still open', failed: 'Could not save. Please try again.', voucherFailed: 'Gift card not accepted: {reason}', paid: 'Paid',
     saved: '{method} · {amount} saved', undo: 'Undo', undone: 'Payment taken back.', undoFailed: 'Could not undo: {reason}',
   },
   de: {
-    cash: 'Bar', card: 'Karte', voucher: 'Gutschein', paper: 'Gutschein vor Ort (Papier)', paperNumber: 'Gutscheinnummer, z. B. TS60-100', paperSave: 'Als bezahlt eintragen', paperUsed: 'Gutschein {code} wurde schon am {date} eingelöst.', notInSystem: 'Nicht im System. Papiergutschein aus dem Laden? Dann „Gutschein vor Ort (Papier)“ wählen.', other: 'Anders / geteilt…', code: 'Gutschein-Code', redeem: 'Einlösen', cancel: 'Zurück',
+    cash: 'Bar', card: 'Karte', voucher: 'Gutschein', paper: 'Gutschein vor Ort (Papier)', paperNumber: 'Gutscheinnummer, z. B. TS60-100', paperSave: 'Als bezahlt eintragen', paperUsed: 'Gutschein {code} wurde schon am {date} eingelöst.', notInSystem: 'Nicht im System. Papiergutschein aus dem Laden? Dann „Gutschein vor Ort (Papier)“ wählen.', other: 'Anders / geteilt…', code: 'Gutschein-Code', redeem: 'Einlösen', cancel: 'Zurück', fromVoucher: 'Betrag vom Gutschein', amountInvalid: 'Bitte einen Betrag zwischen 0,01 und {max} eingeben.', restOpen: '{used} vom Gutschein abgezogen. Noch offen: {rest} – jetzt Bar oder Karte wählen.',
     open: 'Noch offen: {amount}', failed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.', voucherFailed: 'Gutschein nicht angenommen: {reason}', paid: 'Bezahlt',
     saved: '{method} · {amount} gespeichert', undo: 'Rückgängig', undone: 'Zahlung zurückgenommen.', undoFailed: 'Rückgängig nicht möglich: {reason}',
   },
   th: {
-    cash: 'เงินสด', card: 'บัตร', voucher: 'บัตรของขวัญ', paper: 'บัตรกระดาษ (ที่ร้าน)', paperNumber: 'เลขบัตร เช่น TS60-100', paperSave: 'บันทึกว่าชำระแล้ว', paperUsed: 'บัตร {code} ถูกใช้ไปแล้วเมื่อ {date}', notInSystem: 'ไม่มีในระบบ ถ้าเป็นบัตรกระดาษที่ขายหน้าร้าน ให้เลือก “บัตรกระดาษ (ที่ร้าน)”', other: 'วิธีอื่น / แบ่งจ่าย…', code: 'รหัสบัตรของขวัญ', redeem: 'ใช้บัตร', cancel: 'กลับ',
+    cash: 'เงินสด', card: 'บัตร', voucher: 'บัตรของขวัญ', paper: 'บัตรกระดาษ (ที่ร้าน)', paperNumber: 'เลขบัตร เช่น TS60-100', paperSave: 'บันทึกว่าชำระแล้ว', paperUsed: 'บัตร {code} ถูกใช้ไปแล้วเมื่อ {date}', notInSystem: 'ไม่มีในระบบ ถ้าเป็นบัตรกระดาษที่ขายหน้าร้าน ให้เลือก “บัตรกระดาษ (ที่ร้าน)”', other: 'วิธีอื่น / แบ่งจ่าย…', code: 'รหัสบัตรของขวัญ', redeem: 'ใช้บัตร', cancel: 'กลับ', fromVoucher: 'ยอดที่ใช้จากบัตร', amountInvalid: 'กรุณาใส่ยอดระหว่าง 0.01 ถึง {max}', restOpen: 'หักจากบัตรของขวัญ {used} แล้ว ยังค้าง {rest} เลือกเงินสดหรือบัตรได้เลย',
     open: 'ค้างชำระ {amount}', failed: 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง', voucherFailed: 'ใช้บัตรไม่ได้: {reason}', paid: 'ชำระแล้ว',
     saved: '{method} · {amount} บันทึกแล้ว', undo: 'ย้อนกลับ', undone: 'ยกเลิกการชำระแล้ว', undoFailed: 'ย้อนกลับไม่ได้: {reason}',
   },
@@ -56,6 +56,7 @@ export default function QuickPay({ bookingId, openCents, onOther, onPaid, compac
   const [busy, setBusy] = useState(false);
   const [askCode, setAskCode] = useState<false | 'zenno' | 'paper'>(false);
   const [code, setCode] = useState('');
+  const [voucherAmount, setVoucherAmount] = useState('');
   const [error, setError] = useState('');
 
   const record = async (method: 'cash' | 'card' | 'gift_card' | 'other', cents: number, reference?: string): Promise<string | null> => {
@@ -104,10 +105,16 @@ export default function QuickPay({ bookingId, openCents, onOther, onPaid, compac
 
   const redeem = async () => {
     if (!code.trim()) return;
+    // Empty = the whole open amount (capped by the card's balance in the database).
+    const typed = voucherAmount.trim() ? Math.round(parseFloat(voucherAmount.replace(',', '.')) * 100) : openCents;
+    if (!Number.isFinite(typed) || typed <= 0 || typed > openCents) {
+      setError(fillText(t.amountInvalid, { max: formatPrice(openCents) }));
+      return;
+    }
     setBusy(true);
     setError('');
     const { data, error: redeemError } = await supabase.rpc('redeem_gift_card_for_booking', {
-      p_booking_id: bookingId, p_code: code.trim(), p_requested_amount_cents: openCents,
+      p_booking_id: bookingId, p_code: code.trim(), p_requested_amount_cents: typed,
     });
     if (redeemError) {
       setError(/invalid gift card/i.test(redeemError.message) ? t.notInSystem : fillText(t.voucherFailed, { reason: redeemError.message }));
@@ -116,9 +123,12 @@ export default function QuickPay({ bookingId, openCents, onOther, onPaid, compac
     }
     try {
       // Closes the booking when the gift card covered everything; otherwise the rest stays open.
-      if (Number(data?.bookingFinalAmountCents ?? 0) === 0) await record('other', 0);
+      const restCents = Number(data?.bookingFinalAmountCents ?? 0);
+      if (restCents === 0) await record('other', 0);
+      else toast({ title: fillText(t.restOpen, { used: formatPrice(Number(data?.amountUsedCents ?? openCents - restCents)), rest: formatPrice(restCents) }) });
       setAskCode(false);
       setCode('');
+      setVoucherAmount('');
       onPaid();
     } catch (closeError) {
       console.error('Could not close booking after gift card:', closeError);
@@ -156,10 +166,18 @@ export default function QuickPay({ bookingId, openCents, onOther, onPaid, compac
         <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder={isPaper ? t.paperNumber : t.code} aria-label={isPaper ? t.paperNumber : t.code} autoFocus
           className="w-60 rounded-lg border border-stone-200 bg-white px-3 py-2 font-mono text-sm uppercase outline-none focus:border-stone-400" />
+        {!isPaper && (
+          <label className="flex items-center gap-1.5 text-xs text-stone-500">
+            {t.fromVoucher}
+            <input value={voucherAmount} onChange={(e) => setVoucherAmount(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()}
+              inputMode="decimal" placeholder={(openCents / 100).toFixed(2)} aria-label={t.fromVoucher}
+              className="w-24 rounded-lg border border-stone-200 bg-white px-3 py-2 text-right text-sm tabular-nums text-stone-900 outline-none focus:border-stone-400" />
+          </label>
+        )}
         <button type="button" onClick={submit} disabled={busy || !code.trim()} className={DARK}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />} {isPaper ? t.paperSave : t.redeem}
         </button>
-        <button type="button" onClick={() => { setAskCode(false); setError(''); }} className="px-2 text-sm text-stone-500 hover:text-stone-800">{t.cancel}</button>
+        <button type="button" onClick={() => { setAskCode(false); setError(''); setVoucherAmount(''); }} className="px-2 text-sm text-stone-500 hover:text-stone-800">{t.cancel}</button>
         {error && <p role="alert" className="w-full text-xs text-red-700">{error}</p>}
       </div>
     );
