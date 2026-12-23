@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Landmark, Mail, Palette, Plus, Store } from 'lucide-react';
+import { Globe, Plus, Settings2, Store } from 'lucide-react';
 import { AdminLanguageProvider } from '../../lib/adminLanguage';
 import { supabase } from '../../lib/supabase';
 import { endAgencySession, startAgencySession } from '../../lib/agencySession';
@@ -17,6 +17,7 @@ import EmailSenderModal from './EmailSenderModal';
 import { EMAIL_SENDER_TEXT } from './emailSenderText';
 import { useBrandedText } from '../../lib/useBrandedText';
 import AddressModal from './AddressModal';
+import SetupModal from './SetupModal';
 import { primaryButton, secondaryButton } from './AgencyModal';
 import InvoicesSection from './billing/InvoicesSection';
 import InvoiceSettingsModal from './billing/InvoiceSettingsModal';
@@ -34,7 +35,7 @@ export default function AgencyPortal() {
   );
 }
 
-type Dialog = { kind: 'new' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'invoiceSettings' } | { kind: 'client'; clientId: string } | null;
+type Dialog = { kind: 'new' } | { kind: 'setup' } | { kind: 'branding' } | { kind: 'email' } | { kind: 'address' } | { kind: 'invoiceSettings' } | { kind: 'client'; clientId: string } | null;
 
 const ADMIN_HOME = '/admin';
 
@@ -171,18 +172,8 @@ function AgencyPortalPage() {
               <Globe className="h-4 w-4" aria-hidden="true" />{t.address}
             </button>
             {isOwner && (
-              <button type="button" onClick={() => setDialog({ kind: 'branding' })} className={secondaryButton}>
-                <Palette className="h-4 w-4" aria-hidden="true" />{t.branding}
-              </button>
-            )}
-            {isOwner && (
-              <button type="button" onClick={() => setDialog({ kind: 'email' })} className={secondaryButton}>
-                <Mail className="h-4 w-4" aria-hidden="true" />{emailText.email}
-              </button>
-            )}
-            {isOwner && (
-              <button type="button" onClick={() => setDialog({ kind: 'invoiceSettings' })} className={secondaryButton}>
-                <Landmark className="h-4 w-4" aria-hidden="true" />{billingText.settingsButton}
+              <button type="button" onClick={() => setDialog({ kind: 'setup' })} className={secondaryButton}>
+                <Settings2 className="h-4 w-4" aria-hidden="true" />{t.setup}
               </button>
             )}
             <button type="button" onClick={() => setDialog({ kind: 'new' })} disabled={agency.status !== 'active'} className={primaryButton}>
@@ -222,6 +213,10 @@ function AgencyPortalPage() {
       {dialog?.kind === 'address' && (
         <AddressModal agency={agency} isOwner={isOwner} onClose={() => setDialog(null)}
           onChanged={() => reload(agency.id).catch((error) => console.error('Could not refresh the agency:', error))} />
+      )}
+      {dialog?.kind === 'setup' && (
+        <SetupModal emailLabel={emailText.email} invoiceLabel={billingText.settingsButton}
+          onOpen={(step) => setDialog({ kind: step })} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'email' && <EmailSenderModal agencyId={agency.id} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'invoiceSettings' && (

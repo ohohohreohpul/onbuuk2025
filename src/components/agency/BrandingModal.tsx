@@ -11,6 +11,10 @@ interface BrandingModalProps {
   onSaved: () => void;
 }
 
+/**
+ * The agency's brand: name, logo, colour and support email. Favicon, sender name and legal links are
+ * not shown (the favicon follows the logo, the sender name the agency name); saved values are kept.
+ */
 export default function BrandingModal({ agency, onClose, onSaved }: BrandingModalProps) {
   const { t } = useAgencyText();
   const [form, setForm] = useState<BrandingForm>({
@@ -84,7 +88,10 @@ export default function BrandingModal({ agency, onClose, onSaved }: BrandingModa
 
         {field('name', t.agencyName)}
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          {field('logo_url', t.logoUrl, 'url', 'https://')}
+          <div>
+            {field('logo_url', t.logoUrl, 'url', 'https://')}
+            <span className="mt-1 block text-xs text-stone-500">{t.logoHint}</span>
+          </div>
           <label className="block">
             <span className={fieldLabel}>{t.primaryColor}</span>
             <span className="mt-1.5 flex items-center gap-2">
@@ -96,15 +103,7 @@ export default function BrandingModal({ agency, onClose, onSaved }: BrandingModa
             {errors.primary_color && <span className="mt-1 block text-xs text-red-700">{t.invalidColor}</span>}
           </label>
         </div>
-        {field('favicon_url', t.faviconUrl, 'url', 'https://')}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field('sender_name', t.senderName)}
-          {field('support_email', t.supportEmail, 'email')}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field('terms_url', t.termsUrl, 'url', 'https://')}
-          {field('privacy_url', t.privacyUrl, 'url', 'https://')}
-        </div>
+        {field('support_email', t.supportEmail, 'email')}
         {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       </div>
     </AgencyModal>
