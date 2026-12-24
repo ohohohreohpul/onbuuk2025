@@ -139,6 +139,7 @@ const de = {
   error_pin_taken: 'Diese PIN hat schon jemand anderes. Bitte eine andere wählen.',
   error_pin_locked: 'Zu oft falsch eingegeben. Bitte 15 Minuten warten.',
   error_no_pin: 'Für diese Person ist noch keine PIN festgelegt.',
+  error_plan_needed: 'Bitte zuerst Personal freischalten.',
   error_records_kept: 'Löschen geht nicht mehr: Es gibt Zeiten oder Unterlagen, die aufbewahrt werden müssen. Bitte „Ausgeschieden“ verwenden.',
   error_unknown: 'Das hat nicht geklappt. Bitte erneut versuchen.',
   pdfTitle: 'Arbeitszeitnachweis',
@@ -297,6 +298,7 @@ const en: PersonnelText = {
   error_pin_taken: 'Someone else already has this PIN. Please choose another.',
   error_pin_locked: 'Too many wrong tries. Please wait 15 minutes.',
   error_no_pin: 'No PIN has been set for this person yet.',
+  error_plan_needed: 'Please unlock Staff first.',
   error_records_kept: 'This can no longer be deleted: there are hours or documents that must be kept. Please use “Left the business”.',
   error_unknown: 'That did not work. Please try again.',
   pdfTitle: 'Record of working hours',
@@ -454,6 +456,7 @@ const th: PersonnelText = {
   error_pin_taken: 'มีคนอื่นใช้ PIN นี้แล้ว กรุณาเลือกใหม่',
   error_pin_locked: 'ใส่ผิดหลายครั้งเกินไป กรุณารอ 15 นาที',
   error_no_pin: 'ยังไม่ได้ตั้ง PIN ให้คนนี้',
+  error_plan_needed: 'กรุณาเปิดใช้งานระบบพนักงานก่อน',
   error_records_kept: 'ลบไม่ได้แล้ว เพราะมีเวลาทำงานหรือเอกสารที่ต้องเก็บไว้ กรุณาใช้ “ออกจากงานแล้ว” แทน',
   error_unknown: 'ไม่สำเร็จ กรุณาลองอีกครั้ง',
 };

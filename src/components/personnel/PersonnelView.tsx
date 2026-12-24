@@ -6,6 +6,9 @@ import BookingStaffImport from './BookingStaffImport';
 import DutiesModal from './DutiesModal';
 import EmployeeModal from './EmployeeModal';
 import KioskClock from './KioskClock';
+import PersonnelUnlock from './PersonnelUnlock';
+import { extraPeople, monthlyNetCents, usePersonnelBilling } from './personnelBilling';
+import { euro } from '../admin/billing/billingApi';
 import { STAFF_TOOLS_TEXT } from './staffToolsText';
 import SelfClockCard from './SelfClockCard';
 import { formatMinutes, missingChecklist } from './personnelRules';
@@ -40,6 +43,21 @@ export default function PersonnelView() {
   const { overview, status, reload } = usePersonnelOverview(month);
   const [dialog, setDialog] = useState<{ employee: Employee | null } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const activeCount = overview ? overview.employees.filter((employee) => !employee.archived_at).length : null;
+  const { billing } = usePersonnelBilling(overview?.is_manager ? activeCount : null);
+
+  /** Asks before adding people who cost extra; true = go ahead. */
+  const confirmAdd = (adding: number): boolean => {
+    if (!billing || billing.covered_by !== 'subscription' || activeCount === null) return true;
+    const current = { ...billing, active_count: activeCount };
+    if (extraPeople(current, adding) === 0) return true;
+    return window.confirm(fill(tools.seatConfirm, {
+      count: activeCount + adding,
+      next: Math.max(billing.included, activeCount) + 1,
+      extra: euro(billing.extra_cents, locale),
+      total: euro(monthlyNetCents(billing, activeCount + adding), locale),
+    }));
+  };
 
   if (status === 'error') {
     return (
@@ -54,11 +72,18 @@ export default function PersonnelView() {
     <header className="space-y-2">
       <h1 className="text-2xl font-semibold tracking-tight text-[#1A1714]">{t.title}</h1>
       <p className="max-w-2xl text-sm text-stone-600">{t.intro}</p>
+      {billing?.covered_by === 'subscription' && activeCount !== null && (
+        <p className="text-xs text-stone-500">{fill(tools.priceNow, { count: activeCount, total: euro(monthlyNetCents(billing, activeCount), locale) })}</p>
+      )}
     </header>
   );
 
   if (overview && !overview.is_manager) {
     return <div className="space-y-6">{header}<SelfClockCard overview={overview} month={month} onChanged={reload} /></div>;
+  }
+
+  if (overview && billing && billing.covered_by === null) {
+    return <div className="space-y-6">{header}<PersonnelUnlock billing={billing} /></div>;
   }
 
   const employees = overview?.employees ?? [];
@@ -86,7 +111,7 @@ export default function PersonnelView() {
         </button>
       </div>
 
-      {overview && <BookingStaffImport refreshKey={importKey} onImported={() => { setImportKey((key) => key + 1); reload(); }} />}
+      {overview && <BookingStaffImport refreshKey={importKey} confirmAdd={confirmAdd} onImported={() => { setImportKey((key) => key + 1); reload(); }} />}
 
       {status === 'ready' && active.length === 0 && archived.length === 0 ? (
         <div className={`${ADMIN_SURFACE} px-6 py-12 text-center`}>
@@ -125,7 +150,7 @@ export default function PersonnelView() {
       {showClock && <KioskClock onClose={() => { setShowClock(false); reload(); }} />}
       {showDuties && <DutiesModal close={t.close} onClose={() => setShowDuties(false)} />}
       {dialog && overview && (
-        <EmployeeModal employee={openEmployee} month={month}
+        <EmployeeModal employee={openEmployee} month={month} confirmAdd={confirmAdd}
           logins={overview.logins.filter((login) => !employees.some((other) => other.admin_user_id === login.id && other.id !== openEmployee?.id))}
           onSaved={(saved) => { setDialog({ employee: saved }); reload(); }}
           onChanged={reload} onClose={() => setDialog(null)} />

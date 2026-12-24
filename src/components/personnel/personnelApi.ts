@@ -10,7 +10,7 @@ const SIGNED_URL_SECONDS = 60;
 export type PersonnelErrorCode =
   | 'not_allowed' | 'month_signed' | 'overlap' | 'reason' | 'still_in' | 'open_too_long'
   | 'future' | 'archived' | 'upload' | 'keep'
-  | 'pin_invalid' | 'pin_taken' | 'pin_locked' | 'no_pin' | 'records_kept' | 'unknown';
+  | 'pin_invalid' | 'pin_taken' | 'pin_locked' | 'no_pin' | 'records_kept' | 'plan_needed' | 'unknown';
 
 const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['Not allowed', 'not_allowed'],
@@ -27,6 +27,7 @@ const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['PIN locked', 'pin_locked'],
   ['No PIN', 'no_pin'],
   ['Records must be kept', 'records_kept'],
+  ['Personnel plan needed', 'plan_needed'],
 ];
 
 export class PersonnelError extends Error {

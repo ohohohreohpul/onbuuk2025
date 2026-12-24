@@ -64,6 +64,19 @@ const de = {
   bookableBlocks: 'Abwesenheiten',
   bookableSaved: 'Gespeichert',
   bookableError: 'Das hat nicht geklappt. Bitte erneut versuchen.',
+  unlockTitle: 'Personal freischalten',
+  unlockPerMonth: 'netto / Monat',
+  unlockPriceLine: 'inklusive {included} Personen, jede weitere {extra} netto. Zzgl. 19 % MwSt.',
+  unlockPoint1: 'Stempeluhr mit PIN auf dem Salon-Tablet',
+  unlockPoint2: 'Stundenzettel als PDF, 2 Jahre sicher gespeichert',
+  unlockPoint3: 'Pflichten seit 2026 im Blick: Vertrag, Sofortmeldung, Ausweis-Hinweis',
+  unlockPoint4: 'Unterlagen pro Person, nur für Inhaber:innen sichtbar',
+  unlockButton: 'Jetzt freischalten',
+  unlockFinePrint: 'Monatlich kündbar. Abgerechnet wird nach aktiven Personen – Ausgeschiedene zählen nicht.',
+  unlockError: 'Die Bezahlung konnte nicht gestartet werden. Bitte erneut versuchen.',
+  seatConfirm: 'Damit haben Sie {count} aktive Personen. Ab der {next}. Person kostet jede weitere {extra} netto im Monat – neu insgesamt {total} netto/Monat (zzgl. MwSt.). Weiter?',
+  priceNow: '{count} aktive Personen · {total} netto/Monat',
+  coveredAgency: 'Personal ist über Ihre Agentur enthalten.',
 };
 
 type StaffToolsText = typeof de;
@@ -127,6 +140,19 @@ const en: StaffToolsText = {
   bookableBlocks: 'Time off',
   bookableSaved: 'Saved',
   bookableError: 'That did not work. Please try again.',
+  unlockTitle: 'Unlock Staff',
+  unlockPerMonth: 'net / month',
+  unlockPriceLine: 'includes {included} people, each further one {extra} net. Plus 19 % VAT.',
+  unlockPoint1: 'Salon clock with PIN on the shop tablet',
+  unlockPoint2: 'Timesheets as PDF, kept safely for 2 years',
+  unlockPoint3: 'The 2026 duties in view: contract, Sofortmeldung, ID notice',
+  unlockPoint4: 'Documents per person, visible to owners only',
+  unlockButton: 'Unlock now',
+  unlockFinePrint: 'Cancel monthly. Billed by active people – people who left do not count.',
+  unlockError: 'Payment could not be started. Please try again.',
+  seatConfirm: 'You will have {count} active people. From person {next} on, each costs {extra} net a month – new total {total} net/month (plus VAT). Continue?',
+  priceNow: '{count} active people · {total} net/month',
+  coveredAgency: 'Staff is included through your agency.',
 };
 
 const th: StaffToolsText = {
@@ -188,6 +214,19 @@ const th: StaffToolsText = {
   bookableBlocks: 'วันหยุด/ลา',
   bookableSaved: 'บันทึกแล้ว',
   bookableError: 'ไม่สำเร็จ กรุณาลองอีกครั้ง',
+  unlockTitle: 'เปิดใช้งานระบบพนักงาน',
+  unlockPerMonth: 'สุทธิ / เดือน',
+  unlockPriceLine: 'รวม {included} คน คนต่อไปคนละ {extra} สุทธิ ยังไม่รวม VAT 19 %',
+  unlockPoint1: 'เครื่องลงเวลาด้วย PIN บนแท็บเล็ตในร้าน',
+  unlockPoint2: 'ใบลงเวลาเป็น PDF เก็บอย่างปลอดภัย 2 ปี',
+  unlockPoint3: 'ครบตามกฎปี 2026: สัญญา, Sofortmeldung, ใบแจ้งเรื่องพกบัตร',
+  unlockPoint4: 'เอกสารของแต่ละคน เห็นได้เฉพาะเจ้าของร้าน',
+  unlockButton: 'เปิดใช้งานเลย',
+  unlockFinePrint: 'ยกเลิกได้ทุกเดือน คิดเงินตามจำนวนพนักงานที่ยังทำงานอยู่ คนที่ออกไปแล้วไม่นับ',
+  unlockError: 'เริ่มการชำระเงินไม่สำเร็จ กรุณาลองอีกครั้ง',
+  seatConfirm: 'คุณจะมีพนักงาน {count} คน ตั้งแต่คนที่ {next} คิดเพิ่มคนละ {extra} สุทธิต่อเดือน รวมใหม่ {total} สุทธิ/เดือน (ไม่รวม VAT) ดำเนินการต่อไหม?',
+  priceNow: 'พนักงาน {count} คน · {total} สุทธิ/เดือน',
+  coveredAgency: 'ระบบพนักงานรวมอยู่ในแพ็กเกจของเอเจนซี่แล้ว',
 };
 
 export const STAFF_TOOLS_TEXT: Translations<StaffToolsText> = { de, en, th };

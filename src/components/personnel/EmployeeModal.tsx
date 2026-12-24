@@ -17,13 +17,14 @@ interface EmployeeModalProps {
   employee: Employee | null;
   logins: ShopLogin[];
   month: string;
+  confirmAdd: (adding: number) => boolean;
   onSaved: (employee: Employee) => void;
   onChanged: () => void;
   onClose: () => void;
 }
 
 /** One person: hours, details with the start checklist, documents. A new person starts on details. */
-export default function EmployeeModal({ employee, logins, month, onSaved, onChanged, onClose }: EmployeeModalProps) {
+export default function EmployeeModal({ employee, logins, month, confirmAdd, onSaved, onChanged, onClose }: EmployeeModalProps) {
   const { t } = useAdminText(PERSONNEL_TEXT);
   const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
   const [tab, setTab] = useState<Tab>(employee ? 'time' : 'details');
@@ -51,7 +52,7 @@ export default function EmployeeModal({ employee, logins, month, onSaved, onChan
         </>
       )}
       {tab === 'details' && (
-        <EmployeeDetailsForm employee={employee} logins={logins} onSaved={onSaved} onChanged={onChanged} onCancel={onClose} />
+        <EmployeeDetailsForm employee={employee} logins={logins} confirmAdd={confirmAdd} onSaved={onSaved} onChanged={onChanged} onCancel={onClose} />
       )}
       {tab === 'bookable' && employee && <BookableTab employee={employee} onChanged={onChanged} />}
       {tab === 'documents' && employee && <DocumentsTab employee={employee} onChanged={onChanged} />}
