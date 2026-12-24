@@ -11,9 +11,10 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const fetchWithShopHeader: typeof fetch = (input, init) => {
   const businessId = requestedBusinessId();
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  // Database requests always; server functions only while an agency works inside a client shop
+  // Database and file storage requests always (storage rules check the shop folder);
+  // server functions only while an agency works inside a client shop
   // (every function lists the header in its CORS rules, but older deployments may not yet).
-  const isDatabase = url.includes('/rest/v1/');
+  const isDatabase = url.includes('/rest/v1/') || url.includes('/storage/v1/');
   const isFunction = url.includes('/functions/v1/');
   if (!businessId || !(isDatabase || (isFunction && getAgencySession()))) return fetch(input, init);
   const headers = new Headers(init?.headers);
