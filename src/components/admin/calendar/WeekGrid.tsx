@@ -31,7 +31,7 @@ export default function WeekGrid(props: WeekGridProps) {
   const today = new Date();
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overflow-y-hidden">
       <div className="min-w-[760px]">
         <div className="sticky top-0 z-40 flex border-b border-stone-200 bg-[#F7F5F2]/95 backdrop-blur">
           <div className="w-14 shrink-0" />
