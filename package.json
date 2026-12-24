@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "audit:data": "node scripts/audit-data.mjs",
     "ios:build": "VITE_NATIVE_AGENCY_HOST=app.rerd.io VITE_NATIVE_URL_SCHEME=rerd vite build && cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "ios:release": "NODE_ENV=production VITE_NATIVE_AGENCY_HOST=app.rerd.io VITE_NATIVE_URL_SCHEME=rerd vite build && NODE_ENV=production cap sync ios"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.3",

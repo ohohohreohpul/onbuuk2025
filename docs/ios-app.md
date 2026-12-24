@@ -128,6 +128,24 @@ Checked: `tsc` (no new errors; main already has 69), `vitest` (all pass, 5 new),
 - A deep link opens the app, reaches Supabase and returns to the login with Supabase's answer.
 - The owner signed in and the RERD agency portal loaded with live data. That was before the switch to the RERD build; after it, the login page shows RERD.
 
+### Release (TestFlight)
+
+The app ships from **Jiranan Panlanatiyarak's** developer account (team `6R7VM3W44A`); the App Store lists that name as the seller. `io.rerd.app` is registered there.
+
+```bash
+npm run ios:release
+```
+
+```bash
+cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath build/RERD.xcarchive -allowProvisioningUpdates archive
+```
+
+```bash
+cd ios/App && xcodebuild -exportArchive -archivePath build/RERD.xcarchive -exportOptionsPlist ../ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+```
+
+`ios:release` turns off web debugging. The upload raises the build number itself.
+
 ### Run it
 
 ```bash
@@ -144,9 +162,9 @@ Then pick a simulator in Xcode and press Run. The build reads `VITE_SUPABASE_*` 
 
 | Item | Who |
 | --- | --- |
-| Apple Developer Program membership for **RERD's** company (99 €/year, D-U-N-S number for a company account). It must be RERD's own account, not Zenno's (Apple 4.2.6). | **RERD / user**: only the company can enrol |
-| Confirm the bundle id `io.rerd.app` and register it in RERD's developer account | **User** confirms, Claude can change it in the project |
-| Signing team in Xcode (`DEVELOPMENT_TEAM`) | Claude, once the account exists |
+| Developer account | Done: the user's account (team `6R7VM3W44A`), decided 2026-12-24. Seller shown: Jiranan Panlanatiyarak |
+| Bundle id `io.rerd.app` registered, signing team set | Done; release archive builds |
+| App entry in App Store Connect (name RERD, bundle id `io.rerd.app`, SKU) | **User** creates it once in App Store Connect |
 | App icon and launch screen: done from RERD's brand files | **User** approves |
 | Hide plans, billing and upgrade prompts in the app | Done |
 | Account deletion request in settings | Done (code). **Apply** migration `20261224160000` when merging; the team completes requests (super admin reads `account_deletion_requests`) |
