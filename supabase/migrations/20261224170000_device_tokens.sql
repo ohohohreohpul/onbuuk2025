@@ -37,7 +37,7 @@ CREATE OR REPLACE FUNCTION public.unregister_device_token(p_token text)
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path TO ''
 AS $$ DELETE FROM public.device_tokens WHERE token = lower(p_token) AND user_id = auth.uid(); $$;
 
-REVOKE ALL ON FUNCTION public.register_device_token(text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.unregister_device_token(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.register_device_token(text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.unregister_device_token(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.register_device_token(text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.unregister_device_token(text) TO authenticated;

@@ -40,7 +40,7 @@ CREATE OR REPLACE FUNCTION public.account_deletion_requested_at()
 RETURNS timestamptz LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $$ SELECT r.requested_at FROM public.account_deletion_requests r WHERE r.user_id = auth.uid(); $$;
 
-REVOKE ALL ON FUNCTION public.request_account_deletion(text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.account_deletion_requested_at() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.request_account_deletion(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.account_deletion_requested_at() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.request_account_deletion(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.account_deletion_requested_at() TO authenticated;
