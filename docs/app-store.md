@@ -79,7 +79,7 @@ They must not show real customers. Claude takes them from the simulator once the
 
 - [x] Developer account (team `6R7VM3W44A`), Team ID in Xcode, bundle ID registered, App Store Connect entry created, first build on TestFlight
 - [x] APNs key "RERD Push" created (Key ID `44PA8QCJB4`, sandbox and production); `APNS_KEY_ID` and `APNS_TEAM_ID` set in Supabase
-- [ ] `APNS_KEY_P8` set in Supabase from `AuthKey_44PA8QCJB4.p8` (Apple lets you download it once: keep a backup)
+- [x] `APNS_KEY_P8` set in Supabase from `AuthKey_44PA8QCJB4.p8` (Apple lets you download it once: keep a backup)
 - [ ] Migrations `20261224160000_account_deletion_requests` and `20261224170000_device_tokens` applied; `process-notifications` redeployed
 - [x] Demo studio "Studio Mila" created with sample data (`supabase/seed/app_review_demo_studio.sql`)
 - [ ] Demo login `appreview@rerd.io` created in Supabase (Authentication → Add user, auto-confirm, a password you choose); email and password typed into App Review → Sign-in Information
