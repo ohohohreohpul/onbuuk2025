@@ -8,6 +8,7 @@ import { errorText, formatDate } from './personnelFormat';
 import { suggestedKeepUntil } from './personnelRules';
 import { fill, PERSONNEL_TEXT } from './personnelText';
 import { DOCUMENT_KINDS, type DocumentKind, type Employee, type PersonnelDocument } from './personnelTypes';
+import { openUrlWhenReady } from '../../lib/native/files';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -56,13 +57,9 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
   };
 
   const open = async (document: PersonnelDocument) => {
-    const tab = window.open('', '_blank');
     try {
-      const url = await openDocument(document.file_path);
-      if (tab) tab.location.href = url;
-      else window.open(url, '_blank');
+      await openUrlWhenReady(() => openDocument(document.file_path));
     } catch (openError) {
-      tab?.close();
       setError(errorText(openError, t));
     }
   };

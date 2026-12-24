@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { downloadBlob } from '../../lib/native/files';
 import { X, Upload, Download, AlertCircle, CheckCircle, FileText } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useTenant } from '../../lib/tenantContext';
@@ -156,12 +157,7 @@ export function ImportServicesModal({ onClose, onImportComplete }: ImportService
 
     const csvContent = [headers.join(','), exampleRow.join(',')].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'services_import_template.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, 'services_import_template.csv').catch((error) => console.error('Could not save the file:', error));
   };
 
   const parseCSV = (csvText: string): { services: ParsedService[]; errors: ParseError[] } => {

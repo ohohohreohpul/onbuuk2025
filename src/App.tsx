@@ -24,6 +24,7 @@ import { ThemeProvider } from './lib/themeContext';
 import { supabase, Service, ServiceDuration } from './lib/supabase';
 import { isAgencyMember } from './components/agency/agencyApi';
 import { legalKindFromPath } from './lib/legal/legalPaths';
+import { isNativeApp } from './lib/native/platform';
 
 // Booking steps stay in the main bundle; everything else loads on demand.
 const loadAdmin = () => import('./components/admin/Admin');
@@ -120,7 +121,8 @@ function AppContent() {
     }
 
     // An agency's own address (white label): its clients log in here; sign-up is Zenno's.
-    if (tenant.hostKind === 'agency' && (path === '/' || path === '/signup' || path === '/register')) {
+    // The iOS app is for existing shops: it opens on the login (sign-up and plans stay on the web).
+    if ((tenant.hostKind === 'agency' || isNativeApp()) && (path === '/' || path === '/signup' || path === '/register')) {
       return 'login';
     }
 

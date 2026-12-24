@@ -12,6 +12,7 @@
  */
 
 import { BRAND_APP_URL } from './brand';
+import { isNativeApp } from './native/platform';
 
 const stripDot = (value: string) => value.trim().toLowerCase().replace(/^\.+|\.+$/g, '');
 
@@ -60,6 +61,8 @@ export const isShopTeamPath = (pathname: string): boolean =>
   SHOP_TEAM_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 export const isDevHost = (hostname: string): boolean => {
+  // The iOS app is served from capacitor://localhost but talks to the live addresses.
+  if (isNativeApp()) return false;
   const host = stripDot(hostname);
   return host === DEV_APP_HOST || host.endsWith(`.${DEV_APP_HOST}`) || IPV4.test(host);
 };

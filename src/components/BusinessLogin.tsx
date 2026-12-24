@@ -8,6 +8,7 @@ import AuthShell, { AUTH_ERROR, AUTH_INPUT, AUTH_LINK, AUTH_PRIMARY } from './au
 import { authText } from './auth/authText';
 import { isAgencyMember } from './agency/agencyApi';
 import { sendAgencyLoginEmail } from '../lib/agencyLoginEmail';
+import { isNativeApp } from '../lib/native/platform';
 
 interface BusinessLoginProps {
   onBack: () => void;
@@ -36,6 +37,10 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
   const isShopHost = hostKind === 'shop';
   const agencyBrand = hostKind === 'agency' ? brand : null;
   const isWhiteLabel = isShopHost || Boolean(agencyBrand);
+  // The iOS app opens on this page: no way back to the website, no sign-up (that stays on the
+  // web) and no Google (Google refuses sign-ins inside an app's web view; see docs/ios-app.md).
+  const isNative = isNativeApp();
+  const showPlatformOptions = !isWhiteLabel && !isNative;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -207,13 +212,13 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
     <AuthShell
       title={t.loginTitle}
       subtitle={t.loginHint}
-      above={isWhiteLabel ? undefined : (
+      above={showPlatformOptions ? (
         <button type="button" onClick={onBack} className="text-sm font-medium text-stone-500 transition-colors hover:text-[#1A1714]">← {t.backShort}</button>
-      )}
+      ) : undefined}
     >
       {error && <p role="alert" className={AUTH_ERROR}>{error}</p>}
 
-      {!isWhiteLabel && (
+      {showPlatformOptions && (
         <>
           <button type="button" onClick={handleGoogleSignIn} disabled={loading}
             className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-stone-200 bg-white/80 text-[15px] font-medium text-[#1A1714] transition hover:border-stone-300 hover:bg-white disabled:opacity-60">
@@ -263,7 +268,7 @@ export function BusinessLogin({ onBack, onLoginSuccess }: BusinessLoginProps) {
         <button type="button" onClick={() => setShowMagicLink(!showMagicLink)} className="text-stone-500 underline-offset-4 transition-colors hover:text-[#1A1714] hover:underline">
           {showMagicLink ? t.usePassword : t.useMagic}
         </button>
-        {!isWhiteLabel && <p className="text-stone-500">{t.noAccountYet} <a href="/signup" className={AUTH_LINK}>{t.signUp}</a></p>}
+        {showPlatformOptions && <p className="text-stone-500">{t.noAccountYet} <a href="/signup" className={AUTH_LINK}>{t.signUp}</a></p>}
       </div>
     </AuthShell>
   );

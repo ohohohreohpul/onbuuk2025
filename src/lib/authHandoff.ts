@@ -13,6 +13,7 @@
  * login for the app host itself. So it uses plain fetch and is loaded first.
  */
 import { classifyHost, isDevHost, platformAppUrl } from './tenantHost';
+import { isNativeApp, nativeAgencyHost } from './native/platform';
 
 export const AUTH_HANDOFF_PATH = '/auth/continue';
 
@@ -21,6 +22,13 @@ const RETURN_PATHS = new Set(['/reset-password', '/admin', '/login']);
 
 /** Where a login email should send the user back to, for a page on this address. */
 export function authReturnUrl(path: string): string {
+  // The iOS app has no web address of its own: the email opens the web app (or, with
+  // universal links set up, the app itself), on the agency's address for an agency build.
+  if (isNativeApp()) {
+    const agencyHost = nativeAgencyHost();
+    if (!agencyHost) return platformAppUrl(path);
+    return `${platformAppUrl(AUTH_HANDOFF_PATH)}?to=${encodeURIComponent(`https://${agencyHost}${path}`)}`;
+  }
   const own = `${window.location.origin}${path}`;
   if (classifyHost(window.location.hostname) !== 'shop') return own;
   return `${platformAppUrl(AUTH_HANDOFF_PATH)}?to=${encodeURIComponent(own)}`;
