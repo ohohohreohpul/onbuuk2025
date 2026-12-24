@@ -2,17 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/zenno-mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Zenno</title>
+    <title></title>
     <meta name="description" content="Bookings, customers, and revenue in one place." />
 
     <!-- PWA / installable app (manifest link + theme-color are injected by vite-plugin-pwa) -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Zenno" />
+    <meta name="apple-mobile-web-app-title" content="" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -30,22 +28,37 @@
 </head>
   <body>
     <script>
-      // White label: on any address that is not Zenno's own, never show Zenno while the
-      // app loads. Use the brand this address showed last time, else stay neutral.
+      // White label: the static page names no brand, so link previews and the first paint on an
+      // agency address never show Zenno. Zenno's own addresses get their name and icons here;
+      // every other address uses the brand it showed last time, else stays neutral.
       (function () {
         var host = location.hostname;
         var ZENNO_HOSTS = /^(book\.zennohq\.(com|studio)|zennohq\.(com|studio)|(www\.|app\.)?onbuuk\.com|localhost|127\.0\.0\.1)$/;
-        if (ZENNO_HOSTS.test(host)) return;
+        var head = document.head;
+        function addLink(rel, href, type) {
+          var link = document.createElement('link');
+          link.rel = rel;
+          link.href = href;
+          if (type) link.type = type;
+          head.appendChild(link);
+        }
+        var appTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
+        if (ZENNO_HOSTS.test(host)) {
+          document.title = 'Zenno';
+          addLink('icon', '/zenno-mark.svg', 'image/svg+xml');
+          addLink('apple-touch-icon', '/apple-touch-icon.png');
+          if (appTitle) appTitle.setAttribute('content', 'Zenno');
+          return;
+        }
         var saved = null;
         try { saved = JSON.parse(localStorage.getItem('zenno:head:' + host) || 'null'); } catch (e) { saved = null; }
         document.title = (saved && saved.title) || '';
-        var icon = document.querySelector("link[rel='icon']");
-        if (icon) { if (saved && saved.favicon) { icon.removeAttribute('type'); icon.href = saved.favicon; } else { icon.remove(); } }
-        var touch = document.querySelector("link[rel='apple-touch-icon']");
-        if (touch) { if (saved && saved.favicon) { touch.href = saved.favicon; } else { touch.remove(); } }
+        if (saved && saved.favicon) {
+          addLink('icon', saved.favicon);
+          addLink('apple-touch-icon', saved.favicon);
+        }
         var manifest = document.querySelector("link[rel='manifest']");
         if (manifest) manifest.remove();
-        var appTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
         if (appTitle) appTitle.setAttribute('content', (saved && saved.name) || '');
       })();
     </script>

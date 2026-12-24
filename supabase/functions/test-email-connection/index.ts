@@ -36,8 +36,8 @@ async function sendWithResend(settings: EmailSettings, toEmail: string) {
     body: JSON.stringify({
       from: `${settings.from_name} <${settings.from_email}>`,
       to: [toEmail],
-      subject: 'Test Email from Zenno',
-      html: `<h1>Email Configuration Test</h1><p>This is a test email from your Zenno booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>`,
+      subject: 'Test email from your booking system',
+      html: `<h1>Email Configuration Test</h1><p>This is a test email from your booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>`,
     }),
   });
 
@@ -59,10 +59,10 @@ async function sendWithSendGrid(settings: EmailSettings, toEmail: string) {
     body: JSON.stringify({
       personalizations: [{ to: [{ email: toEmail }] }],
       from: { email: settings.from_email, name: settings.from_name },
-      subject: 'Test Email from Zenno',
+      subject: 'Test email from your booking system',
       content: [{ 
         type: 'text/html', 
-        value: `<h1>Email Configuration Test</h1><p>This is a test email from your Zenno booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>` 
+        value: `<h1>Email Configuration Test</h1><p>This is a test email from your booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>` 
       }],
     }),
   });
@@ -85,8 +85,8 @@ async function sendWithMailgun(settings: EmailSettings, toEmail: string) {
   const formData = new FormData();
   formData.append('from', `${settings.from_name} <${settings.from_email}>`);
   formData.append('to', toEmail);
-  formData.append('subject', 'Test Email from Zenno');
-  formData.append('html', `<h1>Email Configuration Test</h1><p>This is a test email from your Zenno booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>`);
+  formData.append('subject', 'Test email from your booking system');
+  formData.append('html', `<h1>Email Configuration Test</h1><p>This is a test email from your booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${settings.from_name} &lt;${settings.from_email}&gt;</p>`);
 
   const response = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
     method: 'POST',
@@ -155,8 +155,8 @@ Deno.serve(async (req: Request) => {
       case 'smtp':
         result = await sendWithSmtp(settings, {
           to: testEmail,
-          subject: 'Test Email from Zenno',
-          html: `<h1>Email Configuration Test</h1><p>This is a test email from your Zenno booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${escapeHtml(settings.from_name ?? '')} &lt;${escapeHtml(settings.from_email)}&gt;</p>`,
+          subject: 'Test email from your booking system',
+          html: `<h1>Email Configuration Test</h1><p>This is a test email from your booking system. If you received this, your email settings are working correctly!</p><p><strong>From:</strong> ${escapeHtml(settings.from_name ?? '')} &lt;${escapeHtml(settings.from_email)}&gt;</p>`,
         });
         break;
       default:

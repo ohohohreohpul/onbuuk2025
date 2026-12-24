@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
     const { pack } = await req.json().catch(() => ({})) as { pack?: string };
     if (!isAiPack(pack)) return json({ error: "Unknown pack" }, 400);
     const { data: isPaid } = await supabase.rpc("business_is_paid", { p_business_id: admin.businessId });
-    if (isPaid !== true) return json({ error: "AI replies are part of the Zenno plan. Please upgrade first." }, 400);
+    if (isPaid !== true) return json({ error: "AI replies are part of the paid plan. Please upgrade first." }, 400);
 
     const { replies, amountCents } = AI_PACKS[pack];
     const stripe = stripeClient();
@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
         price_data: {
           currency: "eur",
           unit_amount: amountCents,
-          product_data: { name: `Zenno AI replies · ${replies.toLocaleString("en")}`, description: "Extra replies for your AI receptionist. They do not expire." },
+          product_data: { name: `AI replies · ${replies.toLocaleString("en")}`, description: "Extra replies for your AI receptionist. They do not expire." },
         },
       }],
       metadata: { type: "ai_credits", business_id: admin.businessId, replies: String(replies), pack },
