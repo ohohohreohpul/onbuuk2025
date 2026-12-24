@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
 
     const stripeSecret = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeSecret) {
-      throw new Error("Stripe is not configured for the Zenno platform");
+      throw new Error("Online card payments are not set up yet");
     }
 
     console.log("Retrieving Stripe session with the Zenno platform key...");

@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
     const domain = normalizeDomain(body.domain);
     if (body.action === "remove") return json(await removeDomain(admin.businessId, domain));
     const { data: isPaid } = await supabase.rpc("business_is_paid", { p_business_id: admin.businessId });
-    if (isPaid !== true) throw new InputError("Your own domain is part of the Zenno plan.");
+    if (isPaid !== true) throw new InputError("Your own domain is part of the paid plan.");
     if (body.action === "add") return json(await addDomain(admin.businessId, domain));
     if (body.action === "check") return json(await checkDomain(admin.businessId, domain));
     return json({ error: "Unknown action" }, 400);

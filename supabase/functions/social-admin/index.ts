@@ -41,7 +41,7 @@ async function hasSocial({ supabaseAdmin, businessId }: Admin): Promise<boolean>
 }
 
 async function requireSocial(admin: Admin): Promise<void> {
-  if (!(await hasSocial(admin))) throw new PlanError("Instagram and Facebook are part of the Zenno Social plan.");
+  if (!(await hasSocial(admin))) throw new PlanError("Instagram and Facebook are part of the Social plan.");
 }
 
 async function profileOf(admin: Admin): Promise<string> {
@@ -67,7 +67,7 @@ async function requireAccountSlot({ supabaseAdmin, businessId }: Admin): Promise
     .eq("business_id", businessId).eq("is_active", true);
   if (error) throw new Error(error.message);
   if ((count ?? 0) >= SOCIAL_ACCOUNT_LIMIT) {
-    throw new InputError(`Zenno Social includes ${SOCIAL_ACCOUNT_LIMIT} accounts. Disconnect one first, or write to support@zennohq.com for more.`);
+    throw new InputError(`Your plan includes ${SOCIAL_ACCOUNT_LIMIT} accounts. Disconnect one first, or ask your provider for more.`);
   }
 }
 

@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
     if (business?.plan_type === "custom") return json({ error: "Your shop has a custom plan. Please contact support@zennohq.com." }, 400);
     const isPaying = ["active", "trialing", "past_due"].includes(business?.subscription_status ?? "");
     if (isPaying && business?.plan_type === plan) {
-      return json({ error: plan === "social" ? "Your shop is already on Zenno Social." : "Your shop is already on the Zenno plan." }, 400);
+      return json({ error: plan === "social" ? "Your shop is already on the Social plan." : "Your shop is already on the paid plan." }, 400);
     }
 
     const stripe = stripeClient();

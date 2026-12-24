@@ -106,7 +106,7 @@ async function overview(admin: Admin) {
 
 const MODES = ["auto", "drafts"];
 
-const PLAN_NEEDED = "The AI receptionist is part of the Zenno plan. Upgrade under Settings > Subscription.";
+const PLAN_NEEDED = "The AI receptionist is part of the paid plan. Upgrade under Settings > Subscription.";
 
 async function requirePaidPlan(admin: Admin) {
   const { data, error } = await admin.supabaseAdmin.rpc("business_is_paid", { p_business_id: admin.businessId });

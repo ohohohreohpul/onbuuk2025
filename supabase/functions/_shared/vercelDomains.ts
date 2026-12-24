@@ -12,7 +12,7 @@ export interface DnsRecord { type: string; name: string; value: string }
 export function normalizeDomain(input: unknown): string {
   const domain = String(input ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
   if (!DOMAIN.test(domain)) throw new InputError("Please enter a domain like booking.my-spa.de");
-  if (PLATFORM.test(domain)) throw new InputError("This address belongs to Zenno. Please use your own domain.");
+  if (PLATFORM.test(domain)) throw new InputError("This address belongs to the platform. Please use your own domain.");
   return domain;
 }
 

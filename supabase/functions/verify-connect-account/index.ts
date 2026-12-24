@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
 
     const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeSecretKey) {
-      throw new Error("Stripe is not configured for the Zenno platform");
+      throw new Error("Online card payments are not set up yet");
     }
 
     const accountResponse = await fetch(
