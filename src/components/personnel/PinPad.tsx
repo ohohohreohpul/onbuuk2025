@@ -5,13 +5,16 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 interface PinPadProps {
   value: string;
   length: number;
+  /** Dots shown before typing; they grow up to `length` (for codes of 4 to 8 digits). */
+  minLength?: number;
   onChange: (value: string) => void;
   label: string;
   isDisabled?: boolean;
 }
 
 /** Big touch keypad for the salon tablet. Dots show how many digits are typed, never the digits. */
-export default function PinPad({ value, length, onChange, label, isDisabled = false }: PinPadProps) {
+export default function PinPad({ value, length, minLength = length, onChange, label, isDisabled = false }: PinPadProps) {
+  const dots = Math.min(length, Math.max(minLength, value.length));
   const press = (digit: string) => {
     if (!isDisabled && value.length < length) onChange(value + digit);
   };
@@ -19,7 +22,7 @@ export default function PinPad({ value, length, onChange, label, isDisabled = fa
   return (
     <div className="mx-auto w-full max-w-xs">
       <div className="mb-6 flex justify-center gap-3" aria-label={label} role="status">
-        {Array.from({ length }, (_, index) => (
+        {Array.from({ length: dots }, (_, index) => (
           <span key={index} className={`h-3.5 w-3.5 rounded-full transition ${index < value.length ? 'bg-[#1A1714]' : 'bg-stone-300'}`} />
         ))}
       </div>

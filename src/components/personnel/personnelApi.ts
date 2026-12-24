@@ -142,12 +142,27 @@ export async function deleteDocument(id: string): Promise<void> {
 
 export const setPin = (employeeId: string, pin: string | null) => rpc<void>('team_set_pin', { p_employee_id: employeeId, p_pin: pin });
 
-export interface KioskPerson { id: string; name: string; has_pin: boolean; started_at: string | null }
+export interface KioskPerson { id: string; name: string; has_pin: boolean; started_at: string | null; break_started_at?: string | null }
 export interface KioskData { has_exit_code: boolean; people: KioskPerson[] }
 export interface KioskResult { state: 'in' | 'out' | 'wrong_pin'; name?: string; started_at?: string }
 
 export const loadKiosk = () => rpc<KioskData>('team_kiosk_people', {});
 export const kioskClock = (employeeId: string, pin: string) => rpc<KioskResult>('team_kiosk_clock', { p_employee_id: employeeId, p_pin: pin });
+
+export type KioskAction = 'in' | 'break_start' | 'break_end' | 'out';
+export interface KioskState {
+  state: 'out' | 'in' | 'break' | 'wrong_pin';
+  name?: string;
+  started_at?: string | null;
+  break_started_at?: string | null;
+  break_minutes?: number;
+  today_minutes?: number;
+  month_minutes?: number;
+  action?: KioskAction;
+}
+export const kioskStatus = (employeeId: string, pin: string) => rpc<KioskState>('team_kiosk_status', { p_employee_id: employeeId, p_pin: pin });
+export const kioskAction = (employeeId: string, pin: string, action: KioskAction) =>
+  rpc<KioskState>('team_kiosk_action', { p_employee_id: employeeId, p_pin: pin, p_action: action });
 export const setKioskCode = (code: string) => rpc<void>('team_set_kiosk_code', { p_code: code });
 export const checkKioskCode = (code: string) => rpc<boolean>('team_check_kiosk_code', { p_code: code });
 
