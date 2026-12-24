@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { ADMIN_PRIMARY_BUTTON, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
@@ -113,7 +114,8 @@ export default function KioskClock({ onClose }: { onClose: () => void }) {
   const people = data?.people ?? [];
   const isCodeScreen = screen.kind === 'exit' || screen.kind === 'setup';
 
-  return (
+  // Portal: cover the whole window, not just the admin's content area.
+  return createPortal(
     <div className="fixed inset-0 z-[200] flex flex-col overflow-y-auto bg-[#F4F1EC] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]"
       role="dialog" aria-modal="true" aria-label={t.clockTitle}>
       <header className="mx-auto flex w-full max-w-4xl items-center gap-3">
@@ -184,6 +186,7 @@ export default function KioskClock({ onClose }: { onClose: () => void }) {
           </button>
         </footer>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
