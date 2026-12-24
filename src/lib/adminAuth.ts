@@ -82,6 +82,8 @@ export const adminAuth = {
   },
 
   logout: async () => {
+    const { stopPush } = await import('./native/push');
+    await stopPush();
     localStorage.removeItem(ADMIN_KEY);
     await supabase.auth.signOut();
   },

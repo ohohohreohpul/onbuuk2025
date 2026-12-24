@@ -13,10 +13,13 @@ type Keys =
   | 'socialPlan' | 'onSocial' | 'socialLine' | 'chooseSocial' | 'switchedSocial' | 'switchedZenno'
   | 'fSocialAll' | 'fSocialDm' | 'fSocialComments' | 'fSocialAccounts'
   | 'trialTitle' | 'trialLead' | 'trialPoint1' | 'trialPoint2' | 'trialPoint3' | 'trialCta' | 'trialFinePrint'
-  | 'subscribeTitle' | 'subscribeLead' | 'subscribeCta' | 'trialActivating' | 'trialStarted' | 'trialUntil' | 'chooseTrial' | 'logOut';
+  | 'subscribeTitle' | 'subscribeLead' | 'subscribeCta' | 'trialActivating' | 'trialStarted' | 'trialUntil' | 'chooseTrial' | 'logOut'
+  | 'notInPlan' | 'planLimit' | 'noPlanTitle' | 'noPlanLead';
 
 export const BILLING_TEXT: Translations<Record<Keys, string>> = {
   en: {
+    notInPlan: 'Not included in your current plan.', planLimit: 'Your current plan has reached its limit here.',
+    noPlanTitle: 'No active plan', noPlanLead: 'This account has no active plan yet, so the admin cannot open in the app.',
     trialTitle: 'Try Zenno free for 7 days', trialLead: 'Everything in the Zenno plan, from today. Your booking software books itself while you work.',
     trialPoint1: 'Unlimited therapists and treatments', trialPoint2: 'AI receptionist on WhatsApp, email and your website', trialPoint3: 'Cancel any time in the first 7 days and pay nothing',
     trialCta: 'Start 7-day free trial', trialFinePrint: '0 € today. Then {price} / month incl. VAT, unless you cancel before the trial ends.',
@@ -48,6 +51,8 @@ export const BILLING_TEXT: Translations<Record<Keys, string>> = {
     creditsSuccess: 'Thank you! Your replies are added in a moment.', creditsCancelled: 'Purchase cancelled. Nothing was charged.',
   },
   de: {
+    notInPlan: 'Nicht in Ihrem aktuellen Plan enthalten.', planLimit: 'Ihr aktueller Plan hat hier sein Limit erreicht.',
+    noPlanTitle: 'Kein aktiver Plan', noPlanLead: 'Für dieses Konto ist noch kein Plan aktiv. Deshalb kann die Verwaltung in der App nicht geöffnet werden.',
     trialTitle: 'Zenno 7 Tage kostenlos testen', trialLead: 'Alles aus dem Zenno-Tarif, ab heute. Ihre Buchungssoftware bucht für Sie, während Sie arbeiten.',
     trialPoint1: 'Unbegrenzt Therapeut:innen und Behandlungen', trialPoint2: 'KI-Rezeption auf WhatsApp, per E-Mail und auf Ihrer Website', trialPoint3: 'In den ersten 7 Tagen jederzeit kündbar, ohne Kosten',
     trialCta: '7 Tage kostenlos testen', trialFinePrint: 'Heute 0 €. Danach {price} / Monat inkl. MwSt., wenn Sie nicht vor Ende des Tests kündigen.',
@@ -79,6 +84,8 @@ export const BILLING_TEXT: Translations<Record<Keys, string>> = {
     creditsSuccess: 'Danke! Ihre Antworten werden gleich gutgeschrieben.', creditsCancelled: 'Kauf abgebrochen. Es wurde nichts berechnet.',
   },
   th: {
+    notInPlan: 'ไม่รวมอยู่ในแพ็กเกจปัจจุบันของคุณ', planLimit: 'แพ็กเกจปัจจุบันของคุณถึงขีดจำกัดแล้ว',
+    noPlanTitle: 'ยังไม่มีแพ็กเกจที่ใช้งาน', noPlanLead: 'บัญชีนี้ยังไม่มีแพ็กเกจที่ใช้งานอยู่ จึงเปิดหน้าจัดการในแอปไม่ได้',
     trialTitle: 'ทดลองใช้ Zenno ฟรี 7 วัน', trialLead: 'ใช้ทุกอย่างในแพ็กเกจ Zenno ได้ตั้งแต่วันนี้ ระบบจองคิวที่จองให้คุณเองระหว่างที่คุณทำงาน',
     trialPoint1: 'พนักงานและบริการไม่จำกัด', trialPoint2: 'พนักงานต้อนรับ AI บน WhatsApp อีเมล และเว็บไซต์', trialPoint3: 'ยกเลิกได้ทุกเมื่อภายใน 7 วันแรกโดยไม่เสียค่าใช้จ่าย',
     trialCta: 'เริ่มทดลองใช้ฟรี 7 วัน', trialFinePrint: 'วันนี้ 0 € จากนั้น {price} / เดือน รวม VAT หากไม่ยกเลิกก่อนหมดช่วงทดลอง',

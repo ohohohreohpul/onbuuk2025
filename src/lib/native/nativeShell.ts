@@ -1,6 +1,7 @@
 import { isNativeApp, NATIVE_URL_SCHEME, nativeAgencyHost } from './platform';
 import { parseDeepLink, type DeepLink } from './authDeepLink';
 import { APP_HOST } from '../tenantHost';
+import { startPush } from './push';
 
 /**
  * Starts the parts only the iOS app has: status bar, links that open the app,
@@ -41,6 +42,7 @@ export async function startNativeShell(): Promise<void> {
   ]);
 
   StatusBar.setStyle({ style: Style.Light }).catch((error) => console.error('Status bar style failed:', error));
+  startPush().catch((error) => console.error('Push setup failed:', error));
 
   await App.addListener('appUrlOpen', ({ url }) => {
     const link = parseDeepLink(url, NATIVE_URL_SCHEME, appHosts());

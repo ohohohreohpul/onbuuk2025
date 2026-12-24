@@ -6,6 +6,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { merchantEmails } from "../_shared/agentNotify.ts";
+import { pushToEmails } from "../_shared/apnsPush.ts";
 import { loadBookingEmailData, type BookingEmailData } from "../_shared/bookingEmailData.ts";
 import { fillTemplate, OWNER_EVENTS, renderBuiltIn, type NotificationEvent } from "../_shared/bookingEmailTemplates.ts";
 import { isServiceRoleRequest } from "../_shared/emailAccess.ts";
@@ -103,6 +104,12 @@ async function deliverNewsletterConfirm(supabase: SupabaseClient, row: ClaimedRo
     .maybeSingle();
   if (!customer) return { outcome: "skipped", note: "no pending newsletter request" };
 
+  // iPhone push for a new booking: first attempt only (an email retry must not push twice),
+  // and before the email-sender check (a shop without email still gets the push).
+  if (row.event_key === "owner_new_booking" && row.attempts === 1) {
+    await pushToEmails(supabase, await merchantEmails(supabase, row.business_id), newBookingPush(data));
+  }
+
   const sender = await loadShopSender(supabase, row.business_id);
   if (!sender) return { outcome: "skipped", note: "shop has no email sender configured" };
 
@@ -119,6 +126,28 @@ async function deliverNewsletterConfirm(supabase: SupabaseClient, row: ClaimedRo
   });
   if (error || !result?.success) return { outcome: "retry", note: error?.message ?? result?.error ?? "send failed" };
   return { outcome: "sent" };
+}
+
+const PUSH_TEXT = {
+  de: { title: "Neue Buchung", body: "{name}, {service}, {date} um {time}" },
+  en: { title: "New booking", body: "{name}, {service}, {date} at {time}" },
+  th: { title: "มีการจองใหม่", body: "{name}, {service}, {date} เวลา {time}" },
+} as const;
+
+/** Template variables are HTML-escaped for emails; a push is plain text. */
+const unescapeHtml = (value: string) =>
+  value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+
+function newBookingPush(data: BookingEmailData) {
+  const text = PUSH_TEXT[data.language] ?? PUSH_TEXT.de;
+  const parts: Record<string, string> = {
+    name: data.customerName,
+    service: unescapeHtml(data.variables.service_name ?? ""),
+    date: unescapeHtml(data.variables.booking_date ?? data.bookingDate),
+    time: data.startTime,
+  };
+  const body = text.body.replace(/\{(\w+)\}/g, (_, key: string) => parts[key] ?? "").replace(/(, )+/g, ", ").replace(/^, |, $/g, "");
+  return { title: text.title, body, path: "/admin" };
 }
 
 async function deliver(supabase: SupabaseClient, row: ClaimedRow): Promise<{ outcome: Outcome; note?: string }> {

@@ -65,18 +65,18 @@ The shop's own branding inside the admin already comes from the shop (no Zenno f
 
 ### Push notifications for new bookings
 
-Not in step 1. Plan:
+Built; switched on once the Apple account exists:
 
-1. Add `@capacitor/push-notifications` and the Push Notifications capability. This needs the Apple account, see below.
-2. A `device_tokens` table (user, business, token, platform). The app saves its token after login and deletes it on logout.
-3. A database webhook on `bookings` insert calls an edge function. The function sends to APNs with a token-based key (`.p8`), which is stored as a Supabase secret.
+1. **App:** `@capacitor/push-notifications`, `App.entitlements` (`aps-environment`) and the token hand-over in `AppDelegate.swift`. `src/lib/native/push.ts` asks once for permission after sign-in, saves the token (`register_device_token`) and removes it on logout (`adminAuth.logout`). Tapping a push opens the admin.
+2. **Database:** `device_tokens` (migration `20261224170000_device_tokens.sql`): token, user, email, app id. Only reachable through the two functions.
+3. **Sending:** no new trigger. `process-notifications` already handles the new-booking email to the owner (`owner_new_booking`); on its first attempt it also pushes to the phones of the same people (`_shared/apnsPush.ts`, token-based APNs). A push failure never delays or repeats the email.
 
-The `.p8` key is the one secret this needs. Apple only issues it to the account owner. See the open items.
+Without the secrets `APNS_KEY_P8`, `APNS_KEY_ID` and `APNS_TEAM_ID` nothing is sent. Apple only issues the `.p8` key to the account owner.
 
 ### Payments and App Store rules
 
 - **Payments for in-person services and goods** must not use Apple's in-app purchase; Stripe and PayPal are correct (rule 3.1.3(e)). This covers QuickPay, deposits, gift cards for a salon, and no-show fees. Stripe/PayPal checkouts that leave the app open in Safari or the in-app browser, then return to the web pages. That is fine for staff-side payment links.
-- **The platform subscription** (plans, upgrades) is a digital service, so inside the app it would need Apple in-app purchase. The app therefore must not sell or link to plan purchases. Shops buy plans on the web and then use the app (rule 3.1.3(b), multiplatform). **Still to do before submission:** hide the plan/upgrade and billing screens when `isNativeApp()` is true, including "upgrade" banners and locked-feature prompts.
+- **The platform subscription** (plans, upgrades, AI-reply packs) is digital, so inside the app it would need Apple in-app purchase. The app therefore sells none of it and names no way to buy it; shops manage plans on the web (rule 3.1.3(b)). `canSellPlans()` (false in the app) hides: the plan tab in settings, the plan line and upgrade button in the menu, AI-reply packs, "Upgrade" buttons, and "upgrade to Pro" texts (replaced by "not included in your current plan"). A shop without a plan sees a neutral "no active plan" screen with no price and no brand instead of the trial screen.
 - Tap to Pay on iPhone (Stripe Terminal) is a later, separate native plugin.
 
 ### Offline behaviour
@@ -91,7 +91,8 @@ The `.p8` key is the one secret this needs. Apple only issues it to the account 
 - The web view runs edge to edge (`contentInset: never`, `viewport-fit=cover`).
 - The admin layout and the mobile tab bar already pad with `env(safe-area-inset-*)`. Checked in the iPhone 17 Pro simulator: the login sits clear of the Dynamic Island and the home indicator.
 - `<html class="native-app">` is set in the app, for any app-only CSS tweaks.
-- Apple asks for 44×44 pt touch targets. The auth pages and main buttons meet that; small icon buttons in dense tables still need a pass, see the checklist.
+- Apple asks for 44×44 pt touch targets. In the app every icon-only button gets a 44×44 pt touch area (CSS in `index.css`, `.native-app` only); the icon itself keeps its size.
+- A frosted strip sits behind the clock in the app, so scrolled content never runs under it.
 
 ### What App Store review rejects for wrapped web apps, and how this app avoids it
 
@@ -99,8 +100,8 @@ The `.p8` key is the one secret this needs. Apple only issues it to the account 
 | --- | --- |
 | 4.2 minimum functionality ("just a website") | Bundled pages; native share sheet for PDFs/CSV; QR scanning with the camera; next: push notifications and Face ID unlock. Push is the strongest argument and should land before submission. |
 | 4.2.6 / 4.3 template or spam apps | One app per brand, each from the brand owner's account (see White label) |
-| 5.1.1(v) account deletion | No sign-up in the app, but reviewers still ask for in-app deletion when accounts exist. Add "delete account" (or a request flow) in settings before submission. |
-| 3.1.1 digital purchases | Plans are not sold in the app (to do: hide billing screens) |
+| 5.1.1(v) account deletion | Settings → Konto → "Konto löschen": a deletion request (migration `20261224160000_account_deletion_requests.sql`) the team completes within 30 days. Records a shop must keep by law stay for that period. Also on the web. |
+| 3.1.1 digital purchases | Nothing digital is sold or linked in the app (`canSellPlans()`) |
 | 2.1 completeness | Provide a demo shop login in the review notes |
 | 4.8 sign in with Apple | No Google button in the app, so not required yet |
 
@@ -147,14 +148,14 @@ Then pick a simulator in Xcode and press Run. The build reads `VITE_SUPABASE_*` 
 | Confirm the bundle id `io.rerd.app` and register it in RERD's developer account | **User** confirms, Claude can change it in the project |
 | Signing team in Xcode (`DEVELOPMENT_TEAM`) | Claude, once the account exists |
 | App icon and launch screen: done from RERD's brand files | **User** approves |
-| Hide plans, billing and upgrade prompts in the app | Claude |
-| Account deletion (or a deletion request) in settings | Claude |
-| Push notifications for new bookings (APNs key, table, edge function) | Claude builds; **user** creates the APNs `.p8` key in the Apple account and adds it as a Supabase secret (Apple only lets the account holder do this) |
+| Hide plans, billing and upgrade prompts in the app | Done |
+| Account deletion request in settings | Done (code). **Apply** migration `20261224160000` when merging; the team completes requests (super admin reads `account_deletion_requests`) |
+| Push notifications for new bookings | Built. **Apply** migration `20261224170000` and redeploy `process-notifications`; **user** creates the APNs `.p8` key in RERD's Apple account and adds the three `APNS_*` secrets in Supabase |
 | Universal links: `apple-app-site-association` on app.rerd.io plus the Associated Domains capability | Claude, once the Team ID is known |
-| Touch-target pass on dense admin tables (44 pt) and an iPad layout check | Claude |
-| App Store privacy labels: email, name, phone of customers (app functionality), no tracking; the Meta pixel never runs in the app | Claude drafts; **user** submits in App Store Connect |
+| Touch targets (44 pt) | Done for icon-only buttons. iPad layout check still open (Claude) |
+| App Store privacy labels, listing texts, review notes | Drafted in `docs/app-store.md`; **user** pastes them into App Store Connect |
 | Privacy policy and support URLs (existing legal pages) | Claude points to them; **user** confirms |
 | Review notes: what the app is (B2B salon admin), that payments are for in-person services, a demo shop login | Claude writes; **user** creates the demo shop account |
-| Screenshots (6.9" iPhone, 13" iPad) | Claude from the simulator |
+| Screenshots (6.9" iPhone, 13" iPad) | Claude from the simulator, **after the demo studio exists** (real shops show real customers) |
 | TestFlight build and submission | **User** (account owner) or Claude via Xcode once signing works |
 | Later: Google sign-in with Sign in with Apple (add `rerd://auth-callback` to Supabase redirect URLs) | Claude; the redirect URL is a one-time dashboard setting |

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import StartTrialScreen from './StartTrialScreen';
+import NativeNoPlanScreen from './NativeNoPlanScreen';
+import { canSellPlans } from '../../../lib/native/platform';
 import { useBilling } from './useBilling';
 
 interface PlanGateProps {
@@ -24,6 +26,8 @@ export default function PlanGate({ onLogout, children }: PlanGateProps) {
     );
   }
   // If the plan cannot be read, never lock the owner out of their shop.
-  if (overview?.needs_plan) return <StartTrialScreen overview={overview} onLogout={onLogout} />;
+  if (overview?.needs_plan) {
+    return canSellPlans() ? <StartTrialScreen overview={overview} onLogout={onLogout} /> : <NativeNoPlanScreen onLogout={onLogout} />;
+  }
   return <>{children}</>;
 }

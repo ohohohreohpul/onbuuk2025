@@ -23,6 +23,7 @@ import InvoiceSettings from './settings/InvoiceSettings';
 import { adminAuth } from '../../lib/adminAuth';
 import { useAdminText } from '../../lib/adminLanguage';
 import type { Translations } from '../../lib/bookingLanguage';
+import { canSellPlans } from '../../lib/native/platform';
 import {
   ADMIN_SEGMENT_ACTIVE,
   ADMIN_SEGMENT_INACTIVE,
@@ -65,7 +66,8 @@ const VALID_TABS: SettingsTab[] = [
 function resolveTab(requested: string | null, isOwner: boolean): SettingsTab {
   const tab = requested as SettingsTab | null;
   if (!tab || !VALID_TABS.includes(tab)) return 'account';
-  return tab === 'payment' && !isOwner ? 'account' : tab;
+  if (tab === 'payment' && !isOwner) return 'account';
+  return tab === 'subscription' && !canSellPlans() ? 'account' : tab;
 }
 
 export default function SettingsView() {
@@ -94,7 +96,7 @@ export default function SettingsView() {
     { id: 'welcome-features' as SettingsTab, name: t.welcomeFeatures, icon: Sparkles },
     { id: 'gift-cards' as SettingsTab, name: t.giftCards, icon: Gift },
     { id: 'widget' as SettingsTab, name: t.widget, icon: Code },
-    { id: 'subscription' as SettingsTab, name: t.subscription, icon: Crown },
+    ...(canSellPlans() ? [{ id: 'subscription' as SettingsTab, name: t.subscription, icon: Crown }] : []),
     { id: 'domain' as SettingsTab, name: t.domain, icon: Globe },
     ...(isOwner ? [{ id: 'payment' as SettingsTab, name: t.payment, icon: CreditCard }] : []),
     { id: 'emails' as SettingsTab, name: t.emails, icon: Mail },

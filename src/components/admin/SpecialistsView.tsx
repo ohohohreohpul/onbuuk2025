@@ -7,6 +7,8 @@ import TimeBlocksModal from './TimeBlocksModal';
 import SpecialistChoiceSetting from './SpecialistChoiceSetting';
 import { usePremiumFeatures } from '../../hooks/usePremiumFeatures';
 import { useAdminText } from '../../lib/adminLanguage';
+import { BILLING_TEXT } from './billing/billingText';
+import { canSellPlans } from '../../lib/native/platform';
 import { fillText, type Translations } from '../../lib/bookingLanguage';
 
 const TEXT: Translations<{
@@ -66,6 +68,7 @@ interface Service {
 
 export default function SpecialistsView() {
   const { t } = useAdminText(TEXT);
+  const { t: billingText } = useAdminText(BILLING_TEXT);
   const tenant = useTenant();
   const premiumFeatures = usePremiumFeatures();
   const [specialists, setSpecialists] = useState<Specialist[]>([]);
@@ -141,7 +144,8 @@ export default function SpecialistsView() {
       const { limits } = premiumFeatures;
 
       if (limits && limits.maxStaff !== null && limits.currentStaff >= limits.maxStaff) {
-        alert(fillText(t.staffLimit, { max: limits.maxStaff, plan: premiumFeatures.planType.toUpperCase() }));
+        // The app names no upgrade (App Store 3.1.1).
+        alert(canSellPlans() ? fillText(t.staffLimit, { max: limits.maxStaff, plan: premiumFeatures.planType.toUpperCase() }) : billingText.planLimit);
         return;
       }
     }

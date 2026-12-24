@@ -10,6 +10,8 @@ import { productNameFor } from '../../../lib/productName';
 import { brandIconDataUrl } from '../../../lib/shopBrand';
 import { adminAccessToken } from '../../../lib/functionAuth';
 import { useAdminText } from '../../../lib/adminLanguage';
+import { BILLING_TEXT } from '../billing/billingText';
+import { canSellPlans } from '../../../lib/native/platform';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
 
 const TEXT: Translations<{
@@ -202,6 +204,8 @@ export default function GeneralSettings() {
   const { businessId, brand: tenantBrand } = useTenant();
   const productName = productNameFor(tenantBrand);
   const { t } = useAdminText(TEXT);
+  const { t: billingText } = useAdminText(BILLING_TEXT);
+  const isSelling = canSellPlans();
   const premiumFeatures = usePremiumFeatures();
   const { currency, setCurrency: updateCurrency } = useCurrency();
   const [business, setBusiness] = useState<Business | null>(null);
@@ -284,7 +288,7 @@ export default function GeneralSettings() {
     if (!file || !businessId || !business) return;
 
     if (!premiumFeatures.canUseCustomLogo) {
-      alert(t.logoPro);
+      alert(isSelling ? t.logoPro : billingText.notInPlan);
       return;
     }
 
@@ -332,7 +336,7 @@ export default function GeneralSettings() {
     if (!file || !businessId || !business) return;
 
     if (!premiumFeatures.canUseCustomLogo) {
-      alert(t.logoPro);
+      alert(isSelling ? t.logoPro : billingText.notInPlan);
       return;
     }
 
@@ -420,7 +424,7 @@ export default function GeneralSettings() {
     if (!file || !businessId || !business) return;
 
     if (!premiumFeatures.isPro) {
-      alert(t.faviconPro);
+      alert(isSelling ? t.faviconPro : billingText.notInPlan);
       return;
     }
 
@@ -498,7 +502,7 @@ export default function GeneralSettings() {
     if (!file || !businessId || !business) return;
 
     if (!premiumFeatures.isPro) {
-      alert(t.ogPro);
+      alert(isSelling ? t.ogPro : billingText.notInPlan);
       return;
     }
 
@@ -692,7 +696,7 @@ export default function GeneralSettings() {
               ) : (
                 <div className="bg-stone-50 border border-stone-200 rounded p-4 text-center">
                   <Crown className="w-8 h-8 text-stone-400 mx-auto mb-2" />
-                  <p className="text-sm text-stone-600">{t.brandLogoUpsell}</p>
+                  <p className="text-sm text-stone-600">{isSelling ? t.brandLogoUpsell : billingText.notInPlan}</p>
                 </div>
               )}
               {business.custom_logo_url && !(tenantBrand && business.custom_logo_url === BRAND_LOGO) && (
@@ -751,15 +755,15 @@ export default function GeneralSettings() {
               ) : (
                 <div className="bg-stone-50 border border-stone-200 rounded p-4 text-center">
                   <Crown className="w-8 h-8 text-stone-400 mx-auto mb-2" />
-                  <p className="text-sm text-stone-600 mb-2">{t.loginLogoUpsell}</p>
-                  <button
+                  <p className="text-sm text-stone-600 mb-2">{isSelling ? t.loginLogoUpsell : billingText.notInPlan}</p>
+                  {isSelling && <button
                     type="button"
                     className="text-sm text-amber-600 hover:text-amber-700 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={handleUpgrade}
                     disabled={upgrading}
                   >
                     {upgrading ? t.processing : t.upgradeNow}
-                  </button>
+                  </button>}
                 </div>
               )}
               {business.login_page_logo_url && (
@@ -918,7 +922,7 @@ export default function GeneralSettings() {
                 checked={business.hide_powered_by_badge}
                 onChange={(e) => {
                   if (!premiumFeatures.isPro) {
-                    alert(t.proOnly);
+                    alert(isSelling ? t.proOnly : billingText.notInPlan);
                     return;
                   }
                   setBusiness({ ...business, hide_powered_by_badge: e.target.checked });
@@ -947,7 +951,7 @@ export default function GeneralSettings() {
                 value={business.custom_page_title || ''}
                 onChange={(e) => {
                   if (!premiumFeatures.isPro) {
-                    alert(t.proOnly);
+                    alert(isSelling ? t.proOnly : billingText.notInPlan);
                     return;
                   }
                   setBusiness({ ...business, custom_page_title: e.target.value || null });
@@ -968,7 +972,7 @@ export default function GeneralSettings() {
                 value={business.custom_meta_description || ''}
                 onChange={(e) => {
                   if (!premiumFeatures.isPro) {
-                    alert(t.proOnly);
+                    alert(isSelling ? t.proOnly : billingText.notInPlan);
                     return;
                   }
                   setBusiness({ ...business, custom_meta_description: e.target.value || null });

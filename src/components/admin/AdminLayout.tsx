@@ -36,6 +36,7 @@ import HelpModal from './HelpModal';
 import AppLauncher from '../suite/AppLauncher';
 import PortalBackLink from '../suite/PortalBackLink';
 import PlanNotice from './billing/PlanNotice';
+import { canSellPlans } from '../../lib/native/platform';
 import MobileTabBar, { type TabItem } from './MobileTabBar';
 import { useBilling } from './billing/useBilling';
 import { requestSettingsTab } from '../../lib/settingsNavigation';
@@ -272,7 +273,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                 <p className="text-xs text-white/60 truncate">{adminUser?.role}</p>
               </div>
             </div>
-            {!brand && <PlanNotice
+            {!brand && canSellPlans() && <PlanNotice
               overview={billing}
               canUpgrade={adminUser?.role === 'owner' || adminUser?.role === 'admin'}
               onUpgrade={() => { requestSettingsTab('subscription'); onViewChange('settings'); setSidebarOpen(false); }}
