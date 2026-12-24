@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Scale, UserPlus, UserRound } from 'lucide-react';
+import { Scale, TabletSmartphone, UserPlus, UserRound } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { ADMIN_ICON_TILE, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
 import BookingStaffImport from './BookingStaffImport';
 import DutiesModal from './DutiesModal';
 import EmployeeModal from './EmployeeModal';
+import KioskClock from './KioskClock';
+import { STAFF_TOOLS_TEXT } from './staffToolsText';
 import SelfClockCard from './SelfClockCard';
 import { formatMinutes, missingChecklist } from './personnelRules';
 import { formatMonth, formatTime } from './personnelFormat';
@@ -30,8 +32,10 @@ function employeeStatus(employee: Employee, t: PersonnelText, locale: string): {
  */
 export default function PersonnelView() {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
+  const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
   const [month] = useState(browserMonth);
   const [showDuties, setShowDuties] = useState(false);
+  const [showClock, setShowClock] = useState(false);
   const [importKey, setImportKey] = useState(0);
   const { overview, status, reload } = usePersonnelOverview(month);
   const [dialog, setDialog] = useState<{ employee: Employee | null } | null>(null);
@@ -74,7 +78,10 @@ export default function PersonnelView() {
           <span className="hidden sm:inline">{t.lawHint}</span>
           <span className="font-medium text-[#1A1714] underline-offset-4 hover:underline">{t.lawOpen}</span>
         </button>
-        <button type="button" onClick={() => setDialog({ employee: null })} disabled={!overview} className={`${ADMIN_PRIMARY_BUTTON} ml-auto`}>
+        <button type="button" onClick={() => setShowClock(true)} disabled={!overview} title={tools.openClockHint} className={`${ADMIN_SECONDARY_BUTTON} ml-auto`}>
+          <TabletSmartphone className="h-4 w-4" aria-hidden="true" />{tools.openClock}
+        </button>
+        <button type="button" onClick={() => setDialog({ employee: null })} disabled={!overview} className={ADMIN_PRIMARY_BUTTON}>
           <UserPlus className="h-4 w-4" aria-hidden="true" />{t.newPerson}
         </button>
       </div>
@@ -115,6 +122,7 @@ export default function PersonnelView() {
         </button>
       )}
 
+      {showClock && <KioskClock onClose={() => { setShowClock(false); reload(); }} />}
       {showDuties && <DutiesModal close={t.close} onClose={() => setShowDuties(false)} />}
       {dialog && overview && (
         <EmployeeModal employee={openEmployee} month={month}

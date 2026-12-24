@@ -19,6 +19,7 @@ export interface Employee {
   end_date: string | null;
   admin_user_id: string | null;
   specialist_id?: string | null;
+  has_pin?: boolean;
   checklist: Partial<Record<ChecklistKey, string>>;
   notes: string | null;
   archived_at: string | null;
