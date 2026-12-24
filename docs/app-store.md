@@ -64,25 +64,27 @@ Data of shop customers is entered by the shop. Answer for it as "collected" beca
 
 ## Screenshots
 
-Needed: 6.9" iPhone (1320 × 2868) and 13" iPad (2064 × 2752), 3 to 10 each.
+Version 1.0 is iPhone only (`TARGETED_DEVICE_FAMILY = 1`), so only 6.9" iPhone screenshots (1320 × 2868) are needed. iPad can come in a later version.
 
-They must not show real customers. Claude takes them from the simulator once the **demo studio** exists:
+Taken from the demo studio "Studio Mila" (no real customers) in `docs/app-store-screenshots/iphone-6.9/`, in upload order:
 
-1. Kalender (Tag) with a few appointments
-2. Zu erledigen
-3. Kundenkartei
-4. Termin eintragen
-5. Gutschein einlösen (QR)
-6. Personal
+1. `01-kalender.png`: day calendar with the team
+2. `02-buchungen.png`: bookings that need a decision
+3. `03-kunden.png`: customer list with revenue
+4. `04-kundenkarte.png`: one customer's card
+
+`raw/` holds the original simulator captures (1206 × 2622). Better screenshots, with captions, can follow in a later update.
 
 ## Before pressing "Submit"
 
 - [x] Developer account (team `6R7VM3W44A`), Team ID in Xcode, bundle ID registered, App Store Connect entry created, first build on TestFlight
 - [x] APNs key "RERD Push" created (Key ID `44PA8QCJB4`, sandbox and production); `APNS_KEY_ID` and `APNS_TEAM_ID` set in Supabase
 - [x] `APNS_KEY_P8` set in Supabase from `AuthKey_44PA8QCJB4.p8` (Apple lets you download it once: keep a backup)
-- [ ] Migrations `20261224160000_account_deletion_requests` and `20261224170000_device_tokens` applied; `process-notifications` redeployed
+- [x] Tables `account_deletion_requests` and `device_tokens` exist in production
+- [ ] `process-notifications` redeployed (until then no push notifications are sent; the app works without them)
 - [x] Demo studio "Studio Mila" created with sample data (`supabase/seed/app_review_demo_studio.sql`)
-- [ ] Demo login `appreview@rerd.io` created in Supabase (Authentication → Add user, auto-confirm, a password you choose); email and password typed into App Review → Sign-in Information
-- [ ] Screenshots taken from the demo studio
+- [x] Demo login `appreview@rerd.io` created and confirmed, password set by the account owner
+- [ ] Email and password typed into App Review → Sign-in Information
+- [x] Screenshots taken from the demo studio (4 × iPhone 6.9")
 - [x] Privacy and support URLs confirmed; privacy label published; App Review contact saved (RERD's business phone from the imprint, hello@rerd.io)
 - [ ] TestFlight build tested on a real iPhone (login, push, PDF share sheet, QR scan)
