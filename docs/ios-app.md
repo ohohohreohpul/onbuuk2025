@@ -164,7 +164,8 @@ Then pick a simulator in Xcode and press Run. The build reads `VITE_SUPABASE_*` 
 | --- | --- |
 | Developer account | Done: the user's account (team `6R7VM3W44A`), decided 2026-12-24. Seller shown: Jiranan Panlanatiyarak |
 | Bundle id `io.rerd.app` registered, signing team set | Done; release archive builds |
-| App entry in App Store Connect (name RERD, bundle id `io.rerd.app`, SKU) | **User** creates it once in App Store Connect |
+| App entry in App Store Connect (name RERD, bundle id `io.rerd.app`, SKU `rerd-ios`, German) | Done 2026-12-24 |
+| First build (1.0) uploaded to TestFlight | Done 2026-12-24. Build with Xcode 27 / iOS 27 SDK from April 2027 (Apple's rule) |
 | App icon and launch screen: done from RERD's brand files | **User** approves |
 | Hide plans, billing and upgrade prompts in the app | Done |
 | Account deletion request in settings | Done (code). **Apply** migration `20261224160000` when merging; the team completes requests (super admin reads `account_deletion_requests`) |

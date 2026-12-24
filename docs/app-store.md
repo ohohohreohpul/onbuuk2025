@@ -1,6 +1,6 @@
 # App Store submission (RERD app)
 
-Drafts to paste into App Store Connect once RERD's developer account exists. See `docs/ios-app.md` for how the app is built and what is still open.
+Drafts to paste into App Store Connect (the RERD app entry exists since 2026-12-24). See `docs/ios-app.md` for how the app is built and what is still open.
 
 ## App information
 
@@ -77,7 +77,7 @@ They must not show real customers. Claude takes them from the simulator once the
 
 ## Before pressing "Submit"
 
-- [ ] RERD developer account, Team ID in Xcode (`DEVELOPMENT_TEAM`), bundle ID registered
+- [x] Developer account (team `6R7VM3W44A`), Team ID in Xcode, bundle ID registered, App Store Connect entry created, first build on TestFlight
 - [ ] APNs key (`.p8`) created; secrets `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID` set in Supabase
 - [ ] Migrations `20261224160000_account_deletion_requests` and `20261224170000_device_tokens` applied; `process-notifications` redeployed
 - [ ] Demo studio and login created; sample data filled in
