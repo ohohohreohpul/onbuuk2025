@@ -9,7 +9,8 @@ const SIGNED_URL_SECONDS = 60;
 /** Database messages the app turns into plain words (see personnelText `error_*`). */
 export type PersonnelErrorCode =
   | 'not_allowed' | 'month_signed' | 'overlap' | 'reason' | 'still_in' | 'open_too_long'
-  | 'future' | 'archived' | 'upload' | 'keep' | 'unknown';
+  | 'future' | 'archived' | 'upload' | 'keep'
+  | 'pin_invalid' | 'pin_taken' | 'pin_locked' | 'no_pin' | 'records_kept' | 'unknown';
 
 const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['Not allowed', 'not_allowed'],
@@ -21,6 +22,11 @@ const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['End in the future', 'future'],
   ['Employee archived', 'archived'],
   ['Document must be kept', 'keep'],
+  ['PIN invalid', 'pin_invalid'],
+  ['PIN taken', 'pin_taken'],
+  ['PIN locked', 'pin_locked'],
+  ['No PIN', 'no_pin'],
+  ['Records must be kept', 'records_kept'],
 ];
 
 export class PersonnelError extends Error {
@@ -131,3 +137,26 @@ export async function deleteDocument(id: string): Promise<void> {
   const { error } = await supabase.storage.from(BUCKET).remove([path]);
   if (error) console.error('Personnel file left in storage', path, error.message);
 }
+
+// PIN clock, delete for mistakes, bookable ---------------------------------------------
+
+export const setPin = (employeeId: string, pin: string | null) => rpc<void>('team_set_pin', { p_employee_id: employeeId, p_pin: pin });
+
+export interface KioskPerson { id: string; name: string; has_pin: boolean; started_at: string | null }
+export interface KioskData { has_exit_code: boolean; people: KioskPerson[] }
+export interface KioskResult { state: 'in' | 'out' | 'wrong_pin'; name?: string; started_at?: string }
+
+export const loadKiosk = () => rpc<KioskData>('team_kiosk_people', {});
+export const kioskClock = (employeeId: string, pin: string) => rpc<KioskResult>('team_kiosk_clock', { p_employee_id: employeeId, p_pin: pin });
+export const setKioskCode = (code: string) => rpc<void>('team_set_kiosk_code', { p_code: code });
+export const checkKioskCode = (code: string) => rpc<boolean>('team_check_kiosk_code', { p_code: code });
+
+/** Deletes a person entered by mistake and their files; refused once records must be kept. */
+export async function deleteEmployee(id: string): Promise<void> {
+  const paths = await rpc<string[]>('team_delete_employee', { p_id: id });
+  if (paths.length === 0) return;
+  const { error } = await supabase.storage.from(BUCKET).remove(paths);
+  if (error) console.error('Personnel files left in storage', paths, error.message);
+}
+
+export const makeBookable = (employeeId: string) => rpc<string>('team_make_bookable', { p_employee_id: employeeId });

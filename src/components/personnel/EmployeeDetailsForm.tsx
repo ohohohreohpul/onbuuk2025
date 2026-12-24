@@ -4,7 +4,8 @@ import { useAdminText } from '../../lib/adminLanguage';
 import { useTenant } from '../../lib/tenantContext';
 import { idNoticePdf } from './idNoticePdf';
 import { ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SELECT, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
-import { archiveEmployee, saveEmployee } from './personnelApi';
+import { archiveEmployee, deleteEmployee, saveEmployee } from './personnelApi';
+import { STAFF_TOOLS_TEXT } from './staffToolsText';
 import { errorText, formatDate } from './personnelFormat';
 import { draftOf, draftProblem, emptyDraft } from './personnelRules';
 import { fill, PERSONNEL_TEXT } from './personnelText';
@@ -33,6 +34,7 @@ function todayIso(): string {
 export default function EmployeeDetailsForm({ employee, logins, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
   const { businessName } = useTenant();
+  const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
   const [draft, setDraft] = useState<EmployeeDraft>(employee ? draftOf(employee) : emptyDraft());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +71,17 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
       onCancel();
     } catch (archiveError) {
       setError(errorText(archiveError, t));
+    }
+  };
+
+  const removeMistake = async () => {
+    if (!employee || !window.confirm(fill(tools.deleteConfirm, { name: employee.full_name }))) return;
+    try {
+      await deleteEmployee(employee.id);
+      onChanged();
+      onCancel();
+    } catch (deleteError) {
+      setError(errorText(deleteError, t));
     }
   };
 
@@ -149,9 +162,14 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
 
       <div className="flex flex-col-reverse gap-2 border-t border-stone-900/[0.06] pt-4 sm:flex-row sm:items-center sm:justify-end">
         {employee && (
-          <button type="button" onClick={toggleArchive} className={`${ADMIN_TERTIARY_BUTTON} sm:mr-auto`}>
-            {employee.archived_at ? t.unarchive : t.archive}
-          </button>
+          <div className="flex flex-wrap gap-1 sm:mr-auto">
+            <button type="button" onClick={toggleArchive} className={ADMIN_TERTIARY_BUTTON}>
+              {employee.archived_at ? t.unarchive : t.archive}
+            </button>
+            <button type="button" onClick={removeMistake} className={`${ADMIN_TERTIARY_BUTTON} text-red-700 hover:text-red-800`}>
+              {tools.deleteMistake}
+            </button>
+          </div>
         )}
         <button type="button" onClick={onCancel} className={ADMIN_SECONDARY_BUTTON}>{t.cancel}</button>
         <button type="submit" disabled={Boolean(problem) || busy} className={ADMIN_PRIMARY_BUTTON}>{busy ? t.saving : t.save}</button>
