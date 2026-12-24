@@ -93,7 +93,7 @@ export default function CustomerBlockSection({ customer, onChanged }: CustomerBl
 
   return (
     <>
-      <div className="flex justify-end border-b border-stone-100 px-6 py-2">
+      <div className="flex justify-end border-b border-stone-100 bg-white px-4 py-1.5 sm:px-6 sm:py-2">
         <button type="button" onClick={() => setIsOpen(true)}
           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50">
           <Ban className="h-4 w-4" aria-hidden="true" /> {t.block}

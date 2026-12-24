@@ -119,3 +119,29 @@ BEGIN
   RAISE NOTICE 'Demo studio created with % bookings', v_n;
 END;
 $$;
+
+-- Euro and Berlin time (a new shop starts with USD and UTC).
+UPDATE public.site_settings SET value = CASE key WHEN 'currency' THEN 'EUR' ELSE 'Europe/Berlin' END
+WHERE business_id = '00000000-0000-4000-a000-0000000a9900' AND key IN ('currency', 'timezone');
+
+-- Realistic statuses. The inserts above run without an admin session, so they all land as pending;
+-- this sets them with triggers off, so no confirmation emails are queued.
+BEGIN;
+SET LOCAL session_replication_role = replica;
+WITH t AS (SELECT (now() AT TIME ZONE 'Europe/Berlin')::date d)
+UPDATE public.bookings b SET
+  status = CASE
+    WHEN b.booking_date < t.d AND abs(hashtext(b.id::text)) % 23 = 0 THEN 'cancelled'
+    WHEN b.booking_date < t.d AND b.booking_date >= t.d - 3 AND abs(hashtext(b.id::text)) % 9 = 0 THEN 'confirmed'
+    WHEN b.booking_date < t.d THEN 'completed'
+    WHEN b.booking_date BETWEEN t.d + 1 AND t.d + 4 AND abs(hashtext(b.id::text)) % 10 = 0 THEN 'pending'
+    ELSE 'confirmed' END,
+  payment_status = CASE WHEN b.booking_date < t.d AND NOT (abs(hashtext(b.id::text)) % 23 = 0)
+                         AND NOT (b.booking_date >= t.d - 3 AND abs(hashtext(b.id::text)) % 9 = 0)
+                        THEN 'completed' ELSE 'pending' END,
+  payment_method = CASE WHEN b.booking_date < t.d AND NOT (abs(hashtext(b.id::text)) % 23 = 0)
+                         AND NOT (b.booking_date >= t.d - 3 AND abs(hashtext(b.id::text)) % 9 = 0)
+                        THEN 'in_person' ELSE NULL END
+FROM t
+WHERE b.business_id = '00000000-0000-4000-a000-0000000a9900';
+COMMIT;
