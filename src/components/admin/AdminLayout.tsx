@@ -468,9 +468,6 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
           ) : (
             <BrandMark shopLogoUrl={null} brand={brand} tone="light" imgClassName="h-6 w-auto" shopLogoAlt={t.businessLogo} />
           )}
-          <div className="ml-auto">
-            <AppLauncher current={currentApp} align="right" />
-          </div>
         </header>
         <ProfileCompletionBanner onSetupClick={() => { requestSettingsTab('profile'); onViewChange('settings'); }} />
         <div className="max-w-7xl mx-auto p-4 pb-28 sm:p-6 sm:pb-28 lg:p-8">
