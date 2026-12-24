@@ -9,7 +9,7 @@ const SIGNED_URL_SECONDS = 60;
 /** Database messages the app turns into plain words (see personnelText `error_*`). */
 export type PersonnelErrorCode =
   | 'not_allowed' | 'month_signed' | 'overlap' | 'reason' | 'still_in' | 'open_too_long'
-  | 'future' | 'archived' | 'upload' | 'unknown';
+  | 'future' | 'archived' | 'upload' | 'keep' | 'unknown';
 
 const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['Not allowed', 'not_allowed'],
@@ -20,6 +20,7 @@ const MESSAGE_CODES: [string, PersonnelErrorCode][] = [
   ['Open too long', 'open_too_long'],
   ['End in the future', 'future'],
   ['Employee archived', 'archived'],
+  ['Document must be kept', 'keep'],
 ];
 
 export class PersonnelError extends Error {
@@ -41,6 +42,13 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 }
 
 export const loadOverview = (month: string) => rpc<PersonnelOverview>('team_overview', { p_month: month });
+
+export interface BookingStaff { id: string; name: string }
+
+/** People in the booking calendar who are not in Personal yet. */
+export const loadBookingStaff = () => rpc<BookingStaff[]>('team_booking_staff', {});
+
+export const importBookingStaff = (ids: string[]) => rpc<number>('team_import_specialists', { p_ids: ids });
 
 export function saveEmployee(id: string | null, draft: EmployeeDraft): Promise<Employee> {
   const data = {
