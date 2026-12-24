@@ -3,6 +3,25 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+import { buildSuiteAppsManifest, SUITE_APPS_MANIFEST_PATH } from './src/lib/suite/suiteAppsManifest';
+
+/** Publishes the one app list (src/lib/suite/apps.ts) for the other suite apps' menus. */
+function suiteAppsManifest(): Plugin {
+  const json = () => JSON.stringify(buildSuiteAppsManifest());
+  return {
+    name: 'suite-apps-manifest',
+    configureServer(server) {
+      server.middlewares.use(`/${SUITE_APPS_MANIFEST_PATH}`, (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(json());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: SUITE_APPS_MANIFEST_PATH, source: json() });
+    },
+  };
+}
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -12,6 +31,7 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
+    suiteAppsManifest(),
     VitePWA({
       // The new worker takes over at once; src/lib/appUpdates.ts reloads open tabs at a safe moment.
       registerType: 'prompt',
