@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "audit:data": "node scripts/audit-data.mjs",
-    "ios:build": "vite build && cap sync ios",
+    "ios:build": "VITE_NATIVE_AGENCY_HOST=app.rerd.io VITE_NATIVE_URL_SCHEME=rerd vite build && cap sync ios",
     "ios:open": "cap open ios"
   },
   "dependencies": {

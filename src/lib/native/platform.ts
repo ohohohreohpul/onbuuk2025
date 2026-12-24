@@ -16,5 +16,5 @@ export function nativeAgencyHost(): string | null {
   return host || null;
 }
 
-/** Custom URL scheme the app answers to (Info.plist CFBundleURLSchemes), e.g. zenno://auth-callback. */
+/** Custom URL scheme the app answers to (Info.plist CFBundleURLSchemes), e.g. rerd://auth-callback. */
 export const NATIVE_URL_SCHEME = ((import.meta.env.VITE_NATIVE_URL_SCHEME as string | undefined) || 'zenno').trim();
