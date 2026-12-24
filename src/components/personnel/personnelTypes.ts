@@ -4,7 +4,7 @@ export type ChecklistKey = (typeof CHECKLIST_KEYS)[number];
 export const EMPLOYMENT_TYPES = ['fulltime', 'parttime', 'minijob', 'trainee', 'other'] as const;
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 
-export const DOCUMENT_KINDS = ['contract', 'conditions', 'id', 'certificate', 'payroll', 'other'] as const;
+export const DOCUMENT_KINDS = ['contract', 'id_notice', 'conditions', 'id', 'certificate', 'payroll', 'other'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 export interface Employee {
@@ -18,6 +18,7 @@ export interface Employee {
   start_date: string | null;
   end_date: string | null;
   admin_user_id: string | null;
+  specialist_id?: string | null;
   checklist: Partial<Record<ChecklistKey, string>>;
   notes: string | null;
   archived_at: string | null;

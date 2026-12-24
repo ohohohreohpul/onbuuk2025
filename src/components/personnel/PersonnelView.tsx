@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Info, UserPlus, UserRound } from 'lucide-react';
+import { Scale, UserPlus, UserRound } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { ADMIN_ICON_TILE, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
+import BookingStaffImport from './BookingStaffImport';
+import DutiesModal from './DutiesModal';
 import EmployeeModal from './EmployeeModal';
 import SelfClockCard from './SelfClockCard';
-import { formatMinutes, missingChecklist, shiftMonth } from './personnelRules';
+import { formatMinutes, missingChecklist } from './personnelRules';
 import { formatMonth, formatTime } from './personnelFormat';
 import { fill, PERSONNEL_TEXT, type PersonnelText } from './personnelText';
 import type { Employee } from './personnelTypes';
@@ -21,10 +23,16 @@ function employeeStatus(employee: Employee, t: PersonnelText, locale: string): {
   return { label: t.statusComplete, tone: 'good' };
 }
 
-/** Personal app home: one row per person (status + "Bearbeiten"); employees see only their own clock. */
+/**
+ * Personal app home: the people (not a month). One row per person (status + "Bearbeiten");
+ * hours of the current month are only a hint, the month view lives in the person's popup.
+ * Employees see only their own clock.
+ */
 export default function PersonnelView() {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
-  const [month, setMonth] = useState(browserMonth);
+  const [month] = useState(browserMonth);
+  const [showDuties, setShowDuties] = useState(false);
+  const [importKey, setImportKey] = useState(0);
   const { overview, status, reload } = usePersonnelOverview(month);
   const [dialog, setDialog] = useState<{ employee: Employee | null } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -59,24 +67,19 @@ export default function PersonnelView() {
   return (
     <div className="space-y-6">
       {header}
-      <p className={`${ADMIN_SURFACE} flex gap-3 p-4 text-sm text-stone-600`}>
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />{t.lawHint}
-      </p>
-
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setMonth((value) => shiftMonth(value, -1))} aria-label={t.monthPrev} className={ADMIN_TERTIARY_BUTTON}>
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <p className="min-w-[9rem] text-center text-sm font-semibold capitalize text-[#1A1714]" aria-live="polite">{formatMonth(month, locale)}</p>
-          <button type="button" onClick={() => setMonth((value) => shiftMonth(value, 1))} aria-label={t.monthNext} className={ADMIN_TERTIARY_BUTTON}>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+        <button type="button" onClick={() => setShowDuties(true)}
+          className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-2 text-sm text-stone-600 ring-1 ring-inset ring-stone-900/[0.06] transition hover:bg-white hover:text-[#1A1714]">
+          <Scale className="h-4 w-4 text-stone-400" aria-hidden="true" />
+          <span className="hidden sm:inline">{t.lawHint}</span>
+          <span className="font-medium text-[#1A1714] underline-offset-4 hover:underline">{t.lawOpen}</span>
+        </button>
         <button type="button" onClick={() => setDialog({ employee: null })} disabled={!overview} className={`${ADMIN_PRIMARY_BUTTON} ml-auto`}>
           <UserPlus className="h-4 w-4" aria-hidden="true" />{t.newPerson}
         </button>
       </div>
+
+      {overview && <BookingStaffImport refreshKey={importKey} onImported={() => { setImportKey((key) => key + 1); reload(); }} />}
 
       {status === 'ready' && active.length === 0 && archived.length === 0 ? (
         <div className={`${ADMIN_SURFACE} px-6 py-12 text-center`}>
@@ -93,7 +96,7 @@ export default function PersonnelView() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[#1A1714]">{employee.full_name}</p>
                   <p className="truncate text-xs text-stone-500">
-                    {[employee.job_title, fill(t.hoursMonth, { hours: formatMinutes(employee.month_minutes) }), employee.month_signed ? t.signed : null].filter(Boolean).join(' · ')}
+                    {[employee.job_title, `${formatMonth(month, locale)}: ${formatMinutes(employee.month_minutes)} h`].filter(Boolean).join(' · ')}
                   </p>
                 </div>
                 <span className={`${ADMIN_STATUS_PILL} hidden sm:inline-flex ${PILL_TONE[pill.tone]}`}>
@@ -112,6 +115,7 @@ export default function PersonnelView() {
         </button>
       )}
 
+      {showDuties && <DutiesModal close={t.close} onClose={() => setShowDuties(false)} />}
       {dialog && overview && (
         <EmployeeModal employee={openEmployee} month={month}
           logins={overview.logins.filter((login) => !employees.some((other) => other.admin_user_id === login.id && other.id !== openEmployee?.id))}

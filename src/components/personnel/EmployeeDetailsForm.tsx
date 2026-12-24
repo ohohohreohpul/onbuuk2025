@@ -1,5 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Printer } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
+import { useTenant } from '../../lib/tenantContext';
+import { idNoticePdf } from './idNoticePdf';
 import { ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SELECT, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
 import { archiveEmployee, saveEmployee } from './personnelApi';
 import { errorText, formatDate } from './personnelFormat';
@@ -29,6 +32,7 @@ function todayIso(): string {
 /** Person details and the four start duties (each ticked with the date it was done). */
 export default function EmployeeDetailsForm({ employee, logins, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
+  const { businessName } = useTenant();
   const [draft, setDraft] = useState<EmployeeDraft>(employee ? draftOf(employee) : emptyDraft());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +72,19 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
     }
   };
 
+  const printIdNotice = async () => {
+    if (!employee) return;
+    try {
+      const blob = await idNoticePdf(employee.full_name, businessName ?? '');
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (pdfError) {
+      console.error('ID notice PDF failed', pdfError);
+      setError(t.error_unknown);
+    }
+  };
+
   return (
     <form onSubmit={submit} className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -97,6 +114,11 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
 
       <fieldset className="space-y-2">
         <legend className={LABEL}>{t.checklistTitle}</legend>
+        {employee && (
+          <button type="button" onClick={printIdNotice} className={`${ADMIN_TERTIARY_BUTTON} mb-1`}>
+            <Printer className="h-4 w-4" aria-hidden="true" />{t.printNotice}
+          </button>
+        )}
         {CHECKLIST_KEYS.map((key) => {
           const doneOn = draft.checklist[key];
           return (
