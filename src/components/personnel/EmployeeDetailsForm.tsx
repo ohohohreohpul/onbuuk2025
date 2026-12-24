@@ -12,6 +12,7 @@ import { fill, PERSONNEL_TEXT } from './personnelText';
 import { CHECKLIST_KEYS, EMPLOYMENT_TYPES, type ChecklistKey, type Employee, type EmployeeDraft, type ShopLogin } from './personnelTypes';
 
 interface EmployeeDetailsFormProps {
+  confirmAdd: (adding: number) => boolean;
   employee: Employee | null;
   logins: ShopLogin[];
   onSaved: (employee: Employee) => void;
@@ -31,7 +32,7 @@ function todayIso(): string {
 }
 
 /** Person details and the four start duties (each ticked with the date it was done). */
-export default function EmployeeDetailsForm({ employee, logins, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
+export default function EmployeeDetailsForm({ employee, logins, confirmAdd, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
   const { businessName } = useTenant();
   const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
@@ -50,6 +51,7 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (problem || busy) return;
+    if (!employee && !confirmAdd(1)) return;
     setBusy(true);
     setError(null);
     try {
@@ -64,6 +66,7 @@ export default function EmployeeDetailsForm({ employee, logins, onSaved, onChang
   const toggleArchive = async () => {
     if (!employee) return;
     const archive = !employee.archived_at;
+    if (!archive && !confirmAdd(1)) return;
     if (archive && !window.confirm(fill(t.archiveConfirm, { name: employee.full_name }))) return;
     try {
       await archiveEmployee(employee.id, archive);

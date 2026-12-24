@@ -61,8 +61,8 @@ Deno.serve(async (req: Request) => {
     // Only a shop that never had a subscription gets the trial, so cancelling
     // and starting again does not give a second one. The card is collected
     // either way and charged when the trial ends unless the owner cancels.
-    const previous = await stripe.subscriptions.list({ customer, status: "all", limit: 1 });
-    const isTrial = previous.data.length === 0;
+    const previous = await stripe.subscriptions.list({ customer, status: "all", limit: 20 });
+    const isTrial = !previous.data.some((sub) => sub.metadata?.kind !== "zenno_personnel");
     const metadata = { kind: "zenno_plan", business_id: admin.businessId, plan_type: plan };
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",

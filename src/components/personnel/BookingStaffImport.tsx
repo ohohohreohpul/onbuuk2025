@@ -6,7 +6,11 @@ import { importBookingStaff, loadBookingStaff, type BookingStaff } from './perso
 import { fill, PERSONNEL_TEXT } from './personnelText';
 
 /** People already in the booking calendar: take them over once instead of typing them again. */
-export default function BookingStaffImport({ refreshKey, onImported }: { refreshKey: number; onImported: () => void }) {
+export default function BookingStaffImport({ refreshKey, confirmAdd, onImported }: {
+  refreshKey: number;
+  confirmAdd: (adding: number) => boolean;
+  onImported: () => void;
+}) {
   const { t } = useAdminText(PERSONNEL_TEXT);
   const [staff, setStaff] = useState<BookingStaff[]>([]);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
@@ -34,6 +38,7 @@ export default function BookingStaffImport({ refreshKey, onImported }: { refresh
   });
 
   const takeOver = async () => {
+    if (!confirmAdd(chosen.size)) return;
     setBusy(true);
     setError('');
     try {

@@ -461,14 +461,27 @@ async function handleZennoPlanCheckout(session: Stripe.Checkout.Session) {
   if (error) console.error('Could not set the Zenno plan:', error);
 }
 
+/** The Personal add-on (kind zenno_personnel): store its id and status on the shop. */
+async function syncPersonnelFromStripe(customerId: string, subscriptions: Stripe.Subscription[]) {
+  const personnel = subscriptions.find((sub) => sub.metadata?.kind === 'zenno_personnel');
+  if (!personnel) return;
+  const { error } = await supabase.from('businesses')
+    .update({ personnel_subscription_id: personnel.id, personnel_status: personnel.status })
+    .eq('stripe_customer_id', customerId);
+  if (error) console.error('Could not store the Personal subscription:', error);
+}
+
 async function syncCustomerFromStripe(customerId: string) {
   try {
-    const subscriptions = await stripe.subscriptions.list({
+    const allSubscriptions = await stripe.subscriptions.list({
       customer: customerId,
-      limit: 1,
+      limit: 20,
       status: 'all',
       expand: ['data.default_payment_method'],
     });
+    await syncPersonnelFromStripe(customerId, allSubscriptions.data);
+    // The Personal add-on is its own subscription; it must never count as the shop's plan.
+    const subscriptions = { data: allSubscriptions.data.filter((sub) => sub.metadata?.kind !== 'zenno_personnel') };
 
     if (subscriptions.data.length === 0) {
       console.info(`No active subscriptions found for customer: ${customerId}`);
