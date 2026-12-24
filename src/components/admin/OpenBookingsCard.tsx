@@ -136,11 +136,11 @@ export default function OpenBookingsCard({ businessId, onShowAll }: OpenBookings
       <ul className="divide-y divide-stone-200/70">
         {open.slice(0, SHOWN).map(({ booking: b, step }) => (
           <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-44">
               <p className="truncate text-sm font-semibold text-[#1A1714]">{b.customer_name}</p>
               <p className="truncate text-xs text-stone-500">{day(b.booking_date)} · {b.start_time.slice(0, 5)} · {b.service?.name} · {formatPrice(b.final_amount_cents ?? b.duration?.price_cents ?? 0)}</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3">
               <span className={STATUS_PILL}>{stepLabel[step]}</span>
               {editButton('booking', b.id)}
             </div>
@@ -148,14 +148,14 @@ export default function OpenBookingsCard({ businessId, onShowAll }: OpenBookings
         ))}
         {orders.map((order) => (
           <li key={order.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 basis-44 items-center gap-2.5">
               <Gift className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-[#1A1714]">{order.buyer_name}</p>
                 <p className="truncate text-xs text-stone-500">{t.orderNumber} <span className="font-mono tracking-wider">{order.order_number}</span> · {order.title} · {formatPrice(order.total_cents)}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3">
               <span className={STATUS_PILL}>{t.orderNotPaid}</span>
               {editButton('order', order.id)}
             </div>
