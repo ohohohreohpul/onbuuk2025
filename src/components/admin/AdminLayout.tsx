@@ -201,7 +201,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
   const TAB_IDS = ['pos', 'receptionist', 'bookings', 'customers'];
   const tabItems: TabItem[] = allMenuGroups
     .flatMap((group) => group.items)
-    .filter((item) => TAB_IDS.includes(item.id) && (loading || hasAnyPermission(item.permissions)))
+    .filter((item) => TAB_IDS.includes(item.id) && !loading && hasAnyPermission(item.permissions))
     .sort((a, b) => TAB_IDS.indexOf(a.id) - TAB_IDS.indexOf(b.id))
     .map((item) => ({
       id: item.id,
@@ -281,10 +281,8 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
           <nav className="scrollbar-dark flex-1 p-4 overflow-y-auto relative">
             <ul className="space-y-2">
               {allMenuGroups.map((group) => {
-                const visibleItems = group.items.filter(item => {
-                  if (loading) return true;
-                  return hasAnyPermission(item.permissions);
-                });
+                // Nothing until permissions are known: no menu item appears and then vanishes.
+                const visibleItems = loading ? [] : group.items.filter((item) => hasAnyPermission(item.permissions));
 
                 if (visibleItems.length === 0) return null;
 

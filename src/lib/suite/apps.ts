@@ -49,6 +49,11 @@ export function isAppOn(key: AppKey, switches: Switches): boolean {
   return app ? isSwitchedOn(app, switches) : false;
 }
 
+/** Switches to use when the stored ones could not be read: every optional app off. */
+export function switchesWhenUnreadable(): Switches {
+  return Object.fromEntries(SUITE_APPS.filter((app) => !app.isCore).map((app) => [app.key, false]));
+}
+
 /** The apps a shop manages on its Apps page (agency-only apps live with the agency). */
 export function manageableShopApps(): SuiteApp[] {
   return SUITE_APPS.filter((app) => app.audience === 'shop');
