@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import { loadAdminBusinessId } from '../adminBusinessId';
 import { cachedRequest } from '../requestCache';
-import { visibleApps, type SuiteApp } from './apps';
+import { switchesWhenUnreadable, visibleApps, type SuiteApp } from './apps';
 
 /** Fired after a shop's app switches change, so the launcher and menus refresh. */
 export const SUITE_APPS_CHANGED_EVENT = 'zenno:suite-apps-changed';
@@ -32,7 +32,10 @@ export function useAppSwitches(): AppSwitchState {
     if (!isCurrent()) return;
     setState({
       businessId: typeof shop.data === 'string' ? shop.data : null,
-      switches: switches.data && typeof switches.data === 'object' ? (switches.data as Switches) : {},
+      // Unreadable switches count as off: never show an app the shop may have switched off.
+      switches: !switches.error && switches.data && typeof switches.data === 'object'
+        ? (switches.data as Switches)
+        : switchesWhenUnreadable(),
       isLoaded: true,
     });
   }, []);

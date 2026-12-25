@@ -82,8 +82,8 @@ export default function SettingsView() {
     return () => window.removeEventListener(SETTINGS_TAB_EVENT, onRequest);
   }, [isOwner]);
 
-  const { switches } = useAppSwitches();
-  const isInvoicesOn = isAppOn('invoices', switches);
+  const { switches, isLoaded: areAppsLoaded } = useAppSwitches();
+  const isInvoicesOn = areAppsLoaded && isAppOn('invoices', switches);
 
   const tabs = [
     { id: 'account' as SettingsTab, name: t.account, icon: User },

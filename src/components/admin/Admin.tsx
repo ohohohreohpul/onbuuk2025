@@ -33,6 +33,8 @@ import { executeWithTimeout } from '../../lib/queryUtils';
 import { BRAND_LOGO } from '../../lib/brand';
 import { agencyAdminUser, endAgencySession, getAgencySession, isAgencyAdminId } from '../../lib/agencySession';
 import { isAgencyMember, resumeAgencySession } from '../agency/agencyApi';
+import { isAppOn } from '../../lib/suite/apps';
+import { useAppSwitches } from '../../lib/suite/useSuiteApps';
 
 const AUTH_CHECK_TIMEOUT = 15000;
 
@@ -90,6 +92,7 @@ function AdminPanel() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('Loading...');
+  const appSwitches = useAppSwitches();
   const [currentView, setCurrentView] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedView = params.get('view');
@@ -494,9 +497,12 @@ function AdminPanel() {
       case 'social':
         return <SocialView onNavigate={navigate} />;
       case 'legal':
-        return <LegalView />;
-      case 'personnel':
-        return <PersonnelView />;
+      case 'personnel': {
+        // Side apps open only when switched on for this shop (links and old bookmarks included).
+        if (!appSwitches.isLoaded) return null;
+        if (!isAppOn(currentView, appSwitches.switches)) return <PosHomeView onNavigate={navigate} />;
+        return currentView === 'legal' ? <LegalView /> : <PersonnelView />;
+      }
       default:
         return <PosHomeView onNavigate={navigate} />;
     }
