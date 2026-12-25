@@ -259,8 +259,8 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-8">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1714]/50 backdrop-blur-sm">
+        <div className="rounded-3xl bg-white p-6 shadow-[0_24px_80px_rgba(26,23,20,0.35)]">
           <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin"></div>
         </div>
       </div>
@@ -271,122 +271,108 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
     return null;
   }
 
+  const unpaidFees = fees.filter((f) => f.resolution_status === 'unpaid').length;
+  const tabs: { id: SidebarTab; label: string; icon: typeof User; badge?: string; isAlert?: boolean }[] = [
+    { id: 'info', label: t.tabInfo, icon: User },
+    { id: 'bookings', label: t.tabBookings, icon: Calendar, badge: String(bookings.length) },
+    { id: 'fees', label: t.tabFees, icon: DollarSign, badge: unpaidFees ? fillText(t.unpaidCount, { count: unpaidFees }) : undefined, isAlert: true },
+    { id: 'notes', label: t.tabNotes, icon: FileText, badge: String(notes.length) },
+  ];
+  const initials = customer.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white w-full max-w-6xl h-[90vh] flex flex-col">
-        <div className="p-6 border-b border-stone-200 flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-light text-stone-800">{customer.name}</h2>
-            <p className="text-sm text-stone-600">{customer.email}</p>
+    // Phones: a full-screen sheet with the sections as a chip row on top. From lg up: a dialog with a side menu.
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-[#1A1714]/50 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="flex h-full w-full max-w-6xl flex-col overflow-hidden bg-[#F7F5F2] sm:h-[90vh] sm:rounded-[28px] sm:shadow-[0_24px_80px_rgba(26,23,20,0.35)]">
+        <div
+          className="flex items-center gap-3 border-b border-stone-200/80 bg-white px-4 pb-4 sm:px-6 sm:pt-5"
+          style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1A1714] text-sm font-semibold text-white" aria-hidden="true">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-lg font-semibold tracking-tight text-[#1A1714] sm:text-2xl">{customer.name}</h2>
+            <p className="truncate text-sm text-stone-500">{customer.email}</p>
           </div>
           <button
             onClick={onClose}
             aria-label={t.close}
             title={t.close}
-            className="text-stone-400 hover:text-stone-600 transition-colors"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition-colors hover:bg-stone-200 active:bg-stone-300"
           >
-            <X className="w-6 h-6" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         <CustomerBlockSection customer={customer} onChanged={fetchCustomerData} />
         <AlsoKnownAs businessId={customer.business_id} customerId={customer.id} onChanged={fetchCustomerData} />
 
-        <div className="flex-1 flex overflow-hidden">
-          <div className="w-64 border-r border-stone-200 p-4 space-y-2">
-            <button
-              onClick={() => setActiveTab('info')}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                activeTab === 'info'
-                  ? 'bg-stone-800 text-white'
-                  : 'text-stone-600 hover:bg-stone-100'
-              }`}
-            >
-              <User className="w-5 h-5" />
-              <span>{t.tabInfo}</span>
-            </button>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+          <nav
+            aria-label={t.tabInfo}
+            className="flex shrink-0 gap-2 overflow-x-auto border-b border-stone-200/80 bg-white px-4 py-3 [scrollbar-width:none] lg:w-64 lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r lg:p-4"
+          >
+            {tabs.map(({ id, label, icon: Icon, badge, isAlert }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors lg:w-full lg:gap-3 lg:rounded-xl lg:py-3 ${
+                    isActive ? 'bg-[#1A1714] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200 lg:bg-transparent lg:hover:bg-stone-100'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 lg:h-5 lg:w-5" aria-hidden="true" />
+                  <span className="whitespace-nowrap lg:flex-1 lg:text-left">{label}</span>
+                  {badge && (
+                    <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                      isAlert ? 'bg-orange-100 text-orange-800' : isActive ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'
+                    }`}>
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-            <button
-              onClick={() => setActiveTab('bookings')}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                activeTab === 'bookings'
-                  ? 'bg-stone-800 text-white'
-                  : 'text-stone-600 hover:bg-stone-100'
-              }`}
-            >
-              <Calendar className="w-5 h-5" />
-              <div className="flex items-center justify-between flex-1">
-                <span>{t.tabBookings}</span>
-                <span className="text-xs px-2 py-0.5 bg-stone-200 text-stone-700 rounded-full">
-                  {bookings.length}
-                </span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('fees')}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                activeTab === 'fees'
-                  ? 'bg-stone-800 text-white'
-                  : 'text-stone-600 hover:bg-stone-100'
-              }`}
-            >
-              <DollarSign className="w-5 h-5" />
-              <div className="flex items-center justify-between flex-1">
-                <span>{t.tabFees}</span>
-                {fees.some((f) => f.resolution_status === 'unpaid') && (
-                  <span className="text-xs px-2 py-0.5 bg-orange-100 text-orange-800 rounded-full">
-                    {fillText(t.unpaidCount, { count: fees.filter((f) => f.resolution_status === 'unpaid').length })}
-                  </span>
-                )}
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('notes')}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                activeTab === 'notes'
-                  ? 'bg-stone-800 text-white'
-                  : 'text-stone-600 hover:bg-stone-100'
-              }`}
-            >
-              <FileText className="w-5 h-5" />
-              <div className="flex items-center justify-between flex-1">
-                <span>{t.tabNotes}</span>
-                <span className="text-xs px-2 py-0.5 bg-stone-200 text-stone-700 rounded-full">
-                  {notes.length}
-                </span>
-              </div>
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
             {activeTab === 'info' && (
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-medium text-stone-800 mb-4">{t.contactInfo}</h3>
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-sm text-stone-600">{t.email}</label>
-                      <p className="text-stone-800">{customer.email}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-stone-600">{t.phone}</label>
-                      <p className="text-stone-800">{customer.phone || t.notProvided}</p>
-                    </div>
+                  <div className="divide-y divide-stone-200/70 overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
+                    <a href={`mailto:${customer.email}`} className="block px-4 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100">
+                      <span className="block text-xs text-stone-500">{t.email}</span>
+                      <span className="block truncate text-[15px] text-[#1A1714]">{customer.email}</span>
+                    </a>
+                    {customer.phone ? (
+                      <a href={`tel:${customer.phone.replace(/\s+/g, '')}`} className="block px-4 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100">
+                        <span className="block text-xs text-stone-500">{t.phone}</span>
+                        <span className="block text-[15px] tabular-nums text-[#1A1714]">{customer.phone}</span>
+                      </a>
+                    ) : (
+                      <div className="px-4 py-3">
+                        <span className="block text-xs text-stone-500">{t.phone}</span>
+                        <span className="block text-[15px] text-stone-500">{t.notProvided}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="border-t border-stone-200 pt-6">
+                <div>
                   <h3 className="text-lg font-medium text-stone-800 mb-4">{t.statistics}</h3>
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                     {[
                       { key: 'visits', label: t.visits, value: stats.visits_count },
                       { key: 'noShows', label: t.noShows, value: stats.no_show_count },
                       { key: 'cancelled', label: t.cancelled, value: stats.cancelled_count },
                       { key: 'upcoming', label: t.upcoming, value: stats.upcoming_count },
                     ].map((item) => (
-                      <div key={item.key} className="p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                      <div key={item.key} className="rounded-2xl border border-stone-200/80 bg-white p-4">
                         <p className="text-sm text-stone-600 mb-1">{item.label}</p>
                         <p className="text-2xl font-light text-stone-800 tabular-nums">{item.value}</p>
                       </div>
@@ -395,16 +381,16 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
                   <p className="mt-2 text-xs text-stone-400">
                     {fillText(stats.total_count === 1 ? t.totalOne : t.totalMany, { count: stats.total_count })}
                   </p>
-                  <div className="mt-4 grid grid-cols-3 gap-4">
-                    <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                    <div className="col-span-2 rounded-2xl border border-stone-200/80 bg-white p-4 sm:col-span-1">
                       <p className="text-sm text-stone-600 mb-1">{t.spentOnVisits}</p>
                       <p className="text-2xl font-light text-stone-800">{formatPrice(stats.spent_cents)}</p>
                     </div>
-                    <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                    <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
                       <p className="text-sm text-stone-600 mb-1">{t.firstVisit}</p>
                       <p className="text-sm text-stone-800">{formatDay(stats.first_visit_date, locale)}</p>
                     </div>
-                    <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                    <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
                       <p className="text-sm text-stone-600 mb-1">{t.lastVisit}</p>
                       <p className="text-sm text-stone-800">{formatDay(stats.last_visit_date, locale)}</p>
                     </div>
@@ -419,13 +405,10 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
                 {bookings.length === 0 ? (
                   <p className="text-stone-500 text-center py-8">{t.noBookings}</p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="divide-y divide-stone-200/70 overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
                     {bookings.map((booking) => (
-                      <div
-                        key={booking.id}
-                        className="p-4 border border-stone-200 hover:border-stone-300 transition-colors"
-                      >
-                        <div className="flex items-start justify-between mb-2">
+                      <div key={booking.id} className="px-4 py-3.5">
+                        <div className="mb-1 flex items-start justify-between gap-3">
                           <div>
                             <h4 className="font-medium text-stone-800">{booking.service.name}</h4>
                             <p className="text-sm text-stone-600">
@@ -474,11 +457,11 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
                 {fees.length === 0 ? (
                   <p className="text-stone-500 text-center py-8">{t.noFees}</p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="divide-y divide-stone-200/70 overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
                     {fees.map((fee) => (
                       <div
                         key={fee.id}
-                        className="p-4 border border-stone-200"
+                        className="px-4 py-3.5"
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div>
@@ -528,11 +511,11 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
                       onChange={(e) => setNewNote(e.target.value)}
                       placeholder={t.notePlaceholder}
                       rows={3}
-                      className="flex-1 px-4 py-3 border border-stone-200 focus:outline-none focus:border-stone-800 resize-none"
+                      className="flex-1 resize-none rounded-2xl border border-stone-200 bg-white px-4 py-3 focus:border-stone-800 focus:outline-none"
                     />
                     <button
                       onClick={addNote}
-                      className="px-6 bg-stone-800 text-white hover:bg-stone-700 transition-colors"
+                      className="rounded-2xl bg-[#1A1714] px-5 text-sm font-medium text-white transition-colors hover:bg-stone-700 active:bg-stone-800"
                     >
                       {t.add}
                     </button>
@@ -542,7 +525,7 @@ export default function CustomerManagement({ customerId, onClose }: CustomerMana
                   ) : (
                     <div className="space-y-3">
                       {notes.map((note) => (
-                        <div key={note.id} className="p-4 bg-stone-50 border border-stone-200">
+                        <div key={note.id} className="rounded-2xl border border-stone-200/80 bg-white p-4">
                           <p className="text-stone-800 mb-2">{note.note}</p>
                           <div className="flex items-center justify-between text-xs text-stone-500">
                             <span>{fillText(t.byAuthor, { name: note.created_by })}</span>

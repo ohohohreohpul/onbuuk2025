@@ -8,6 +8,12 @@ import ConversationList, { type ListConversation } from './inbox/ConversationLis
 import ThreadPane from './inbox/ThreadPane';
 import NewChatModal from './inbox/NewChatModal';
 
+/**
+ * Phones: the chat list grows with the page (no scroll box inside the page). An open chat gets a fixed
+ * height so its composer stays on screen above the floating tab bar.
+ */
+const PHONE_THREAD_HEIGHT = 'h-[calc(100dvh-24rem)] min-h-[360px]';
+
 const LIST_REFRESH_MS = 8_000;
 
 interface InboxPanelProps {
@@ -50,7 +56,7 @@ export default function InboxPanel({ overview, onChanged }: InboxPanelProps) {
 
   return (
     <div>
-      <div className={`${ADMIN_SURFACE} grid h-[calc(100vh-190px)] min-h-[480px] overflow-hidden lg:grid-cols-[320px_1fr]`}>
+      <div className={`${ADMIN_SURFACE} grid overflow-hidden ${selected ? PHONE_THREAD_HEIGHT : ''} lg:h-[calc(100vh-190px)] lg:min-h-[480px] lg:grid-cols-[320px_1fr]`}>
         <div className={`border-r border-stone-200/70 ${selected ? 'hidden lg:block' : 'block'} min-h-0`}>
           {hasError
             ? <p className="p-6 text-sm text-red-700">{t.loadFailed}</p>

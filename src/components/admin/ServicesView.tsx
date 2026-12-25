@@ -6,6 +6,8 @@ import { usePremiumFeatures } from '../../hooks/usePremiumFeatures';
 import { ImportServicesModal } from './ImportServicesModal';
 import { useCurrency } from '../../lib/currencyContext';
 import { useAdminText } from '../../lib/adminLanguage';
+import { BILLING_TEXT } from './billing/billingText';
+import { canSellPlans } from '../../lib/native/platform';
 import { fillText, type Translations } from '../../lib/bookingLanguage';
 import { duplicateMinutes, planDurationChanges, type EditedDuration } from './services/durationChanges';
 
@@ -129,6 +131,7 @@ interface ServiceDuration {
 export default function ServicesView() {
   const { formatPrice, currencySymbol } = useCurrency();
   const { t } = useAdminText(TEXT);
+  const { t: billingText } = useAdminText(BILLING_TEXT);
   const tenant = useTenant();
   const premiumFeatures = usePremiumFeatures();
   const [services, setServices] = useState<Service[]>([]);
@@ -220,7 +223,8 @@ export default function ServicesView() {
       const { limits } = premiumFeatures;
 
       if (limits && limits.maxServices !== null && limits.currentServices >= limits.maxServices) {
-        alert(fillText(t.limitReached, { max: limits.maxServices, plan: premiumFeatures.planType.toUpperCase() }));
+        // The app names no upgrade (App Store 3.1.1).
+        alert(canSellPlans() ? fillText(t.limitReached, { max: limits.maxServices, plan: premiumFeatures.planType.toUpperCase() }) : billingText.planLimit);
         return;
       }
     }

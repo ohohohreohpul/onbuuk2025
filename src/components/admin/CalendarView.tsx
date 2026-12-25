@@ -161,7 +161,7 @@ export default function CalendarView({ onNavigate }: CalendarViewProps) {
         ) : isLoading && data.staff.length === 0 ? (
           <div className="flex justify-center p-16"><div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-300 border-t-stone-900" /></div>
         ) : (
-          <div className="max-h-[calc(100vh-260px)] min-h-[420px] overflow-y-auto">
+          <div className="lg:max-h-[calc(100vh-260px)] lg:min-h-[420px] lg:overflow-y-auto">
             {mode === 'day' && (
               <DayGrid day={anchor} data={data} staffFilter={staffFilter} t={t}
                 onSlot={(day, minutes, specialistId) => setSlot({ day, minutes, specialistId })}

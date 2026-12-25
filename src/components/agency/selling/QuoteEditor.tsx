@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { openBlobWhenReady } from '../../../lib/native/files';
 import { Eye, Send, Trash2 } from 'lucide-react';
 import { fieldInput, fieldLabel, primaryButton, secondaryButton } from '../AgencyModal';
 import QuoteItemsEditor from './QuoteItemsEditor';
@@ -43,15 +44,12 @@ export default function QuoteEditor({ agencyId, quote, form, overview, onChanged
     if (busy || form.problem) return;
     setBusy(kind);
     setMessage(null);
-    const previewWindow = kind === 'preview' ? window.open('', '_blank') : null;
     try {
-      const saved = await persist();
       if (kind === 'preview') {
-        const url = URL.createObjectURL(await quotePdfBlob(saved, overview.seller));
-        if (previewWindow) previewWindow.location.href = url;
-        else window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        await openBlobWhenReady(async () => quotePdfBlob(await persist(), overview.seller), 'Angebot.pdf');
+        return;
       }
+      const saved = await persist();
       if (kind === 'send') {
         const sent = await sendQuote(saved, overview.seller);
         onChanged(sent);
@@ -60,7 +58,6 @@ export default function QuoteEditor({ agencyId, quote, form, overview, onChanged
       }
       if (kind === 'save') onClose();
     } catch (error) {
-      previewWindow?.close();
       const text = error instanceof QuoteActionError
         ? fill(t[`send_${error.code}`], { error: error.message })
         : fill(t.actionFailed, { error: error instanceof Error ? error.message : '' });

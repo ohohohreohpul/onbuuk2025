@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { downloadBlob } from '../../lib/native/files';
 import { X, Upload, Download, AlertCircle, CheckCircle, FileText, CreditCard, Ticket } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useTenant } from '../../lib/tenantContext';
@@ -221,12 +222,7 @@ const friendlyInsertError = (message: string, t: ImportText) =>
 
 const downloadCsv = (filename: string, lines: string[]) => {
   const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, filename).catch((error) => console.error('Could not save the file:', error));
 };
 
 const csvCell = (value: string | number | null) => {

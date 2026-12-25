@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { downloadBlob } from './native/files';
 import QRCode from 'qrcode';
 
 export interface GiftCardData {
@@ -260,24 +261,14 @@ export async function generateGiftCardPDF(giftCard: GiftCardData): Promise<Blob>
   return generateGiftCardsPDF([giftCard]);
 }
 
-function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
 export async function downloadGiftCardPDF(giftCard: GiftCardData): Promise<void> {
   const blob = await generateGiftCardPDF(giftCard);
-  saveBlob(blob, `${giftCard.cardType === 'service_pass' ? 'ServicePass' : 'GiftCard'}-${giftCard.code}.pdf`);
+  await downloadBlob(blob, `${giftCard.cardType === 'service_pass' ? 'ServicePass' : 'GiftCard'}-${giftCard.code}.pdf`);
 }
 
 export async function downloadGiftCardsPDF(cards: GiftCardData[], fileName: string): Promise<void> {
-  saveBlob(await generateGiftCardsPDF(cards), fileName);
+  await downloadBlob(await generateGiftCardsPDF(cards), fileName);
 }
 
 export async function getGiftCardPDFBase64(giftCard: GiftCardData): Promise<string> {

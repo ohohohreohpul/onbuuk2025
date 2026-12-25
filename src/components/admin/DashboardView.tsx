@@ -534,23 +534,27 @@ export default function DashboardView({ onNavigate, isEmbedded = false }: Dashbo
       <OpenBookingsCard businessId={adminUser?.business_id || ''} onShowAll={() => onNavigate('bookings')} />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {statCards.map((stat, index) => (
           <div
             key={stat.title}
-            className={`${SURFACE} p-5 transform transition-all duration-500 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+            className={`${SURFACE} p-4 sm:p-5 transform transition-all duration-500 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
             style={{ transitionDelay: `${index * 60}ms` }}
           >
-            <div className="flex items-start justify-between mb-4">
+            <div className="mb-4 hidden items-start justify-between sm:flex">
               <div className={ICON_TILE}>
                 <stat.icon className="h-5 w-5" strokeWidth={1.75} />
               </div>
               {stat.delta || null}
             </div>
-            <p className="text-[13px] font-medium text-stone-500 mb-1">{stat.title}</p>
-            <p className="text-3xl font-semibold tracking-tight text-[#1A1714] tabular-nums">
+            <p className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-stone-500 sm:text-[13px]">
+              <stat.icon className="h-3.5 w-3.5 shrink-0 sm:hidden" strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">{stat.title}</span>
+            </p>
+            <p className="text-[22px] font-semibold tracking-tight text-[#1A1714] tabular-nums sm:text-3xl">
               {stat.value}
             </p>
+            {stat.delta && <div className="mt-2 sm:hidden">{stat.delta}</div>}
           </div>
         ))}
       </div>
@@ -560,11 +564,11 @@ export default function DashboardView({ onNavigate, isEmbedded = false }: Dashbo
         <div
           className={`${SURFACE} border-amber-200 bg-amber-50/60 p-4 transition-all duration-500 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="p-2.5 rounded-xl bg-amber-100 shrink-0">
               <AlertCircle className="h-5 w-5 text-amber-700" />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1 basis-48">
               <p className="text-sm font-semibold text-amber-900">
                 {fillText(stats.noShowCount === 1 ? t.noShowOne : t.noShowMany, {
                   count: stats.noShowCount,

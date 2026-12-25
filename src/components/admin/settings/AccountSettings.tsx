@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase';
 import { Save, AlertCircle, CheckCircle, Mail, Lock, Eye, EyeOff, User } from 'lucide-react';
 import { useAdminText } from '../../../lib/adminLanguage';
 import type { Translations } from '../../../lib/bookingLanguage';
+import DeleteAccountSection from '../../account/DeleteAccountSection';
 
 const TEXT: Translations<{
   enterNewEmail: string; invalidEmail: string; emailConfirmSent: string; emailFailed: string; enterNewPassword: string;
@@ -392,6 +393,8 @@ export default function AccountSettings() {
           </div>
         </div>
       </div>
+
+      <DeleteAccountSection />
     </div>
   );
 }

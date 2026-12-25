@@ -5,6 +5,7 @@ import { loadShopBrand } from '../lib/shopBrand';
 import { loadAgencyForHost, type AgencyHost } from '../lib/agencyHost';
 import { loadAdminBusinessId } from '../lib/adminBusinessId';
 import { requestedBusinessId } from '../lib/agencySession';
+import { nativeAgencyHost } from '../lib/native/platform';
 import { adminAuth } from '../lib/adminAuth';
 import { readCachedTenant, writeCachedTenant, type CachedTenant } from '../lib/tenantCache';
 import {
@@ -188,6 +189,16 @@ interface HostResolution {
  * the database never lets a shop address and an agency address be the same.
  */
 async function resolve(hostKind: HostKind): Promise<HostResolution> {
+  // An agency's iOS app (white label) behaves like that agency's web address.
+  const agencyHost = nativeAgencyHost();
+  if (agencyHost) {
+    const adminPrefetch = prefetchAdminBusiness();
+    const agency = await loadAgencyForHost(agencyHost);
+    if (agency) {
+      setAgencyAppOrigin(`https://${agencyHost}`);
+      return { hostKind: 'agency', result: await resolveAppHost(true, adminPrefetch), agency };
+    }
+  }
   if (hostKind !== 'shop') return { hostKind, result: await resolveAppHost(), agency: null };
 
   const adminPrefetch = prefetchAdminBusiness();

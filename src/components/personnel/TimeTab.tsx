@@ -12,6 +12,7 @@ import { formatMinutes, shiftMonth } from './personnelRules';
 import { fill, PERSONNEL_TEXT } from './personnelText';
 import type { Employee, TimeEntry } from './personnelTypes';
 import { useMonthData } from './usePersonnel';
+import { downloadBlob } from '../../lib/native/files';
 
 interface TimeTabProps {
   employee: Employee;
@@ -51,9 +52,7 @@ export default function TimeTab({ employee, startMonth, canManage, onChanged }: 
     if (!data) return;
     const { timesheetPdf } = await import('./timesheetPdf');
     const blob = await timesheetPdf({ employee, month: data, shopName: businessName ?? '', language: lang });
-    const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement('a'), { href: url, download: `${employee.full_name}-${month.slice(0, 7)}.pdf` }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    await downloadBlob(blob, `${employee.full_name}-${month.slice(0, 7)}.pdf`);
   };
 
   return (

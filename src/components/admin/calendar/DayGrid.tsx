@@ -33,7 +33,7 @@ export default function DayGrid({ day, data, staffFilter, t, onSlot, onBooking, 
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overflow-y-hidden">
       <div className="min-w-max">
         <div className="sticky top-0 z-40 flex border-b border-stone-200 bg-[#F7F5F2]/95 backdrop-blur">
           <div className="w-14 shrink-0" />

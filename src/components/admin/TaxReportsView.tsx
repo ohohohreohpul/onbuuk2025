@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
+import { downloadBlob, openBlob } from '../../lib/native/files';
 import {
   Download,
   FileText,
@@ -412,10 +413,7 @@ export default function TaxReportsView() {
     const meta = `"${productName} Einnahmen ${periodStart} – ${periodEnd}"\n"Erstellt am ${new Date().toLocaleDateString('de-DE')}"`;
     const csv = [meta, header, ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `EXTF_${fileLabel}-Buchungsstapel_${periodStart}_${periodEnd}.csv`;
-    a.click();
+    downloadBlob(blob, `EXTF_${fileLabel}-Buchungsstapel_${periodStart}_${periodEnd}.csv`).catch((error) => console.error('Could not save the file:', error));
     void saveTaxDocument('datev_export', `EXTF_${fileLabel}-Buchungsstapel_${periodStart}_${periodEnd}.csv`, totals);
   };
 
@@ -514,8 +512,7 @@ export default function TaxReportsView() {
 </body>
 </html>`;
     const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank');
+    openBlob(blob, `${fileLabel}-EUeR-Summary_${periodStart}_${periodEnd}.html`).catch((error) => console.error('Could not save the file:', error));
   };
 
   const saveTaxDocument = async (type: string, fileName: string, totalsObj: any) => {

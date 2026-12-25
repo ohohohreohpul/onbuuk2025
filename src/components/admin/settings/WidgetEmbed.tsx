@@ -7,6 +7,8 @@ import { productNameFor } from '../../../lib/productName';
 import { shopUrl } from '../../../lib/tenantHost';
 import { bookingLinkFor, type ShopPublicHosts } from '../../../lib/bookingLink';
 import { useAdminText } from '../../../lib/adminLanguage';
+import { BILLING_TEXT } from '../billing/billingText';
+import { canSellPlans } from '../../../lib/native/platform';
 import { fillText, type Translations } from '../../../lib/bookingLanguage';
 
 const TEXT: Translations<{
@@ -103,6 +105,7 @@ export default function WidgetEmbed() {
   const productName = productNameFor(brand);
   const premiumFeatures = usePremiumFeatures();
   const { t } = useAdminText(TEXT);
+  const { t: billingText } = useAdminText(BILLING_TEXT);
   const [copied, setCopied] = useState<string | null>(null);
   const [bookingUrl, setBookingUrl] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -351,7 +354,7 @@ export default function WidgetEmbed() {
           </div>
           <h3 className="text-xl font-semibold text-stone-800 mb-2">{t.premiumTitle}</h3>
           <p className="text-stone-600 mb-6 max-w-md mx-auto">
-            {t.premiumBody}
+            {canSellPlans() ? t.premiumBody : billingText.notInPlan}
           </p>
           <div className="flex items-center justify-center gap-2 text-amber-700 font-medium">
             <Crown className="w-5 h-5" />

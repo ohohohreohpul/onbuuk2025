@@ -4,6 +4,7 @@ import { useAdminText } from '../../../lib/adminLanguage';
 import { fillText } from '../../../lib/bookingLanguage';
 import { requestSettingsTab } from '../../../lib/settingsNavigation';
 import AiRepliesCard from '../billing/AiRepliesCard';
+import { canSellPlans } from '../../../lib/native/platform';
 import { repliesLeft } from '../billing/billingApi';
 import { BILLING_TEXT } from '../billing/billingText';
 import { useBilling } from '../billing/useBilling';
@@ -106,7 +107,7 @@ export default function ReceptionistView({ onNavigate }: { onNavigate?: (view: s
         </p>
       )}
       {billing && (billing.plan === 'free' || repliesLeft(billing) < 100 || creditsNotice) && (
-        <AiRepliesCard overview={billing} onUpgrade={() => { requestSettingsTab('subscription'); onNavigate?.('settings'); }} />
+        <AiRepliesCard overview={billing} onUpgrade={canSellPlans() ? () => { requestSettingsTab('subscription'); onNavigate?.('settings'); } : undefined} />
       )}
       {!status.aiConfigured && (
         <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{t.aiMissing}</p>

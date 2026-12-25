@@ -610,3 +610,27 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* iOS app only (<html class="native-app">): icon-only buttons get Apple's 44 × 44 pt touch
+   area. The icon keeps its size; only the tappable box grows. */
+.native-app button:has(> svg:only-child),
+.native-app a:has(> svg:only-child) {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* iOS app only: a frosted strip behind the clock, so scrolled content never runs under it. */
+.native-app body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  z-index: 30; /* under the top bar (40), menus and dialogs (50) */
+  pointer-events: none;
+  background: rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}

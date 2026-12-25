@@ -5,6 +5,7 @@ import { fillText } from '../../../lib/bookingLanguage';
 import { ADMIN_SECONDARY_BUTTON, ADMIN_SURFACE } from '../adminUi';
 import { buyPack, euro, PACKS, repliesLeft, type BillingOverview, type PackKey } from './billingApi';
 import { BILLING_TEXT } from './billingText';
+import { canSellPlans } from '../../../lib/native/platform';
 
 interface AiRepliesCardProps {
   overview: BillingOverview;
@@ -29,6 +30,9 @@ export default function AiRepliesCard({ overview, onUpgrade }: AiRepliesCardProp
     }
   };
 
+  const isSelling = canSellPlans();
+  // In the app: usage only, nothing to buy (App Store 3.1.1).
+  if (overview.plan === 'free' && !isSelling) return null;
   if (overview.plan === 'free') {
     return (
       <section className={`${ADMIN_SURFACE} flex flex-wrap items-center justify-between gap-3 p-5`}>
@@ -59,6 +63,7 @@ export default function AiRepliesCard({ overview, onUpgrade }: AiRepliesCardProp
         </div>
         {left === 0 && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{t.aiEmpty}</p>}
       </div>
+      {isSelling && <>
       <div className="grid gap-2 sm:grid-cols-3">
         {PACKS.map((pack) => (
           <div key={pack.key} className="flex items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 ring-1 ring-stone-900/[0.06]">
@@ -73,6 +78,7 @@ export default function AiRepliesCard({ overview, onUpgrade }: AiRepliesCardProp
         ))}
       </div>
       <p className="text-xs text-stone-400">{t.packHint}</p>
+      </>}
       {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
     </section>
   );

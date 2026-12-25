@@ -171,7 +171,7 @@ export default function ThreadPane({ conversation, onBack, onChanged }: ThreadPa
             {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-stone-400">{t.enterHint} · {t.replyHint}</p>
+        <p className="mt-1 text-[11px] text-stone-400"><span className="hidden lg:inline">{t.enterHint} · </span>{t.replyHint}</p>
       </div>
     </div>
   );

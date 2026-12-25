@@ -12,7 +12,7 @@ interface PortalHeaderProps {
 /** Sticky portal header: the agency's logo (or initials and name) and sign out. */
 export default function PortalHeader({ name, logoUrl, color, portalLabel, signOutLabel, onSignOut }: PortalHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#F6F3EE]/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#F6F3EE]/85 backdrop-blur" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
         {logoUrl ? (
           // The agency's own logo (any shape) replaces its typed name.

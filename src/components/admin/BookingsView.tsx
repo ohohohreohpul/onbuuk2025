@@ -7,6 +7,7 @@ import { BOOKING_STATE_TEXT, deriveBookingState, formatStartTime, type BookingSt
 import BookingMoreActions from './bookings/BookingMoreActions';
 import BookingTaskModal from './bookings/BookingTaskModal';
 import PaymentSummary from './bookings/PaymentSummary';
+import BookingCard, { DOT_CLASSES, TONE_CLASSES } from './bookings/BookingCard';
 import { setBookingStatus, type BookingStatus } from './bookings/bookingActions';
 import { openAmountCents, type BookingPayment } from './bookings/paymentMethods';
 import type { PaymentMethod } from './bookings/paymentMethods';
@@ -135,22 +136,6 @@ const FILTERS: { id: ViewFilter; labelKey: keyof BookingsText }[] = [
   { id: 'cancelled', labelKey: 'filterCancelled' },
   { id: 'all', labelKey: 'filterAll' },
 ];
-
-const TONE_CLASSES: Record<BookingState['tone'], string> = {
-  amber: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/70',
-  green: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
-  stone: 'bg-stone-100 text-stone-700 ring-1 ring-stone-200/70',
-  red: 'bg-red-50 text-red-700 ring-1 ring-red-200/70',
-  muted: 'bg-stone-50 text-stone-500 ring-1 ring-stone-200/60',
-};
-
-const DOT_CLASSES: Record<BookingState['tone'], string> = {
-  amber: 'bg-amber-500',
-  green: 'bg-emerald-500',
-  stone: 'bg-stone-500',
-  red: 'bg-red-500',
-  muted: 'bg-stone-300',
-};
 
 const feeResolutionOf = (booking: Booking): FeeResolution | null => {
   const fee = Array.isArray(booking.fees) ? booking.fees[0] : booking.fees;
@@ -308,6 +293,23 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
     });
   };
 
+  const detailOf = (booking: Booking) => (
+    <>
+      {booking.service.name} · {fillText(t.minutes, { count: booking.duration.duration_minutes })} · {therapistLabel(booking, specialistNames)}
+      {booking.is_pair_booking && (
+        <span className="ml-2 rounded-full bg-stone-900/[0.06] px-2 py-0.5 text-[11px] font-medium text-stone-700">{t.couples}</span>
+      )}
+    </>
+  );
+
+  const priceNoteOf = (booking: Booking) => (
+    openCentsOf(booking) > 0 && booking.status !== 'cancelled' && !booking.no_show ? (
+      <p className="mt-1 text-xs font-semibold text-amber-800">{t.notPaid}</p>
+    ) : (
+      <PaymentSummary booking={booking} onOpen={() => setOpenBookingId(booking.id)} />
+    )
+  );
+
   const openBooking = openBookingId ? bookings.find((b) => b.id === openBookingId) ?? null : null;
   const countFor = (filter: ViewFilter) => bookings.filter((b) => matchesFilter(filter, stateOf(b))).length;
 
@@ -372,7 +374,32 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
       </div>
 
       <div className={`${ADMIN_SURFACE} overflow-hidden`}>
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-stone-100 lg:hidden">
+          {filteredBookings.length === 0 ? (
+            <p className="px-6 py-12 text-center text-sm text-stone-500">
+              {viewFilter === 'needs-action' ? t.allCaughtUp : t.noBookings}
+            </p>
+          ) : (
+            filteredBookings.map((booking) => {
+              const state = stateOf(booking, stateText);
+              return (
+                <BookingCard
+                  key={booking.id}
+                  customerName={booking.customer_name}
+                  when={`${formatDate(booking.booking_date)} · ${formatStartTime(booking.start_time)}`}
+                  detail={detailOf(booking)}
+                  price={formatPrice(booking.final_amount_cents ?? booking.duration.price_cents)}
+                  priceNote={priceNoteOf(booking)}
+                  state={state}
+                  isClosed={state.stage === 'cancelled'}
+                  editLabel={t.edit}
+                  onOpen={() => setOpenBookingId(booking.id)}
+                />
+              );
+            })
+          )}
+        </div>
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full">
             <thead className="border-b border-stone-200/70 bg-[#F9F7F4]/80">
               <tr>
@@ -406,20 +433,11 @@ export default function BookingsView({ onNavigate }: BookingsViewProps) {
                         <div className={`text-sm font-medium ${isClosed ? 'text-stone-500 line-through decoration-stone-300' : 'text-[#1A1714]'}`}>
                           {formatDate(booking.booking_date)} · {formatStartTime(booking.start_time)}
                         </div>
-                        <div className="mt-0.5 text-xs text-stone-500">
-                          {booking.service.name} · {fillText(t.minutes, { count: booking.duration.duration_minutes })} · {therapistLabel(booking, specialistNames)}
-                          {booking.is_pair_booking && (
-                            <span className="ml-2 rounded-full bg-stone-900/[0.06] px-2 py-0.5 text-[11px] font-medium text-stone-700">{t.couples}</span>
-                          )}
-                        </div>
+                        <div className="mt-0.5 text-xs text-stone-500">{detailOf(booking)}</div>
                       </td>
                       <td className={`px-5 py-4 text-sm font-semibold tabular-nums ${isClosed ? 'text-stone-400' : 'text-[#1A1714]'}`}>
                         {formatPrice(booking.final_amount_cents ?? booking.duration.price_cents)}
-                        {openCentsOf(booking) > 0 && booking.status !== 'cancelled' && !booking.no_show ? (
-                          <p className="mt-1 text-xs font-semibold text-amber-800">{t.notPaid}</p>
-                        ) : (
-                          <PaymentSummary booking={booking} onOpen={() => setOpenBookingId(booking.id)} />
-                        )}
+                        {priceNoteOf(booking)}
                       </td>
                       <td className="px-5 py-4">
                         <span className={`${ADMIN_STATUS_PILL} ${TONE_CLASSES[state.tone]}`}>

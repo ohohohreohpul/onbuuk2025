@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Gift } from 'lucide-react';
+import { ChevronRight, Gift } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useCurrency } from '../../lib/currencyContext';
 import { useAdminText } from '../../lib/adminLanguage';
@@ -123,8 +124,26 @@ export default function OpenBookingsCard({ businessId, onShowAll }: OpenBookings
 
   const day = (date: string) => (date === today ? t.today : new Date(`${date}T00:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'numeric' }));
   const stepLabel = { 1: t.needsConfirm, 2: t.needsAttendance, 3: t.notPaid } as const;
-  const editButton = (kind: 'booking' | 'order', id: string) => (
-    <button type="button" onClick={() => setOpened({ kind, id })} className={`${ADMIN_SECONDARY_BUTTON} shrink-0`}>{t.edit}</button>
+  /**
+   * One to-do as a single tappable row. Phones: status under the name and a chevron (like a native list);
+   * from `sm` up the status and an "Edit" button sit on the right as before.
+   */
+  const row = (key: string, kind: 'booking' | 'order', id: string, main: ReactNode, status: string) => (
+    <li key={key}>
+      <button
+        type="button"
+        onClick={() => setOpened({ kind, id })}
+        className="flex w-full items-center gap-3 py-3 text-left active:bg-stone-900/[0.03] sm:gap-4"
+      >
+        <div className="min-w-0 flex-1">
+          {main}
+          <span className={`${STATUS_PILL} mt-1.5 sm:hidden`}>{status}</span>
+        </div>
+        <span className={`${STATUS_PILL} hidden shrink-0 sm:inline-flex`}>{status}</span>
+        <span className={`${ADMIN_SECONDARY_BUTTON} hidden shrink-0 sm:inline-flex`}>{t.edit}</span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-stone-300 sm:hidden" aria-hidden="true" />
+      </button>
+    </li>
   );
 
   return (
@@ -134,33 +153,21 @@ export default function OpenBookingsCard({ businessId, onShowAll }: OpenBookings
       </h2>
       {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
       <ul className="divide-y divide-stone-200/70">
-        {open.slice(0, SHOWN).map(({ booking: b, step }) => (
-          <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[#1A1714]">{b.customer_name}</p>
-              <p className="truncate text-xs text-stone-500">{day(b.booking_date)} · {b.start_time.slice(0, 5)} · {b.service?.name} · {formatPrice(b.final_amount_cents ?? b.duration?.price_cents ?? 0)}</p>
+        {open.slice(0, SHOWN).map(({ booking: b, step }) => row(b.id, 'booking', b.id, (
+          <>
+            <p className="truncate text-sm font-semibold text-[#1A1714]">{b.customer_name}</p>
+            <p className="truncate text-xs text-stone-500">{day(b.booking_date)} · {b.start_time.slice(0, 5)} · {b.service?.name} · {formatPrice(b.final_amount_cents ?? b.duration?.price_cents ?? 0)}</p>
+          </>
+        ), stepLabel[step]))}
+        {orders.map((order) => row(order.id, 'order', order.id, (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Gift className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[#1A1714]">{order.buyer_name}</p>
+              <p className="truncate text-xs text-stone-500">{t.orderNumber} <span className="font-mono tracking-wider">{order.order_number}</span> · {order.title} · {formatPrice(order.total_cents)}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className={STATUS_PILL}>{stepLabel[step]}</span>
-              {editButton('booking', b.id)}
-            </div>
-          </li>
-        ))}
-        {orders.map((order) => (
-          <li key={order.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Gift className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#1A1714]">{order.buyer_name}</p>
-                <p className="truncate text-xs text-stone-500">{t.orderNumber} <span className="font-mono tracking-wider">{order.order_number}</span> · {order.title} · {formatPrice(order.total_cents)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className={STATUS_PILL}>{t.orderNotPaid}</span>
-              {editButton('order', order.id)}
-            </div>
-          </li>
-        ))}
+          </div>
+        ), t.orderNotPaid))}
       </ul>
       {open.length > SHOWN && (
         <button type="button" onClick={onShowAll} className="mt-2 text-sm font-medium text-stone-600 underline-offset-2 hover:text-[#1A1714] hover:underline">

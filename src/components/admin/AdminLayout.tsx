@@ -28,6 +28,7 @@ import {
 import { adminAuth } from '../../lib/adminAuth';
 import { useTenant } from '../../lib/tenantContext';
 import BrandMark from './BrandMark';
+import { useLogoTone } from '../../lib/logoTone';
 import { supabase } from '../../lib/supabase';
 import { usePermissions } from '../../hooks/usePermissions';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
@@ -35,6 +36,7 @@ import HelpModal from './HelpModal';
 import AppLauncher from '../suite/AppLauncher';
 import PortalBackLink from '../suite/PortalBackLink';
 import PlanNotice from './billing/PlanNotice';
+import { canSellPlans } from '../../lib/native/platform';
 import MobileTabBar, { type TabItem } from './MobileTabBar';
 import { useBilling } from './billing/useBilling';
 import { requestSettingsTab } from '../../lib/settingsNavigation';
@@ -103,6 +105,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
   const { language, setLanguage } = useAdminLanguage();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const hasOwnLogo = Boolean(logoUrl) && ![BRAND_LOGO, BRAND_LOGO_LIGHT, '/defbuuklogo.png', '/blbuuklogo.png'].includes(logoUrl!);
+  const logoTone = useLogoTone(hasOwnLogo ? logoUrl : null);
   const { overview: billing } = useBilling();
 
   useEffect(() => {
@@ -270,7 +273,7 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
                 <p className="text-xs text-white/60 truncate">{adminUser?.role}</p>
               </div>
             </div>
-            {!brand && <PlanNotice
+            {!brand && canSellPlans() && <PlanNotice
               overview={billing}
               canUpgrade={adminUser?.role === 'owner' || adminUser?.role === 'admin'}
               onUpgrade={() => { requestSettingsTab('subscription'); onViewChange('settings'); setSidebarOpen(false); }}
@@ -460,15 +463,12 @@ export default function AdminLayout({ children, currentView, onViewChange, onLog
             <Menu className="h-6 w-6" />
           </button>
           {!isLogoKnown ? null : hasOwnLogo ? (
-            <span className="rounded-lg bg-[#1A1714] px-2.5 py-1">
-              <img src={logoUrl!} alt={t.businessLogo} className="h-6 w-auto max-w-[45vw] object-contain" />
-            </span>
+            // No dark pill: a light logo (made for the dark sidebar) is drawn in dark ink instead.
+            <img src={logoUrl!} alt={t.businessLogo} className="h-6 w-auto max-w-[45vw] object-contain"
+              style={logoTone === 'dark' ? undefined : { filter: 'brightness(0)', opacity: 0.88 }} />
           ) : (
             <BrandMark shopLogoUrl={null} brand={brand} tone="light" imgClassName="h-6 w-auto" shopLogoAlt={t.businessLogo} />
           )}
-          <div className="ml-auto">
-            <AppLauncher current={currentApp} align="right" />
-          </div>
         </header>
         <ProfileCompletionBanner onSetupClick={() => { requestSettingsTab('profile'); onViewChange('settings'); }} />
         <div className="max-w-7xl mx-auto p-4 pb-28 sm:p-6 sm:pb-28 lg:p-8">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { downloadBlob } from '../../../lib/native/files';
 import { Download } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useTenant } from '../../../lib/tenantContext';
@@ -110,11 +111,7 @@ export default function BookingPaymentsReport() {
       (row.amount_cents / 100).toFixed(2).replace('.', ','),
     ].map(csvCell).join(';'));
     const blob = new Blob([`﻿${[header.map(csvCell).join(';'), ...lines].join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Zahlungen-Buchungen_${month}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    downloadBlob(blob, `Zahlungen-Buchungen_${month}.csv`).catch((error) => console.error('Could not save the file:', error));
   };
 
   return (

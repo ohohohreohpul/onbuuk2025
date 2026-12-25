@@ -3,6 +3,7 @@ import { Printer } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { useTenant } from '../../lib/tenantContext';
 import { idNoticePdf } from './idNoticePdf';
+import { openBlob } from '../../lib/native/files';
 import { ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_SELECT, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
 import { archiveEmployee, deleteEmployee, saveEmployee } from './personnelApi';
 import { STAFF_TOOLS_TEXT } from './staffToolsText';
@@ -91,9 +92,7 @@ export default function EmployeeDetailsForm({ employee, confirmAdd, onSaved, onC
     if (!employee) return;
     try {
       const blob = await idNoticePdf(employee.full_name, businessName ?? '');
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      await openBlob(blob, `${employee.full_name}-Ausweis.pdf`);
     } catch (pdfError) {
       console.error('ID notice PDF failed', pdfError);
       setError(t.error_unknown);
