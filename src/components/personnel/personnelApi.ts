@@ -111,14 +111,14 @@ function safeFileName(name: string): string {
 
 /** Uploads to <business>/<employee>/<random>-<name> and registers it. */
 export async function uploadDocument(
-  businessId: string, employeeId: string, file: File, kind: DocumentKind, keepUntil: string | null,
+  businessId: string, employeeId: string, file: File, kind: DocumentKind, keepUntil: string | null, year: number,
 ): Promise<PersonnelDocument> {
   const path = `${businessId}/${employeeId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new PersonnelError('upload', error.message);
   try {
     return await rpc<PersonnelDocument>('team_add_document', {
-      p_employee_id: employeeId, p_kind: kind, p_path: path, p_file_name: file.name, p_size: file.size, p_keep_until: keepUntil,
+      p_employee_id: employeeId, p_kind: kind, p_path: path, p_file_name: file.name, p_size: file.size, p_keep_until: keepUntil, p_year: year,
     });
   } catch (registerError) {
     // Do not leave an unlisted file behind.
@@ -126,6 +126,9 @@ export async function uploadDocument(
     throw registerError;
   }
 }
+
+export const setDocumentYear = (documentId: string, year: number) =>
+  rpc<PersonnelDocument>('team_set_document_year', { p_id: documentId, p_year: year });
 
 export async function openDocument(path: string): Promise<string> {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
