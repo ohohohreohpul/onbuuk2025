@@ -1,3 +1,4 @@
+import { parseFlag } from './shopFlags';
 /**
  * Per-shop switch: may customers pick their therapist on the booking page?
  * Off = the shop assigns staff itself; every online booking is "anyone" and the
@@ -8,7 +9,7 @@ export const SPECIALIST_CHOICE_KEY = 'allowSpecialistChoice';
 
 export function isSpecialistChoiceAllowed(value: string | null | undefined): boolean {
   if (!value) return true;
-  return value.replace(/"/g, '').trim().toLowerCase() !== 'false';
+  return parseFlag(value) ?? true;
 }
 
 export function serializeSpecialistChoice(isAllowed: boolean): string {

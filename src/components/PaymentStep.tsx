@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { readShopFlags } from '../lib/shopSettings';
 import { marketingBookingFields, type CustomerDetails } from '../lib/customerDetails';
 import { cardOffered, fetchCardPaymentsReady } from '../lib/cardPayments';
 import { ChevronRight, CreditCard, Check, Gift, X, AlertCircle, ChevronDown, ChevronUp, ArrowRight, Wallet } from 'lucide-react';
@@ -91,6 +92,7 @@ const TEXT: Translations<{
   consentSuffix: string;
   paypalLoadError: string;
   tryAgain: string;
+  settingsFailed: string;
   loadingPayPal: string;
   completeWithPayPal: string;
   paymentFailed: string;
@@ -182,6 +184,7 @@ const TEXT: Translations<{
     consentSuffix: ' if I do not attend or cancel less than {hours} hours before the appointment. No appointment payment is taken now.',
     paypalLoadError: 'Couldn\'t load PayPal. Please check your connection and try again.',
     tryAgain: 'Try again',
+    settingsFailed: 'The payment options could not be loaded. Please try again.',
     loadingPayPal: 'Loading PayPal...',
     completeWithPayPal: 'Complete your payment with PayPal:',
     paymentFailed: 'Payment failed: {error}',
@@ -273,6 +276,7 @@ const TEXT: Translations<{
     consentSuffix: ' zu belasten, falls ich den Termin nicht wahrnehme oder weniger als {hours} Stunden vor dem Termin absage. Eine Zahlung für den Termin wird jetzt nicht eingezogen.',
     paypalLoadError: 'PayPal konnte nicht geladen werden. Bitte die Internetverbindung prüfen und erneut versuchen.',
     tryAgain: 'Erneut versuchen',
+    settingsFailed: 'Die Zahlungsarten konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
     loadingPayPal: 'PayPal wird geladen …',
     completeWithPayPal: 'Zahlung mit PayPal abschließen:',
     paymentFailed: 'Zahlung fehlgeschlagen: {error}',
@@ -364,6 +368,7 @@ const TEXT: Translations<{
     consentSuffix: ' หากฉันไม่มาตามนัดหรือยกเลิกน้อยกว่า {hours} ชั่วโมงก่อนเวลานัด ตอนนี้ยังไม่มีการเรียกเก็บค่าบริการ',
     paypalLoadError: 'โหลด PayPal ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง',
     tryAgain: 'ลองอีกครั้ง',
+    settingsFailed: 'โหลดวิธีชำระเงินไม่สำเร็จ กรุณาลองอีกครั้ง',
     loadingPayPal: 'กำลังโหลด PayPal...',
     completeWithPayPal: 'ชำระเงินให้เสร็จสิ้นด้วย PayPal:',
     paymentFailed: 'ชำระเงินไม่สำเร็จ: {error}',
@@ -445,6 +450,8 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
   const [prepaymentOff, setPrepaymentOff] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal' | 'in_person'>('stripe');
   const [loading, setLoading] = useState(true);
+  /** The shop's payment settings could not be read: offer a retry instead of guessing. */
+  const [settingsFailed, setSettingsFailed] = useState(false);
   const [specialistName, setSpecialistName] = useState<string>('');
   const [isLoaded, setIsLoaded] = useState(false);
   const [paypalLoaded, setPaypalLoaded] = useState(false);
@@ -513,14 +520,11 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
   const checkPaymentStatus = async () => {
     if (!tenant.businessId) return;
 
-    const [{ data }, stripeReady] = await Promise.all([
-      supabase
-        .from('site_settings')
-        .select('key, value')
-        .eq('business_id', tenant.businessId)
-        .in('key', ['stripe_enabled', 'allow_pay_in_person', 'paypal_enabled', 'paypal_client_id', 'booking_online_payment']),
+    const [settings, stripeReady] = await Promise.all([
+      readShopFlags(tenant.businessId, ['stripe', 'payInPerson', 'paypal', 'onlinePayment'], ['paypal_client_id']),
       fetchCardPaymentsReady(tenant.businessId),
     ]);
+    setSettingsFailed(settings.failed);
 
     // What the success page may promise: an email (only with a sender) and a confirmed slot (only in auto mode).
     supabase.rpc('shop_sends_booking_emails', { p_business_id: tenant.businessId })
@@ -557,38 +561,13 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
         });
     }
 
-    if (data) {
-      let stripeIsEnabled = false;
-      let paypalIsEnabled = false;
-      let paypalClientIdValue = '';
-      let allowPayInPersonValue = false;
-      let bookingOnlinePaymentValue = true;
-
-      data.forEach((setting) => {
-        try {
-          const enabled = JSON.parse(setting.value);
-          if (setting.key === 'stripe_enabled') {
-            stripeIsEnabled = enabled === 'true' || enabled === true;
-          } else if (setting.key === 'allow_pay_in_person') {
-            allowPayInPersonValue = enabled === 'true' || enabled === true;
-          } else if (setting.key === 'booking_online_payment') {
-            bookingOnlinePaymentValue = !(enabled === 'false' || enabled === false);
-          } else if (setting.key === 'paypal_enabled') {
-            paypalIsEnabled = enabled === 'true' || enabled === true;
-          } else if (setting.key === 'paypal_client_id') {
-            paypalClientIdValue = setting.value;
-          }
-        } catch {
-          if (setting.key === 'paypal_client_id') {
-            paypalClientIdValue = setting.value;
-          }
-        }
-      });
-
+    if (!settings.failed) {
       // Card only when the shop's Stripe account can really charge.
-      stripeIsEnabled = cardOffered(stripeIsEnabled, stripeReady);
+      let stripeIsEnabled = cardOffered(settings.flags.stripe, stripeReady);
+      let paypalIsEnabled = settings.flags.paypal;
+      let allowPayInPersonValue = settings.flags.payInPerson;
       // Shop books without prepayment: appointments are paid in the shop (vouchers keep online payment).
-      if (!bookingOnlinePaymentValue) {
+      if (!settings.flags.onlinePayment) {
         stripeIsEnabled = false;
         paypalIsEnabled = false;
         allowPayInPersonValue = true;
@@ -596,7 +575,7 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
       }
       setStripeEnabled(stripeIsEnabled);
       setPaypalEnabled(paypalIsEnabled);
-      setPaypalClientId(paypalClientIdValue);
+      setPaypalClientId(settings.values.paypal_client_id ?? '');
       setAllowPayInPerson(allowPayInPersonValue);
 
       // Set default payment method based on what's enabled
@@ -1161,6 +1140,16 @@ export default function PaymentStep({ bookingData, onBack }: PaymentStepProps) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (settingsFailed) {
+    return (
+      <div role="alert" className="space-y-4 py-12 text-center">
+        <p className="text-stone-600">{t.settingsFailed}</p>
+        <button type="button" onClick={() => { setLoading(true); void checkPaymentStatus(); }}
+          className="rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">{t.tryAgain}</button>
       </div>
     );
   }

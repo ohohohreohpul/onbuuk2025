@@ -25,6 +25,8 @@ const TEXT: Translations<{
   paymentCancelledBody: string;
   unavailableTitle: string;
   unavailableBody: string;
+  loadFailedTitle: string;
+  reload: string;
   bookAppointment: string;
   purchaseGiftCard: string;
 }> = {
@@ -39,6 +41,8 @@ const TEXT: Translations<{
     paymentCancelledBody: "Your payment was cancelled. No charges were made. You can try booking again whenever you're ready.",
     unavailableTitle: 'Online booking is temporarily unavailable',
     unavailableBody: 'Please contact us directly to make a booking or purchase a gift card.',
+    loadFailedTitle: 'This page could not be loaded completely.',
+    reload: 'Reload page',
     bookAppointment: 'Book an Appointment',
     purchaseGiftCard: 'Purchase a Gift Card',
   },
@@ -53,6 +57,8 @@ const TEXT: Translations<{
     paymentCancelledBody: 'Die Zahlung wurde abgebrochen, es wurde nichts abgebucht. Eine neue Buchung ist jederzeit möglich.',
     unavailableTitle: 'Online-Buchung derzeit nicht verfügbar',
     unavailableBody: 'Bitte kontaktieren Sie uns direkt, um einen Termin zu buchen oder einen Gutschein zu kaufen.',
+    loadFailedTitle: 'Die Seite konnte nicht vollständig geladen werden.',
+    reload: 'Seite neu laden',
     bookAppointment: 'Termin buchen',
     purchaseGiftCard: 'Gutschein kaufen',
   },
@@ -67,6 +73,8 @@ const TEXT: Translations<{
     paymentCancelledBody: 'การชำระเงินถูกยกเลิกและไม่มีการเรียกเก็บเงิน คุณสามารถจองใหม่ได้ทุกเมื่อ',
     unavailableTitle: 'ระบบจองออนไลน์ปิดให้บริการชั่วคราว',
     unavailableBody: 'กรุณาติดต่อเราโดยตรงเพื่อจองคิวหรือซื้อบัตรของขวัญ',
+    loadFailedTitle: 'โหลดหน้านี้ได้ไม่ครบ',
+    reload: 'โหลดหน้าใหม่',
     bookAppointment: 'จองคิว',
     purchaseGiftCard: 'ซื้อบัตรของขวัญ',
   },
@@ -95,8 +103,10 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
   const { colors } = useTheme();
   const { t } = useBookingText(TEXT);
   const [showAuth, setShowAuth] = useState(false);
-  const [enableBookings, setEnableBookings] = useState(true);
-  const [enableGiftCards, setEnableGiftCards] = useState(true);
+  // Off until the shop's settings are read: never show a button the shop switched off.
+  const [enableBookings, setEnableBookings] = useState(false);
+  const [enableGiftCards, setEnableGiftCards] = useState(false);
+  const [profileFailed, setProfileFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showCancelledMessage, setShowCancelledMessage] = useState(false);
   const [showFeatures, setShowFeatures] = useState(true);
@@ -130,6 +140,7 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
       const businessData = { data: profile };
       const cardsData = { data: cards };
 
+      setProfileFailed(!businessData.data);
       if (businessData.data) {
         setEnableBookings(businessData.data.enable_bookings ?? true);
         setEnableGiftCards(businessData.data.enable_gift_cards ?? true);
@@ -330,7 +341,17 @@ export default function WelcomeStep({ onBookAppointment, onPurchaseGiftCard }: W
 
       {/* Action Buttons */}
       <div className={`pt-4 space-y-4 transform transition-all duration-500 delay-200 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
-        {!enableBookings && !enableGiftCards && (
+        {profileFailed && (
+          <Alert className="bg-amber-50/80 backdrop-blur-sm border-amber-200">
+            <AlertCircle className="h-4 w-4 text-amber-600" />
+            <AlertTitle className="text-amber-800">{t.loadFailedTitle}</AlertTitle>
+            <AlertDescription className="text-amber-700">
+              <button type="button" onClick={() => window.location.reload()} className="underline underline-offset-4">{t.reload}</button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {!profileFailed && !enableBookings && !enableGiftCards && (
           <Alert className="bg-amber-50/80 backdrop-blur-sm border-amber-200">
             <AlertCircle className="h-4 w-4 text-amber-600" />
             <AlertTitle className="text-amber-800">{t.unavailableTitle}</AlertTitle>
