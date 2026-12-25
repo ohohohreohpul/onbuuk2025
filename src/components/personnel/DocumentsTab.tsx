@@ -3,7 +3,8 @@ import { ExternalLink, FileText, Trash2, Upload } from 'lucide-react';
 import { useTenant } from '../../lib/tenantContext';
 import { useAdminText } from '../../lib/adminLanguage';
 import { ADMIN_INPUT, ADMIN_PRIMARY_BUTTON, ADMIN_SELECT, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
-import { deleteDocument, loadDocuments, openDocument, uploadDocument } from './personnelApi';
+import { documentsOfYear, folderYears, pickableYears } from './documentYears';
+import { deleteDocument, loadDocuments, openDocument, setDocumentYear, uploadDocument } from './personnelApi';
 import { errorText, formatDate } from './personnelFormat';
 import { suggestedKeepUntil } from './personnelRules';
 import { fill, PERSONNEL_TEXT } from './personnelText';
@@ -13,7 +14,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const LABEL = 'block text-xs font-semibold uppercase tracking-[0.12em] text-stone-500';
 
-/** Private files of one person (owners only): upload, open via short-lived link, delete. */
+/** Private archive of one person (owners only), one folder per year: upload, open, move to another year, delete. */
 export default function DocumentsTab({ employee, onChanged }: { employee: Employee; onChanged: () => void }) {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
   const { businessId } = useTenant();
@@ -23,6 +24,8 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
 
   const reload = useCallback(() => {
     loadDocuments(employee.id).then(setDocuments).catch((loadError) => setError(errorText(loadError, t)));
@@ -44,7 +47,7 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
     setBusy(true);
     setError(null);
     try {
-      await uploadDocument(businessId, employee.id, file, kind, keepUntil || null);
+      await uploadDocument(businessId, employee.id, file, kind, keepUntil || null, year);
       reload();
       onChanged();
     } catch (uploadError) {
@@ -67,6 +70,15 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
     }
   };
 
+  const move = async (document: PersonnelDocument, nextYear: number) => {
+    try {
+      await setDocumentYear(document.id, nextYear);
+      reload();
+    } catch (moveError) {
+      setError(errorText(moveError, t));
+    }
+  };
+
   const remove = async (document: PersonnelDocument) => {
     if (!window.confirm(fill(t.deleteConfirm, { name: document.file_name }))) return;
     try {
@@ -81,10 +93,22 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
   return (
     <div className="space-y-5">
       <p className="text-sm text-stone-600">{t.docsIntro}</p>
-      {documents && documents.length === 0 && <p className="rounded-xl bg-stone-50 px-4 py-6 text-center text-sm text-stone-500">{t.noDocs}</p>}
-      {documents && documents.length > 0 && (
+      {documents && (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.yearLabel}>
+          {folderYears(documents, currentYear).map((option) => (
+            <button key={option} type="button" role="tab" aria-selected={year === option} onClick={() => setYear(option)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium tabular-nums transition ${year === option ? 'bg-[#1A1714] text-white' : 'bg-white/70 text-stone-600 ring-1 ring-inset ring-stone-900/[0.06] hover:bg-white'}`}>
+              {option} <span className={year === option ? 'text-white/60' : 'text-stone-400'}>{documentsOfYear(documents, option).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {documents && documentsOfYear(documents, year).length === 0 && (
+        <p className="rounded-xl bg-stone-50 px-4 py-6 text-center text-sm text-stone-500">{documents.length === 0 ? t.noDocs : t.noDocsYear}</p>
+      )}
+      {documents && documentsOfYear(documents, year).length > 0 && (
         <ul className="divide-y divide-stone-900/[0.06] rounded-2xl ring-1 ring-stone-200">
-          {documents.map((document) => (
+          {documentsOfYear(documents, year).map((document) => (
             <li key={document.id} className="flex items-center gap-3 px-4 py-3">
               <FileText className="h-5 w-5 shrink-0 text-stone-400" strokeWidth={1.6} aria-hidden="true" />
               <div className="min-w-0 flex-1">
@@ -93,6 +117,11 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
                   {[t[`kind_${document.kind}`], formatDate(document.uploaded_at, locale), document.keep_until ? `${t.keepUntil} ${formatDate(document.keep_until, locale)}` : null].filter(Boolean).join(' · ')}
                 </p>
               </div>
+              <select aria-label={`${t.yearMove}: ${document.file_name}`} title={t.yearMove} value={document.doc_year}
+                onChange={(e) => move(document, Number(e.target.value))}
+                className="rounded-lg bg-transparent px-1.5 py-1 text-xs tabular-nums text-stone-500 hover:bg-stone-100">
+                {pickableYears(currentYear).map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
               <button type="button" onClick={() => open(document)} className={ADMIN_TERTIARY_BUTTON} aria-label={`${t.open}: ${document.file_name}`}>
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -104,7 +133,12 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
         </ul>
       )}
 
-      <div className="grid gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-stone-200 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-stone-200 sm:grid-cols-3">
+        <label className="block"><span className={LABEL}>{t.yearLabel}</span>
+          <select className={`${ADMIN_SELECT} mt-1.5`} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+            {pickableYears(currentYear).map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        </label>
         <label className="block"><span className={LABEL}>{t.docKind}</span>
           <select className={`${ADMIN_SELECT} mt-1.5`} value={kind} onChange={(e) => changeKind(e.target.value as DocumentKind)}>
             {DOCUMENT_KINDS.map((option) => <option key={option} value={option}>{t[`kind_${option}`]}</option>)}
@@ -114,7 +148,7 @@ export default function DocumentsTab({ employee, onChanged }: { employee: Employ
           <input type="date" className={`${ADMIN_INPUT} mt-1.5`} value={keepUntil} onChange={(e) => setKeepUntil(e.target.value)} />
           <span className="mt-1.5 block text-xs text-stone-500">{t.keepHint}</span>
         </label>
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
           <input ref={fileInput} type="file" accept={ACCEPTED.join(',')} className="sr-only" id={`personnel-file-${employee.id}`}
             onChange={(e) => upload(e.target.files?.[0])} />
           <label htmlFor={`personnel-file-${employee.id}`} className={`${ADMIN_PRIMARY_BUTTON} cursor-pointer ${busy ? 'pointer-events-none opacity-50' : ''}`}>

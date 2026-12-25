@@ -1,27 +1,22 @@
 import { useState } from 'react';
-import { Scale, TabletSmartphone, UserPlus, UserRound } from 'lucide-react';
+import { Scale, UserPlus, UserRound } from 'lucide-react';
 import { useAdminText } from '../../lib/adminLanguage';
 import { ADMIN_ICON_TILE, ADMIN_PRIMARY_BUTTON, ADMIN_SECONDARY_BUTTON, ADMIN_STATUS_PILL, ADMIN_SURFACE, ADMIN_TERTIARY_BUTTON } from '../admin/adminUi';
-import BookingStaffImport from './BookingStaffImport';
 import DutiesModal from './DutiesModal';
 import EmployeeModal from './EmployeeModal';
-import KioskClock from './KioskClock';
 import PersonnelUnlock from './PersonnelUnlock';
 import { extraPeople, monthlyNetCents, usePersonnelBilling } from './personnelBilling';
 import { euro } from '../admin/billing/billingApi';
 import { STAFF_TOOLS_TEXT } from './staffToolsText';
-import SelfClockCard from './SelfClockCard';
-import { formatMinutes, missingChecklist } from './personnelRules';
-import { formatMonth, formatTime } from './personnelFormat';
+import { missingChecklist } from './personnelRules';
 import { fill, PERSONNEL_TEXT, type PersonnelText } from './personnelText';
 import type { Employee } from './personnelTypes';
 import { browserMonth, usePersonnelOverview } from './usePersonnel';
 
-const PILL_TONE = { live: 'bg-emerald-50 text-emerald-800', warn: 'bg-amber-50 text-amber-900', good: 'bg-stone-100 text-stone-600' };
+const PILL_TONE = { warn: 'bg-amber-50 text-amber-900', good: 'bg-stone-100 text-stone-600' };
 
-function employeeStatus(employee: Employee, t: PersonnelText, locale: string): { label: string; tone: keyof typeof PILL_TONE } {
+function employeeStatus(employee: Employee, t: PersonnelText): { label: string; tone: keyof typeof PILL_TONE } {
   if (employee.archived_at) return { label: t.statusArchived, tone: 'good' };
-  if (employee.open_entry) return { label: fill(t.statusIn, { time: formatTime(employee.open_entry.started_at, locale) }), tone: 'live' };
   const missing = missingChecklist(employee).length;
   if (missing === 1) return { label: t.statusOneOpen, tone: 'warn' };
   if (missing > 1) return { label: fill(t.statusOpen, { count: missing }), tone: 'warn' };
@@ -29,17 +24,14 @@ function employeeStatus(employee: Employee, t: PersonnelText, locale: string): {
 }
 
 /**
- * Personal app home: the people (not a month). One row per person (status + "Bearbeiten");
- * hours of the current month are only a hint, the month view lives in the person's popup.
- * Employees see only their own clock.
+ * Personal app home: a document archive per person (status + "Bearbeiten").
+ * Not linked to the booking calendar and no time clock; only owners/managers use it.
  */
 export default function PersonnelView() {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
   const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
   const [month] = useState(browserMonth);
   const [showDuties, setShowDuties] = useState(false);
-  const [showClock, setShowClock] = useState(false);
-  const [importKey, setImportKey] = useState(0);
   const { overview, status, reload } = usePersonnelOverview(month);
   const [dialog, setDialog] = useState<{ employee: Employee | null } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -79,7 +71,7 @@ export default function PersonnelView() {
   );
 
   if (overview && !overview.is_manager) {
-    return <div className="space-y-6">{header}<SelfClockCard overview={overview} month={month} onChanged={reload} /></div>;
+    return <div className="space-y-6">{header}<p className={`${ADMIN_SURFACE} p-5 text-sm text-stone-600`}>{t.managersOnly}</p></div>;
   }
 
   if (overview && billing && billing.covered_by === null) {
@@ -103,15 +95,10 @@ export default function PersonnelView() {
           <span className="hidden sm:inline">{t.lawHint}</span>
           <span className="font-medium text-[#1A1714] underline-offset-4 hover:underline">{t.lawOpen}</span>
         </button>
-        <button type="button" onClick={() => setShowClock(true)} disabled={!overview} title={tools.openClockHint} className={`${ADMIN_SECONDARY_BUTTON} ml-auto`}>
-          <TabletSmartphone className="h-4 w-4" aria-hidden="true" />{tools.openClock}
-        </button>
-        <button type="button" onClick={() => setDialog({ employee: null })} disabled={!overview} className={ADMIN_PRIMARY_BUTTON}>
+        <button type="button" onClick={() => setDialog({ employee: null })} disabled={!overview} className={`${ADMIN_PRIMARY_BUTTON} ml-auto`}>
           <UserPlus className="h-4 w-4" aria-hidden="true" />{t.newPerson}
         </button>
       </div>
-
-      {overview && <BookingStaffImport refreshKey={importKey} confirmAdd={confirmAdd} onImported={() => { setImportKey((key) => key + 1); reload(); }} />}
 
       {status === 'ready' && active.length === 0 && archived.length === 0 ? (
         <div className={`${ADMIN_SURFACE} px-6 py-12 text-center`}>
@@ -121,18 +108,18 @@ export default function PersonnelView() {
       ) : (
         <ul className={`${ADMIN_SURFACE} divide-y divide-stone-900/[0.06]`} aria-busy={status === 'loading'}>
           {shown.map((employee) => {
-            const pill = employeeStatus(employee, t, locale);
+            const pill = employeeStatus(employee, t);
             return (
               <li key={employee.id} className={`flex items-center gap-4 px-4 py-3.5 sm:px-5 ${employee.archived_at ? 'opacity-60' : ''}`}>
                 <span className={ADMIN_ICON_TILE}><UserRound className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[#1A1714]">{employee.full_name}</p>
                   <p className="truncate text-xs text-stone-500">
-                    {[employee.job_title, `${formatMonth(month, locale)}: ${formatMinutes(employee.month_minutes)} h`].filter(Boolean).join(' · ')}
+                    {[employee.job_title, fill(t.docCount, { count: employee.document_count })].filter(Boolean).join(' · ')}
                   </p>
                 </div>
                 <span className={`${ADMIN_STATUS_PILL} hidden sm:inline-flex ${PILL_TONE[pill.tone]}`}>
-                  {pill.tone === 'live' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}{pill.label}
+                  {pill.label}
                 </span>
                 <button type="button" onClick={() => setDialog({ employee })} className={ADMIN_TERTIARY_BUTTON}>{t.edit}</button>
               </li>
@@ -147,11 +134,9 @@ export default function PersonnelView() {
         </button>
       )}
 
-      {showClock && <KioskClock onClose={() => { setShowClock(false); reload(); }} />}
       {showDuties && <DutiesModal close={t.close} onClose={() => setShowDuties(false)} />}
       {dialog && overview && (
-        <EmployeeModal employee={openEmployee} month={month} confirmAdd={confirmAdd}
-          logins={overview.logins.filter((login) => !employees.some((other) => other.admin_user_id === login.id && other.id !== openEmployee?.id))}
+        <EmployeeModal employee={openEmployee} confirmAdd={confirmAdd}
           onSaved={(saved) => { setDialog({ employee: saved }); reload(); }}
           onChanged={reload} onClose={() => setDialog(null)} />
       )}

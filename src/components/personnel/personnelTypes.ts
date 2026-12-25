@@ -92,6 +92,7 @@ export interface PersonnelDocument {
   size_bytes: number;
   keep_until: string | null;
   uploaded_at: string;
+  doc_year: number;
 }
 
 /** What the employee form edits (sent to team_save_employee as JSON). */

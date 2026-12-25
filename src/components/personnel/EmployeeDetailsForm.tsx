@@ -9,12 +9,11 @@ import { STAFF_TOOLS_TEXT } from './staffToolsText';
 import { errorText, formatDate } from './personnelFormat';
 import { draftOf, draftProblem, emptyDraft } from './personnelRules';
 import { fill, PERSONNEL_TEXT } from './personnelText';
-import { CHECKLIST_KEYS, EMPLOYMENT_TYPES, type ChecklistKey, type Employee, type EmployeeDraft, type ShopLogin } from './personnelTypes';
+import { CHECKLIST_KEYS, EMPLOYMENT_TYPES, type ChecklistKey, type Employee, type EmployeeDraft } from './personnelTypes';
 
 interface EmployeeDetailsFormProps {
   confirmAdd: (adding: number) => boolean;
   employee: Employee | null;
-  logins: ShopLogin[];
   onSaved: (employee: Employee) => void;
   onChanged: () => void;
   onCancel: () => void;
@@ -32,7 +31,7 @@ function todayIso(): string {
 }
 
 /** Person details and the four start duties (each ticked with the date it was done). */
-export default function EmployeeDetailsForm({ employee, logins, confirmAdd, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
+export default function EmployeeDetailsForm({ employee, confirmAdd, onSaved, onChanged, onCancel }: EmployeeDetailsFormProps) {
   const { t, locale } = useAdminText(PERSONNEL_TEXT);
   const { businessName } = useTenant();
   const { t: tools } = useAdminText(STAFF_TOOLS_TEXT);
@@ -118,15 +117,6 @@ export default function EmployeeDetailsForm({ employee, logins, confirmAdd, onSa
         <Field label={t.endDate}><input type="date" className={ADMIN_INPUT} value={draft.end_date} onChange={(e) => set('end_date', e.target.value)} /></Field>
       </div>
 
-      <Field label={t.login}>
-        <select className={ADMIN_SELECT} value={draft.admin_user_id} onChange={(e) => set('admin_user_id', e.target.value)}>
-          <option value="">{t.loginNone}</option>
-          {logins.map((login) => (
-            <option key={login.id} value={login.id}>{login.full_name ? `${login.full_name} · ${login.email}` : login.email}</option>
-          ))}
-        </select>
-        <span className="mt-1.5 block text-xs text-stone-500">{t.loginHint}</span>
-      </Field>
 
       <fieldset className="space-y-2">
         <legend className={LABEL}>{t.checklistTitle}</legend>

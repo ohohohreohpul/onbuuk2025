@@ -9,11 +9,15 @@ import { registerSW } from 'virtual:pwa-register';
  * across a deploy reload, and only once they are left (hidden), so nobody loses
  * half-typed work. Checks run on open, when the tab becomes visible, and every
  * 15 minutes. A guard prevents more than one automatic reload per minute.
+ * A tab that never gets hidden (a shop tablet, a shared screen) reloads once nobody
+ * has touched it for a few minutes, so it cannot keep running an old version for days.
  */
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
 const FRESH_LOAD_MS = 15 * 1000;
 const RELOAD_GUARD_MS = 60 * 1000;
 const RELOAD_GUARD_KEY = 'zenno:lastAutoReload';
+const IDLE_RELOAD_MS = 3 * 60 * 1000;
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 function reloadOnce(): void {
   try {
@@ -64,4 +68,11 @@ export function keepAppUpdated(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && reloadPending) reloadOnce();
   });
+
+  // Visible but untouched for a while (nobody is typing): safe to pick up the new version.
+  let lastActivity = Date.now();
+  ACTIVITY_EVENTS.forEach((type) => window.addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (reloadPending && Date.now() - lastActivity >= IDLE_RELOAD_MS) reloadOnce();
+  }, IDLE_RELOAD_MS / 3);
 }
