@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Gift, ArrowLeft, Check, CreditCard, Wallet, Package, Clock, Sparkles, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { cardOffered, fetchCardPaymentsReady } from '../lib/cardPayments';
+import { readShopFlags } from '../lib/shopSettings';
+import { loadShopPageProfile } from '../lib/shopPageData';
 import { useTenant } from '../lib/tenantContext';
 import { useCurrency } from '../lib/currencyContext';
 import { useGiftCardCustomization } from '../hooks/useGiftCardCustomization';
@@ -417,6 +419,7 @@ export function GiftCardPurchase({ onBack }: GiftCardPurchaseProps) {
       };
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<GiftCardSettings | null>(null);
+  const [shopSellsVouchers, setShopSellsVouchers] = useState(false);
   const [purchaseType, setPurchaseType] = useState<'value' | 'service_pass' | 'package'>('value');
   const [packages, setPackages] = useState<GiftCardPackage[]>([]);
   const [selectedPackageId, setSelectedPackageId] = useState('');
@@ -537,42 +540,24 @@ export function GiftCardPurchase({ onBack }: GiftCardPurchaseProps) {
   };
 
   const checkPaymentSettings = async () => {
-    const [{ data }, stripeReady] = await Promise.all([
-      supabase
-        .from('site_settings')
-        .select('key, value')
-        .eq('business_id', businessId)
-        .in('key', ['stripe_enabled', 'paypal_enabled', 'paypal_client_id']),
+    const [settingsRead, stripeReady, profile] = await Promise.all([
+      readShopFlags(businessId, ['stripe', 'paypal'], ['paypal_client_id']),
       businessId ? fetchCardPaymentsReady(businessId) : Promise.resolve(false),
+      businessId ? loadShopPageProfile(businessId).catch((error) => {
+        console.error('Could not load the voucher switch:', error);
+        return null;
+      }) : Promise.resolve(null),
     ]);
+    // "Enable gift card sales" in the general settings: unknown counts as off.
+    setShopSellsVouchers(profile ? profile.enable_gift_cards !== false : false);
 
-    if (data) {
-      let stripeIsEnabled = false;
-      let paypalIsEnabled = false;
-      let paypalClientIdValue = '';
-
-      data.forEach((setting) => {
-        try {
-          const value = JSON.parse(setting.value);
-          if (setting.key === 'stripe_enabled') {
-            stripeIsEnabled = value === 'true' || value === true;
-          } else if (setting.key === 'paypal_enabled') {
-            paypalIsEnabled = value === 'true' || value === true;
-          } else if (setting.key === 'paypal_client_id') {
-            paypalClientIdValue = setting.value;
-          }
-        } catch {
-          if (setting.key === 'paypal_client_id') {
-            paypalClientIdValue = setting.value;
-          }
-        }
-      });
-
+    if (!settingsRead.failed) {
       // Card only when the shop's Stripe account can really charge.
-      stripeIsEnabled = cardOffered(stripeIsEnabled, stripeReady);
+      const stripeIsEnabled = cardOffered(settingsRead.flags.stripe, stripeReady);
+      const paypalIsEnabled = settingsRead.flags.paypal;
       setStripeEnabled(stripeIsEnabled);
       setPaypalEnabled(paypalIsEnabled);
-      setPaypalClientId(paypalClientIdValue);
+      setPaypalClientId(settingsRead.values.paypal_client_id ?? '');
 
       // Set default payment method
       if (stripeIsEnabled) {
@@ -851,7 +836,7 @@ export function GiftCardPurchase({ onBack }: GiftCardPurchaseProps) {
     return <OrderPlaced order={placedOrder} onDone={onBack} />;
   }
 
-  const canSell = Boolean(settings?.enabled) && (stripeEnabled || paypalEnabled || Boolean(settings?.pay_in_store_enabled));
+  const canSell = shopSellsVouchers && Boolean(settings?.enabled) && (stripeEnabled || paypalEnabled || Boolean(settings?.pay_in_store_enabled));
 
   if (!settings || !canSell) {
     return (

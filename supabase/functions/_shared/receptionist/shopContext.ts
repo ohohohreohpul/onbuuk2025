@@ -6,6 +6,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { loadMarketingShop, loadShopVouchers } from "../marketingData.ts";
 import type { MarketingVoucher } from "../marketingEmail.ts";
 import type { Briefing } from "./briefing.ts";
+import { parseFlag } from "../shopFlags.ts";
 
 export type ShopLanguage = "de" | "en" | "th";
 
@@ -138,12 +139,17 @@ export async function loadShopContext(supabase: SupabaseClient, settings: Recept
     supabase.from("gift_card_settings").select("*").eq("business_id", businessId).maybeSingle(),
     loadMarketingShop(supabase, businessId),
   ]);
-  const { data: choiceRow } = await supabase.from("site_settings").select("value")
-    .eq("business_id", businessId).eq("key", "allowSpecialistChoice").maybeSingle();
-  const { data: paymentRows } = await supabase.from("site_settings").select("key, value")
-    .eq("business_id", businessId).in("key", ["stripe_enabled", "paypal_enabled"]);
-  const onlinePayment = (paymentRows ?? []).some((row) => String(row.value).replace(/"/g, "") === "true");
-  const choiceValue = typeof choiceRow?.value === "string" ? choiceRow.value : JSON.stringify(choiceRow?.value ?? "");
+  // Shop switches, one rule: unreadable = off (never offer what the shop may have switched off).
+  const { data: flagRows, error: flagError } = await supabase.from("site_settings").select("key, value")
+    .eq("business_id", businessId).in("key", ["allowSpecialistChoice", "stripe_enabled", "paypal_enabled"]);
+  if (flagError) console.error("Could not read the shop switches:", flagError.message);
+  const flag = (key: string, whenMissing: boolean): boolean => {
+    if (flagError) return false;
+    const row = (flagRows ?? []).find((r) => r.key === key);
+    return row ? parseFlag(row.value) ?? false : whenMissing;
+  };
+  const onlinePayment = (flag("stripe_enabled", false) || flag("paypal_enabled", false));
+  const allowStaffChoice = flag("allowSpecialistChoice", true);
   if (businessRes.error || !businessRes.data) throw new Error(`business lookup failed: ${businessRes.error?.message}`);
   if (servicesRes.error) throw new Error(`services lookup failed: ${servicesRes.error.message}`);
   if (staffRes.error) throw new Error(`staff lookup failed: ${staffRes.error.message}`);
@@ -196,7 +202,7 @@ export async function loadShopContext(supabase: SupabaseClient, settings: Recept
     },
     promotion: activePromotion(gift),
     openingHours: openingHours(staffRows.flatMap((s) => s.working_hours ?? [])),
-    allowStaffChoice: choiceValue.replace(/"/g, "").trim().toLowerCase() !== "false",
+    allowStaffChoice,
     settings,
   };
 }

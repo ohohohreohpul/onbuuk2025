@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bookingPrepaymentAllowed, PREPAYMENT_OFF_MESSAGE } from "../_shared/shopFlags.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,6 +73,11 @@ Deno.serve(async (req: Request) => {
 
     if (!businessId) {
       throw new Error("Could not determine business ID");
+    }
+
+    // Appointment prepayment switched off by the shop: refuse, whatever an old page offers.
+    if (bookingId && !isGiftCard && !(await bookingPrepaymentAllowed(supabase, businessId))) {
+      throw new Error(PREPAYMENT_OFF_MESSAGE);
     }
 
     // Get PayPal credentials and currency preference for this business

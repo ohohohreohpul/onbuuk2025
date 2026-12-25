@@ -1,23 +1,10 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { SPECIALIST_CHOICE_KEY, resolveSpecialistChoice } from '../lib/specialistChoice';
+import { readShopFlags } from '../lib/shopSettings';
 
-const LOOKUP_TRIES = 2;
-
-/** Reads the shop's "customers may pick their therapist" switch fresh (one retry on errors). */
+/** Reads the shop's "customers may pick their therapist" switch fresh (failed read = hidden). */
 export async function fetchSpecialistChoice(businessId: string | null): Promise<boolean> {
-  if (!businessId) return false;
-  for (let attempt = 1; attempt <= LOOKUP_TRIES; attempt += 1) {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('business_id', businessId)
-      .eq('key', SPECIALIST_CHOICE_KEY)
-      .limit(1);
-    if (!error) return resolveSpecialistChoice({ value: data?.[0]?.value ?? null, failed: false });
-    console.error(`Could not load the therapist choice setting (try ${attempt}):`, error);
-  }
-  return resolveSpecialistChoice({ value: null, failed: true });
+  const { flags } = await readShopFlags(businessId, ['specialistChoice']);
+  return flags.specialistChoice;
 }
 
 /**
