@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import AppPreloader from './components/ui/AppPreloader';
 import { EMPTY_CUSTOMER_DETAILS, type CustomerDetails } from './lib/customerDetails';
-import { useSpecialistChoice } from './hooks/useSpecialistChoice';
+import { fetchSpecialistChoice, useSpecialistChoice } from './hooks/useSpecialistChoice';
 import BookingLayout from './components/BookingLayout';
 import WelcomeStep from './components/WelcomeStep';
 import { readGiftCardLink } from './lib/giftCardLink';
@@ -391,8 +391,9 @@ function AppContent() {
   };
 
   // Shops that assign staff themselves skip the therapist step: "anyone".
-  const goToSpecialistStep = () => {
-    if (isSpecialistChoiceAllowed) {
+  const goToSpecialistStep = async () => {
+    // Re-read the switch now: a value loaded with the page may be missing or stale.
+    if (await fetchSpecialistChoice(tenant.businessId)) {
       setCurrentStep('specialist');
       return;
     }

@@ -14,3 +14,12 @@ export function isSpecialistChoiceAllowed(value: string | null | undefined): boo
 export function serializeSpecialistChoice(isAllowed: boolean): string {
   return isAllowed ? 'true' : 'false';
 }
+
+/**
+ * The step decision from a lookup result. A failed lookup hides the step: "anyone" always
+ * works, while showing the choice to a shop that switched it off breaks the shop's rule.
+ */
+export function resolveSpecialistChoice(lookup: { value: string | null; failed: boolean }): boolean {
+  if (lookup.failed) return false;
+  return isSpecialistChoiceAllowed(lookup.value);
+}
